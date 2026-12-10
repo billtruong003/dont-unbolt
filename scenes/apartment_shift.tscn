@@ -280,7 +280,10 @@ func _wire_systems() -> void:
 		var phone_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/PhoneInteract\") as Interactable
 		if phone_int != null:
 			phone_int.interacted.connect(func(_a: Node) -> void: ftue.answer_phone())
-		if gs != null and gs.shift_mode == &\"standard\":
+		if gs != null and gs.play_cold_open:
+			gs.play_cold_open = false
+			_run_cold_open(ftue, gs)
+		elif gs != null and gs.shift_mode == &\"standard\":
 			ftue.start_ftue()
 	if ed != null:
 		ed.bind_refs(ftue, _radar, _door, social, _dm)
@@ -354,6 +357,41 @@ func _try_smoke_cig() -> void:
 	if _tc == null:
 		return
 	_tc.smoke_cigarette()
+
+func _run_cold_open(ftue: FtuePhone, gs: Node) -> void:
+	var fx := get_node_or_null(\"FxOverlay\")
+	if fx == null:
+		if gs.shift_mode == &\"standard\":
+			ftue.start_ftue()
+		return
+	var card := ColorRect.new()
+	card.color = Color(0.01, 0.01, 0.015, 1.0)
+	card.set_anchors_preset(Control.PRESET_FULL_RECT)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lbl := Label.new()
+	lbl.set_anchors_preset(Control.PRESET_CENTER)
+	lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	lbl.grow_vertical = Control.GROW_DIRECTION_BOTH
+	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_size_override(\"font_size\", 20)
+	lbl.add_theme_color_override(\"font_color\", Color(0.92, 0.88, 0.78))
+	lbl.text = \"23:58 ĐÊM — THỨ SÁU\\nCHUNG CƯ CŨ HOÀNG HÔN (LÔ C)\\nCA TRỰC ĐÊM ĐẦU TIÊN\"
+	card.add_child(lbl)
+	fx.add_child(card)
+	var audio := get_node_or_null(\"/root/AudioSynth\")
+	if audio != null:
+		audio.play_sfx(&\"iron_door_creak\", -4.0)
+	await get_tree().create_timer(2.8).timeout
+	var tw := create_tween()
+	tw.tween_property(card, \"modulate:a\", 0.0, 1.1)
+	await tw.finished
+	card.queue_free()
+	var eb := get_node_or_null(\"/root/EventBus\")
+	if eb != null:
+		eb.subtitle_requested.emit(\"Bảo Vệ\", \"Mưa lành lạnh kiểu này dễ buồn ngủ lắm đây... Ráng trực êm tới 6 giờ sáng nhận lương thôi.\", 4.5)
+	await get_tree().create_timer(4.6).timeout
+	if is_inside_tree() and gs != null and gs.shift_mode == &\"standard\" and ftue != null:
+		ftue.start_ftue()
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused:

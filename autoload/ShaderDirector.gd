@@ -7,7 +7,8 @@ var snap_enabled: bool = true
 var affine_blend: float = 0.08
 var post_enabled: bool = true
 var dither_strength: float = 0.30
-var resolution_preset: int = 2 # 0:320x180(4), 1:426x240(3), 2:640x360(2), 3:Native(1)
+var gamma_val: float = 1.0
+var resolution_preset: int = 2
 var fast_test_mode: bool = false
 
 var _viewport_container: SubViewportContainer = null
@@ -35,6 +36,9 @@ func register_stage(vc: SubViewportContainer, drowsy: ColorRect = null, blood: C
 	apply_resolution_preset(resolution_preset)
 	set_post_enabled(post_enabled)
 	set_dither_strength(dither_strength)
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		set_gamma(float(gs.user_gamma))
 
 
 func apply_psx_to_tree(root: Node) -> int:
@@ -63,6 +67,12 @@ func set_dither_strength(val: float) -> void:
 	dither_strength = clampf(val, 0.0, 2.0)
 	if _viewport_container != null and _viewport_container.material is ShaderMaterial:
 		(_viewport_container.material as ShaderMaterial).set_shader_parameter("dither_strength", dither_strength)
+
+
+func set_gamma(val: float) -> void:
+	gamma_val = clampf(val, 0.75, 1.40)
+	if _viewport_container != null and _viewport_container.material is ShaderMaterial:
+		(_viewport_container.material as ShaderMaterial).set_shader_parameter("gamma_val", gamma_val)
 
 
 func apply_resolution_preset(preset_idx: int) -> void:

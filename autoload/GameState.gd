@@ -7,9 +7,10 @@ var shift_mode: StringName = &"standard"
 var shift_active: bool = false
 var shift_ended_flag: bool = false
 var seed_val: int = 0
+var play_cold_open: bool = false
 
 var elapsed_real_sec: float = 0.0
-var in_game_hours: float = 0.0 # 0.0 = 12:00 AM, 6.0 = 6:00 AM
+var in_game_hours: float = 0.0
 var current_hour: int = 0
 
 var wakefulness: float = 100.0
@@ -18,9 +19,16 @@ var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
 
+var user_mouse_sens: float = 0.0022
+var user_master_vol: float = 0.85
+var user_gamma: float = 1.0
+var user_shake_enabled: bool = true
+var shifts_played: int = 0
+
 
 func _ready() -> void:
 	load_best_record()
+	load_settings()
 
 
 func _process(delta: float) -> void:
@@ -108,7 +116,7 @@ func modify_complain(delta: float) -> void:
 func trigger_sleeper_penalty() -> void:
 	in_game_hours += 0.5
 	current_hour = int(floorf(in_game_hours))
-	wakefulness = 35.0
+	wakefulness = 38.0
 	wake_state = _compute_wake_state(wakefulness)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -122,6 +130,8 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		return
 	shift_ended_flag = true
 	shift_active = false
+	shifts_played += 1
+	save_settings()
 	if shift_mode == &"endless":
 		save_best_record()
 	var stats := {
@@ -135,6 +145,40 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.shift_ended.emit(ending_id, stats)
+
+
+func set_mouse_sensitivity(mult: float) -> void:
+	user_mouse_sens = clampf(0.0022 * mult, 0.0006, 0.0055)
+	save_settings()
+
+
+func set_gamma(val: float) -> void:
+	user_gamma = clampf(val, 0.75, 1.40)
+	var sd := get_node_or_null("/root/ShaderDirector")
+	if sd != null and sd.has_method("set_gamma"):
+		sd.set_gamma(user_gamma)
+	save_settings()
+
+
+func save_settings() -> void:
+	var cfg := ConfigFile.new()
+	cfg.load(SAVE_PATH)
+	cfg.set_value("settings", "mouse_sens", user_mouse_sens)
+	cfg.set_value("settings", "master_vol", user_master_vol)
+	cfg.set_value("settings", "gamma", user_gamma)
+	cfg.set_value("settings", "shake", user_shake_enabled)
+	cfg.set_value("progress", "shifts_played", shifts_played)
+	cfg.save(SAVE_PATH)
+
+
+func load_settings() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load(SAVE_PATH) == OK:
+		user_mouse_sens = float(cfg.get_value("settings", "mouse_sens", 0.0022))
+		user_master_vol = float(cfg.get_value("settings", "master_vol", 0.85))
+		user_gamma = float(cfg.get_value("settings", "gamma", 1.0))
+		user_shake_enabled = bool(cfg.get_value("settings", "shake", true))
+		shifts_played = int(cfg.get_value("progress", "shifts_played", 0))
 
 
 func save_best_record() -> void:

@@ -1,6 +1,39 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/maps/ToaDoAm_Master_GroundFloor.gltf" id="2_ground"]
+[ext_resource type="Shader" path="res://shaders/psx_post.gdshader" id="3_post"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_menu_post"]
+shader = ExtResource("3_post")
+shader_parameter/post_enabled = true
+shader_parameter/color_depth = 32.0
+shader_parameter/dither_strength = 0.35
+shader_parameter/grain_strength = 0.025
+shader_parameter/vignette_strength = 0.45
+shader_parameter/bloom_strength = 0.15
+shader_parameter/pixel_grid_scale = 2.0
+shader_parameter/gamma_val = 1.0
+
+[sub_resource type="Environment" id="Environment_menu"]
+background_mode = 1
+background_color = Color(0.015, 0.02, 0.026, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.07, 0.1, 0.14, 1)
+ambient_light_energy = 0.28
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.02, 0.028, 0.036, 1)
+fog_density = 0.055
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dvr"]
+bg_color = Color(0.03, 0.035, 0.045, 0.84)
+border_width_left = 2
+border_color = Color(0.86, 0.28, 0.2, 0.85)
+content_margin_left = 22.0
+content_margin_top = 18.0
+content_margin_right = 22.0
+content_margin_bottom = 18.0
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -11,92 +44,166 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu")
 
-[node name="Bg" type="ColorRect" parent="."]
+[node name="MenuStage" type="SubViewportContainer" parent="."]
+texture_filter = 1
+material = SubResource("ShaderMaterial_menu_post")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.045, 0.06, 1)
+stretch = true
+stretch_shrink = 2
 
-[node name="CenterBox" type="VBoxContainer" parent="."]
+[node name="SubViewport" type="SubViewport" parent="MenuStage"]
+handle_input_locally = false
+size = Vector2i(1280, 720)
+render_target_update_mode = 4
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="MenuStage/SubViewport"]
+environment = SubResource("Environment_menu")
+
+[node name="V4HallBg" parent="MenuStage/SubViewport" instance=ExtResource("2_ground")]
+
+[node name="MenuCam" type="Camera3D" parent="MenuStage/SubViewport"]
+transform = Transform3D(-1, 0, 0, 0, 0.966, 0.259, 0, -0.259, -0.966, 0, 2.08, -6.25)
+fov = 62.0
+
+[node name="MenuHallLight" type="OmniLight3D" parent="MenuStage/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -4.1)
+light_color = Color(0.66, 0.88, 0.78, 1)
+light_energy = 1.35
+omni_range = 7.5
+
+[node name="DoorWarmLeak" type="OmniLight3D" parent="MenuStage/SubViewport"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -2.15)
+light_color = Color(1, 0.58, 0.24, 1)
+light_energy = 1.15
+omni_range = 3.0
+
+[node name="CamClockLabel" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -460.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 54.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
+theme_override_font_sizes/font_size = 15
+text = "CAM-02 [HÀNH LANG TRỆT]   ● REC   23:58:00"
+horizontal_alignment = 2
+
+[node name="DvrPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 4
 anchor_top = 0.5
-anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -220.0
-offset_right = 220.0
-offset_bottom = 220.0
-grow_horizontal = 2
+offset_left = 48.0
+offset_top = -255.0
+offset_right = 468.0
+offset_bottom = 255.0
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_override_styles/panel = SubResource("StyleBoxFlat_dvr")
 
-[node name="Title" type="Label" parent="CenterBox"]
+[node name="CenterBox" type="VBoxContainer" parent="DvrPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.35, 0.25, 1)
-theme_override_font_sizes/font_size = 22
-text = "TỌA ĐỘ ÂM v2.0 — CA TRỰC ĐÊM"
-horizontal_alignment = 1
+theme_override_constants/separation = 9
 
-[node name="Subtitle" type="Label" parent="CenterBox"]
+[node name="Title" type="Label" parent="DvrPanel/CenterBox"]
 layout_mode = 2
-text = "Chung Cư Hoàng Hôn | 12:00 AM → 6:00 AM"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.96, 0.34, 0.24, 1)
+theme_override_font_sizes/font_size = 24
+text = "TỌA ĐỘ ÂM"
 
-[node name="RecordLabel" type="Label" parent="CenterBox"]
+[node name="Subtitle" type="Label" parent="DvrPanel/CenterBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 0.92)
+theme_override_font_sizes/font_size = 13
+text = "CA TRỰC ĐÊM — CHUNG CƯ CŨ HOÀNG HÔN (LÔ C)"
+
+[node name="HeadphoneHint" type="Label" parent="DvrPanel/CenterBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.84, 0.76, 0.88)
+theme_override_font_sizes/font_size = 12
+text = "🎧 Khuyến nghị đeo tai nghe để định vị tiếng động phía sau lưng."
+
+[node name="RecordLabel" type="Label" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Kỷ lục Vô Tận: 0.0 giờ"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.95, 0.78, 0.38, 1)
+theme_override_font_sizes/font_size = 13
+text = "Kỷ lục Ca Vô Tận: 0.0 giờ"
 
-[node name="BtnStandard" type="Button" parent="CenterBox"]
+[node name="BtnStandard" type="Button" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca 1 — Chuẩn (10 phút | Hướng Dẫn FTUE)"
+text = "▶ NHẬN CA TRỰC ĐÊM (12:00 – 06:00 AM)"
+alignment = 0
 
-[node name="BtnFullMoon" type="Button" parent="CenterBox"]
+[node name="BtnFullMoon" type="Button" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca 2 — Đêm Rằm (Khó | 3 Quy Tắc Đêm)"
+text = "▶ CA ĐÊM RẰM (KHÓ — 3 QUY TẮC ĐÊM)"
+alignment = 0
 
-[node name="BtnEndless" type="Button" parent="CenterBox"]
+[node name="BtnEndless" type="Button" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca Vô Tận (Endless)"
+text = "▶ CA VÔ TẬN (SINH TỒN KỶ LỤC)"
+alignment = 0
 
-[node name="BtnFastTest" type="Button" parent="CenterBox"]
+[node name="BtnFastTest" type="Button" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Chơi Nhanh (Thử Nghiệm 2 phút)"
+text = "▶ CA NHANH (2 PHÚT — KIỂM THỬ)"
+alignment = 0
 
-[node name="VolLabel" type="Label" parent="CenterBox"]
+[node name="VolLabel" type="Label" parent="DvrPanel/CenterBox"]
 layout_mode = 2
-text = "Âm Lượng"
+theme_override_font_sizes/font_size = 12
+text = "Âm Lượng Tổng"
 
-[node name="VolSlider" type="HSlider" parent="CenterBox"]
+[node name="VolSlider" type="HSlider" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
 max_value = 1.0
 step = 0.05
-value = 0.8
+value = 0.85
 
-[node name="SensLabel" type="Label" parent="CenterBox"]
+[node name="SensLabel" type="Label" parent="DvrPanel/CenterBox"]
 layout_mode = 2
-text = "Độ Nhạy Chuột"
+theme_override_font_sizes/font_size = 12
+text = "Độ Nhạy Chuột (FPS Free-Look)"
 
-[node name="SensSlider" type="HSlider" parent="CenterBox"]
+[node name="SensSlider" type="HSlider" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = 0.2
-max_value = 2.0
+min_value = 0.3
+max_value = 2.2
 step = 0.1
 value = 1.0
 
-[node name="BtnQuit" type="Button" parent="CenterBox"]
+[node name="GammaLabel" type="Label" parent="DvrPanel/CenterBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Độ Sáng Vùng Tối (Gamma PSX)"
+
+[node name="GammaSlider" type="HSlider" parent="DvrPanel/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Thoát"
+min_value = 0.75
+max_value = 1.35
+step = 0.05
+value = 1.0
+
+[node name="BtnQuit" type="Button" parent="DvrPanel/CenterBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "✕ RỜI PHÒNG TRỰC (THOÁT)"
+alignment = 0

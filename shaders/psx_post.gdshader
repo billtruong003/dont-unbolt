@@ -5,8 +5,9 @@ uniform float color_depth : hint_range(4.0, 256.0) = 36.0;
 uniform float dither_strength : hint_range(0.0, 2.0) = 0.30;
 uniform float grain_strength : hint_range(0.0, 0.25) = 0.014;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.34;
-uniform float bloom_strength : hint_range(0.0, 1.0) = 0.24;
+uniform float bloom_strength : hint_range(0.0, 1.0) = 0.16;
 uniform float pixel_grid_scale : hint_range(1.0, 4.0) = 2.0;
+uniform float gamma_val : hint_range(0.7, 1.5) = 1.0;
 
 const float BAYER[16] = {
 	0.0 / 16.0,  8.0 / 16.0,  2.0 / 16.0, 10.0 / 16.0,
@@ -34,12 +35,10 @@ void fragment() {
 
 	vec4 col = texture(TEXTURE, UV);
 	if (post_enabled) {
-		// Subtle lens edge chromatic aberration
 		float r = texture(TEXTURE, clamp(UV + centered * ca, vec2(0.0), vec2(1.0))).r;
 		float b = texture(TEXTURE, clamp(UV - centered * ca, vec2(0.0), vec2(1.0))).b;
 		vec3 graded = vec3(r, col.g, b);
 
-		// Subtle 5-tap PSX halation/bloom for lamps, CRT & red alarms
 		if (bloom_strength > 0.001) {
 			vec2 off = px_step * 2.5;
 			vec3 glow = extract_bright(graded) * 0.28;
@@ -50,18 +49,16 @@ void fragment() {
 			graded += glow * bloom_strength;
 		}
 
-		// Vietnamese analog horror grade: cool teal-slate shadows, warm amber highlights
 		float luma = dot(graded, vec3(0.299, 0.587, 0.114));
 		vec3 shadow_tint = vec3(0.88, 0.96, 1.04);
 		vec3 high_tint = vec3(1.06, 0.98, 0.90);
 		graded *= mix(shadow_tint, high_tint, smoothstep(0.14, 0.72, luma));
 		graded = clamp((graded - 0.5) * 1.08 + 0.5, 0.0, 1.0);
+		graded = pow(max(graded, vec3(0.0)), vec3(1.0 / max(gamma_val, 0.5)));
 
-		// Vignette
 		float vig = 1.0 - smoothstep(0.36, 0.94, length(centered)) * vignette_strength;
 		graded *= vig;
 
-		// Dither & grain aligned to logical 640x360 pixel grid
 		vec2 logical_px = floor(FRAGCOORD.xy / max(pixel_grid_scale, 1.0));
 		ivec2 px = ivec2(mod(logical_px, 4.0));
 		float bayer_val = BAYER[px.y * 4 + px.x] - 0.5;

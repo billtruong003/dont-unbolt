@@ -2,25 +2,31 @@ class_name PlayerController
 extends CharacterBody3D
 
 signal interact_prompt_changed(text: String, progress: float)
+signal flashlight_missing_hint()
 
-const WALK_SPEED: float = 3.2
-const SPRINT_SPEED: float = 5.1
+const WALK_SPEED: float = 2.95
+const SPRINT_SPEED: float = 4.75
 const STAMINA_MAX: float = 100.0
 const STAMINA_DRAIN: float = 25.0
 const STAMINA_REGEN: float = 16.0
-const INTERACT_RANGE: float = 2.85
-const SEATED_YAW_LIMIT: float = deg_to_rad(115.0)
-const SEATED_PITCH_LIMIT: float = deg_to_rad(40.0)
+const INTERACT_RANGE_WALK: float = 2.15
+const INTERACT_RANGE_SEAT: float = 1.72
+const SEATED_YAW_LIMIT: float = deg_to_rad(125.0)
+const SEATED_PITCH_LIMIT: float = deg_to_rad(46.0)
 
-@export var mouse_sensitivity: float = 0.0024
+@export var mouse_sensitivity: float = 0.0022
 
 var mode: StringName = &"SEATED"
 var stamina: float = STAMINA_MAX
 var flashlight_on: bool = false
+var has_flashlight: bool = true
+var require_flashlight_pickup: bool = false
+var carrying_thermos: bool = false
 var yaw: float = 0.0
 var pitch: float = 0.0
 
 var camera_rig: CameraRig = null
+var hands: HandViewmodel = null
 var seat_anchor: Node3D = null
 var walk_head: Node3D = null
 var peephole_anchor: Node3D = null
@@ -36,15 +42,45 @@ var _seat_base_yaw: float = 0.0
 var _in_hallway: bool = false
 var _drowned_ref: DrownedStalker = null
 var _step_timer: float = 0.0
+var _look_frame_delta: Vector2 = Vector2.ZERO
+var _knockback_vel: Vector3 = Vector3.ZERO
 
 
 func bind_drowned(drowned: DrownedStalker) -> void:
 	_drowned_ref = drowned
 
 
+func enable_tactile_flashlight_pickup(start_with_flashlight: bool = false) -> void:
+	require_flashlight_pickup = true
+	has_flashlight = start_with_flashlight
+	if not has_flashlight:
+		set_flashlight(false)
+	if hands != null:
+		hands.set_flashlight_visible(has_flashlight)
+
+
+func pickup_flashlight() -> void:
+	has_flashlight = true
+	if hands != null:
+		hands.set_flashlight_visible(true)
+
+
+func set_carrying_thermos(carrying: bool) -> void:
+	carrying_thermos = carrying
+	if hands != null:
+		hands.set_thermos_visible(carrying)
+
+
+func apply_knockback(impulse_world: Vector3) -> void:
+	_knockback_vel = Vector3(impulse_world.x, 0.0, impulse_world.z)
+
+
 func _ready() -> void:
-	collision_layer = 2 # Player Layer 2
-	collision_mask = 1  # World Layer 1
+	collision_layer = 2
+	collision_mask = 1
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		mouse_sensitivity = float(gs.user_mouse_sens)
 	_ensure_nodes()
 
 
@@ -58,24 +94,33 @@ func _ensure_nodes() -> void:
 	if walk_head == null:
 		walk_head = Node3D.new()
 		walk_head.name = "WalkHead"
-		walk_head.position = Vector3(0.0, 1.62, 0.0)
+		walk_head.position = Vector3(0.0, 1.64, 0.0)
 		add_child(walk_head)
 	if camera_rig.camera != null:
+		hands = camera_rig.camera.get_node_or_null("HandViewmodel") as HandViewmodel
+		if hands == null:
+			hands = HandViewmodel.new()
+			hands.name = "HandViewmodel"
+			camera_rig.camera.add_child(hands)
+			hands.set_flashlight_visible(has_flashlight and require_flashlight_pickup)
 		flashlight_spot = camera_rig.camera.get_node_or_null("FlashlightSpot") as SpotLight3D
 		if flashlight_spot == null:
 			flashlight_spot = SpotLight3D.new()
 			flashlight_spot.name = "FlashlightSpot"
-			flashlight_spot.light_color = Color(1.0, 0.95, 0.84)
-			flashlight_spot.light_energy = 2.8
-			flashlight_spot.spot_range = 14.0
-			flashlight_spot.spot_angle = 32.0
+			flashlight_spot.position = Vector3(0.20, -0.15, -0.46)
+			flashlight_spot.light_color = Color(1.0, 0.93, 0.78)
+			flashlight_spot.light_energy = 2.75
+			flashlight_spot.spot_range = 13.8
+			flashlight_spot.spot_angle = 30.0
+			flashlight_spot.spot_attenuation = 1.3
+			flashlight_spot.shadow_enabled = true
 			flashlight_spot.visible = false
 			camera_rig.camera.add_child(flashlight_spot)
 		interact_ray = camera_rig.camera.get_node_or_null("InteractRay") as RayCast3D
 		if interact_ray == null:
 			interact_ray = RayCast3D.new()
 			interact_ray.name = "InteractRay"
-			interact_ray.target_position = Vector3(0.0, 0.0, -INTERACT_RANGE)
+			interact_ray.target_position = Vector3(0.0, 0.0, -INTERACT_RANGE_WALK)
 			interact_ray.collision_mask = 4
 			interact_ray.collide_with_areas = true
 			interact_ray.collide_with_bodies = true
@@ -84,11 +129,11 @@ func _ensure_nodes() -> void:
 		if flashlight_ray == null:
 			flashlight_ray = RayCast3D.new()
 			flashlight_ray.name = "FlashlightRay"
-			flashlight_ray.target_position = Vector3(0.0, 0.0, -9.0)
-			flashlight_ray.collision_mask = 8 # Layer 4 DangerTrigger
+			flashlight_ray.target_position = Vector3(0.0, 0.0, -9.2)
+			flashlight_ray.collision_mask = 8
 			flashlight_ray.collide_with_areas = true
 			camera_rig.camera.add_child(flashlight_ray)
-	camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor)
+	camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor, crt_anchor)
 
 
 func bind_world_anchors(seat: Node3D, peephole: Node3D, crt: Node3D = null) -> void:
@@ -100,71 +145,100 @@ func bind_world_anchors(seat: Node3D, peephole: Node3D, crt: Node3D = null) -> v
 	if camera_rig != null:
 		camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor, crt_anchor)
 		camera_rig.set_anchor_mode(mode)
+	_sync_mouse_capture()
 
 
 func set_mode(new_mode: StringName) -> void:
 	if mode == new_mode:
 		return
+	var prev_mode := mode
 	_cancel_hold()
 	mode = new_mode
+	if mode == &"WALKING" and (prev_mode == &"SEATED" or prev_mode == &"CRT_FOCUS") and seat_anchor != null:
+		global_position = Vector3(seat_anchor.global_position.x, 0.0, seat_anchor.global_position.z + 0.28)
 	if camera_rig != null:
 		camera_rig.set_anchor_mode(mode)
 	if mode == &"SEATED" or mode == &"CRT_FOCUS":
-		if is_inside_tree() and DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		yaw = clampf(yaw, _seat_base_yaw - SEATED_YAW_LIMIT, _seat_base_yaw + SEATED_YAW_LIMIT)
 		pitch = clampf(pitch, -SEATED_PITCH_LIMIT, SEATED_PITCH_LIMIT)
-	elif mode == &"WALKING":
-		if is_inside_tree() and DisplayServer.get_name() != "headless":
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif mode == &"PEEPHOLE":
 		set_flashlight(false)
+	_sync_mouse_capture()
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.player_mode_changed.emit(mode)
 
 
+func _sync_mouse_capture() -> void:
+	if not is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	if mode in [&"SEATED", &"WALKING", &"CRT_FOCUS", &"PEEPHOLE"]:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
 func toggle_flashlight() -> void:
+	if require_flashlight_pickup and not has_flashlight:
+		flashlight_missing_hint.emit()
+		return
 	set_flashlight(not flashlight_on)
+	if hands != null:
+		hands.trigger_click_recoil()
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx(&"switch_click" if audio.clips.has(&"switch_click") else &"tube_flicker", -6.0)
 
 
 func set_flashlight(on: bool) -> void:
-	flashlight_on = on
+	flashlight_on = on and (has_flashlight or not require_flashlight_pickup)
 	if flashlight_spot != null:
-		flashlight_spot.visible = on
+		flashlight_spot.visible = flashlight_on
 
 
 func _input(event: InputEvent) -> void:
-	if mode == &"JUMPSCARE" or (is_inside_tree() and get_tree().paused):
+	if mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK", &"INSPECT"] or (is_inside_tree() and get_tree().paused):
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		if mode == &"WALKING" or (mode == &"SEATED" and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
-			apply_look_delta(-mm.relative.x * mouse_sensitivity, -mm.relative.y * mouse_sensitivity)
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and mode == &"CRT_FOCUS":
-		set_mode(&"SEATED")
-		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_TAB:
-		if mode == &"SEATED":
-			set_mode(&"CRT_FOCUS")
-		elif mode == &"CRT_FOCUS":
-			set_mode(&"SEATED")
-		get_viewport().set_input_as_handled()
+		if mode in [&"WALKING", &"SEATED"]:
+			var dy := -mm.relative.x * mouse_sensitivity
+			var dp := -mm.relative.y * mouse_sensitivity
+			_look_frame_delta += Vector2(dy, dp)
+			apply_look_delta(dy, dp)
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
+			if mode in [&"CRT_FOCUS", &"PEEPHOLE"]:
+				set_mode(&"SEATED" if mode == &"CRT_FOCUS" else &"WALKING")
+				get_viewport().set_input_as_handled()
+		elif mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and mode in [&"WALKING", &"SEATED"]:
+			if _active_interactable != null and _active_interactable.can_interact({"mode": mode}) and _active_interactable.hold_duration <= 0.0:
+				_active_interactable.on_interact_start(self)
+				get_viewport().set_input_as_handled()
+			elif mode == &"WALKING":
+				toggle_flashlight()
+				get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand_toggle"):
+		# Only stand up from the desk chair; never teleport back through walls from hallway!
 		if mode == &"SEATED" or mode == &"CRT_FOCUS":
 			set_mode(&"WALKING")
-		elif mode == &"WALKING" or mode == &"PEEPHOLE":
-			set_mode(&"SEATED")
-		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("flashlight") and mode == &"WALKING":
+			get_viewport().set_input_as_handled()
+		elif mode == &"PEEPHOLE":
+			set_mode(&"WALKING")
+			get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("flashlight") and mode in [&"WALKING", &"SEATED"]:
 		toggle_flashlight()
 		get_viewport().set_input_as_handled()
 
 
 func apply_look_delta(dyaw: float, dpitch: float) -> void:
+	if mode == &"SEATED" and absf(dyaw) < 1.5:
+		var edge_dist := SEATED_YAW_LIMIT - absf(yaw - _seat_base_yaw)
+		if edge_dist < deg_to_rad(15.0) and signf(dyaw) == signf(yaw - _seat_base_yaw):
+			dyaw *= clampf(edge_dist / deg_to_rad(15.0), 0.15, 1.0)
 	yaw += dyaw
 	pitch += dpitch
 	if mode == &"SEATED":
+		yaw = clampf(yaw, _seat_base_yaw - SEATED_YAW_LIMIT, _seat_base_yaw + SEATED_PITCH_LIMIT + deg_to_rad(79.0))
 		yaw = clampf(yaw, _seat_base_yaw - SEATED_YAW_LIMIT, _seat_base_yaw + SEATED_YAW_LIMIT)
 		pitch = clampf(pitch, -SEATED_PITCH_LIMIT, SEATED_PITCH_LIMIT)
 	else:
@@ -179,30 +253,31 @@ func step_stamina(delta: float, is_sprinting: bool, is_moving: bool) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if mode == &"JUMPSCARE":
+	if mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK"]:
 		return
 	var speed_ratio: float = 0.0
 	if mode == &"WALKING":
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-		var basis_yaw := Basis(Vector3.UP, yaw)
-		var move_dir := (basis_yaw * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+		var move_dir := (Basis(Vector3.UP, yaw) * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 		var want_sprint := Input.is_action_pressed("sprint") and stamina > 1.0 and move_dir.length() > 0.1
 		step_stamina(delta, want_sprint, move_dir.length() > 0.1)
-		var spd := SPRINT_SPEED if want_sprint else WALK_SPEED
-		velocity.x = move_dir.x * spd
-		velocity.z = move_dir.z * spd
-		if not is_on_floor():
-			velocity.y -= 9.8 * delta
+		var sprint_taper := clampf(stamina / 20.0, 0.15, 1.0) if want_sprint else 0.0
+		var spd := lerpf(WALK_SPEED, SPRINT_SPEED, sprint_taper)
+		_knockback_vel = _knockback_vel.move_toward(Vector3.ZERO, delta * 11.0)
+		velocity.x = move_dir.x * spd + _knockback_vel.x
+		velocity.z = move_dir.z * spd + _knockback_vel.z
+		velocity.y = 0.0 if is_on_floor() else (velocity.y - 9.8 * delta)
 		move_and_slide()
 		var horiz_spd := Vector2(velocity.x, velocity.z).length()
 		speed_ratio = clampf(horiz_spd / SPRINT_SPEED, 0.0, 1.0)
-		if horiz_spd > 0.6 and is_on_floor():
+		if horiz_spd > 0.55 and is_on_floor():
 			_step_timer += delta * (1.45 if want_sprint else 1.0)
 			if _step_timer >= 0.48:
 				_step_timer = 0.0
 				var audio := get_node_or_null("/root/AudioSynth")
 				if audio != null:
-					audio.play_sfx(&"footstep")
+					var db_off := -3.0 if global_position.z > -2.0 else (1.5 if global_position.z < -10.0 else 0.0)
+					audio.play_sfx(&"footstep", db_off)
 		else:
 			_step_timer = 0.25
 	else:
@@ -228,9 +303,15 @@ func _physics_process(delta: float) -> void:
 	_process_interaction(delta)
 	if camera_rig != null:
 		camera_rig.update_rig(delta, speed_ratio, pitch, yaw)
+	if hands != null:
+		hands.update_hands(delta, _look_frame_delta, speed_ratio, mode)
+	_look_frame_delta = Vector2.ZERO
 
 
 func _process_interaction(delta: float) -> void:
+	if mode == &"INSPECT":
+		interact_prompt_changed.emit("", 0.0)
+		return
 	var hit := _raycast_interactable()
 	if hit != _active_interactable:
 		_cancel_hold()
@@ -239,9 +320,10 @@ func _process_interaction(delta: float) -> void:
 		interact_prompt_changed.emit("", 0.0)
 		return
 
+	var base_ratio: float = _active_interactable.get("banked_ratio") if "banked_ratio" in _active_interactable else 0.0
 	if Input.is_action_just_pressed("interact"):
 		_holding = true
-		_hold_elapsed = 0.0
+		_hold_elapsed = base_ratio * _active_interactable.hold_duration
 		_active_interactable.on_interact_start(self)
 		if _active_interactable.hold_duration <= 0.0:
 			_holding = false
@@ -258,27 +340,13 @@ func _process_interaction(delta: float) -> void:
 	elif _holding and not Input.is_action_pressed("interact"):
 		_cancel_hold()
 
-	interact_prompt_changed.emit(_active_interactable.prompt_text, 0.0)
+	interact_prompt_changed.emit(_active_interactable.prompt_text, base_ratio if base_ratio > 0.02 else 0.0)
 
 
 func _raycast_interactable() -> Interactable:
-	if mode == &"JUMPSCARE":
+	if interact_ray == null or mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK"]:
 		return null
-	if mode == &"SEATED" and camera_rig != null and camera_rig.camera != null and is_inside_tree():
-		var cam := camera_rig.camera
-		var vp := get_viewport()
-		if vp != null and DisplayServer.get_name() != "headless":
-			var mpos := vp.get_mouse_position()
-			var from := cam.project_ray_origin(mpos)
-			var to := from + cam.project_ray_normal(mpos) * 3.2
-			var query := PhysicsRayQueryParameters3D.create(from, to, 4)
-			query.collide_with_areas = true
-			query.collide_with_bodies = false
-			var res := get_world_3d().direct_space_state.intersect_ray(query)
-			if res.has("collider") and res["collider"] is Interactable:
-				return res["collider"] as Interactable
-	if interact_ray == null:
-		return null
+	interact_ray.target_position = Vector3(0.0, 0.0, -(INTERACT_RANGE_SEAT if mode == &"SEATED" else INTERACT_RANGE_WALK))
 	interact_ray.force_raycast_update()
 	if interact_ray.is_colliding():
 		var col := interact_ray.get_collider()
