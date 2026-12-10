@@ -17,21 +17,22 @@ gravity = Vector3(0, -6, 0)
 size = Vector3(0.03, 0.03, 0.03)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
-size = Vector3(0.8, 1.2, 0.6)
+size = Vector3(1.15, 1.5, 0.95)
 
 [node name="DefenseBreaker" type="Node3D"]
 
 [node name="BreakerMesh" parent="." instance=ExtResource("1_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 
 [node name="LeverPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.25, 0.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.05, 0.15)
 
 [node name="LeverMesh" type="MeshInstance3D" parent="LeverPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
 mesh = SubResource("BoxMesh_lever")
 
 [node name="SparkParticles" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.18)
 emitting = false
 amount = 16
 lifetime = 0.45
@@ -39,21 +40,13 @@ process_material = SubResource("ParticleProcessMaterial_spark")
 draw_pass_1 = SubResource("BoxMesh_spark")
 
 [node name="StatusLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.35)
 light_color = Color(0.2, 0.92, 0.38, 1)
 light_energy = 1.0
-omni_range = 3.2
-
-[node name="SignLabel" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.06, 1.95, 0.22)
-pixel_size = 0.0032
-modulate = Color(1, 0.86, 0.35, 1)
-text = "TU DIEN DP1 [BAT]"
-font_size = 30
-outline_size = 8
+omni_range = 3.5
 
 [node name="Interact" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.32)
 script = ExtResource("2_inter")
 prompt_text = "[Giu E 2.5s] Gat Cau Dao DP1"
 hold_duration = 2.5

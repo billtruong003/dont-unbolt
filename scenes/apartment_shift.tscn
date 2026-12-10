@@ -49,6 +49,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/desk/wall_clock.glb" id="47_clock"]
 [ext_resource type="PackedScene" path="res://assets/models/desk/poster_rules.glb" id="48_poster"]
 [ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_water.glb" id="49_stain"]
+[ext_resource type="PackedScene" path="res://assets/models/props/cardboard_box_small.glb" id="50_box"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_soot.glb" id="51_soot"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -657,13 +659,25 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
 
 [node name="ElecCabinet" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("17_ecab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, -1.55)
 
 [node name="SignHV" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("18_hv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, -1.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.22, -1.82)
 
 [node name="DefenseBreaker" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("27_dp1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0, -1.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -1.72)
+
+[node name="GarageMoto" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("21_moto")]
+transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, 1.12, 0, 0.35)
+
+[node name="GarageBox" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("50_box")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, -1.35)
+
+[node name="GarageSoot" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("51_soot")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.35, -1.86)
+
+[node name="GarageBulb" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("24_bulb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -0.4)
 
 [node name="GarageLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/GarageDP1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
