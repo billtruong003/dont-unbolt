@@ -8,7 +8,7 @@ const SPRINT_SPEED: float = 5.1
 const STAMINA_MAX: float = 100.0
 const STAMINA_DRAIN: float = 25.0
 const STAMINA_REGEN: float = 16.0
-const INTERACT_RANGE: float = 2.4
+const INTERACT_RANGE: float = 2.85
 const SEATED_YAW_LIMIT: float = deg_to_rad(115.0)
 const SEATED_PITCH_LIMIT: float = deg_to_rad(40.0)
 

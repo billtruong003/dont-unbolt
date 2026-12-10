@@ -51,6 +51,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_water.glb" id="49_stain"]
 [ext_resource type="PackedScene" path="res://assets/models/props/cardboard_box_small.glb" id="50_box"]
 [ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_soot.glb" id="51_soot"]
+[ext_resource type="PackedScene" path="res://assets/models/shrine/hanging_charm.glb" id="52_charm"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -688,16 +689,31 @@ omni_range = 6.0
 [node name="StairwellDP2" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, -8.0)
 
+[node name="FloorStairLanding" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("8_floor")]
+
+[node name="FloorStairBay" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("8_floor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
+
 [node name="StairModule" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("19_stair")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 
 [node name="CeilingStair" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+
+[node name="CeilingStairBay" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("9_ceil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -4.0)
 
 [node name="WallStairBack" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
 
-[node name="WallStairFront" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
+[node name="WallStairBayNorth" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.0)
+
+[node name="WallStairBayLeft" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, -4.0)
+
+[node name="WallStairBayRight" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, -4.0)
 
 [node name="WallStairRight" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
@@ -751,16 +767,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, -6.0)
 shape = SubResource("BoxShape3D_wall4")
 
 [node name="OfudaWall" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("20_ofuda")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, 0)
+transform = Transform3D(0, 0, -2.6, 0, 2.6, 0, 2.6, 0, 0, 1.88, 1.48, 0.25)
+
+[node name="HangingCharm" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("52_charm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 2.45, 0.25)
 
 [node name="DefenseIncense" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("28_dp2")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0.7, 0, 0.9)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.38, 0, 0.25)
 
 [node name="ShrineLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/StairwellDP2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
-light_color = Color(1, 0.55, 0.35, 1)
-light_energy = 1.3
-omni_range = 6.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.25, 0.25)
+light_color = Color(1, 0.58, 0.36, 1)
+light_energy = 1.45
+omni_range = 6.5
 
 [node name="Dioramas" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
