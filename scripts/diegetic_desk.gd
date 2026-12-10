@@ -25,6 +25,18 @@ func _ready() -> void:
 	set_dp_led(2, true)
 	set_tea_cups(1, 2)
 	set_cigarettes_left(3)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
+			set_dp_led(1 if dp_id == &"dp1" else 2, is_on)
+		)
+		eb.radar_tuned.connect(func(_c: int, _f: float, cl: float, _n: bool) -> void:
+			set_radar_clarity(cl)
+		)
+		eb.tea_changed.connect(func(c: int, m: int) -> void: set_tea_cups(c, m))
+		eb.cigarette_changed.connect(func(left: int) -> void: set_cigarettes_left(left))
+		eb.sleeper_reality_shifted.connect(func(_r: String) -> void: set_blood_stain_visible(true))
+		eb.phone_ring_changed.connect(func(r: bool) -> void: set_phone_ringing(r))
 
 
 func _process(delta: float) -> void:

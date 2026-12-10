@@ -1,0 +1,128 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hud_controller.gd" id="1_hud"]
+
+[node name="HUD" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="ClockLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -70.0
+offset_top = 12.0
+offset_right = 70.0
+offset_bottom = 38.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(0.9, 0.25, 0.2, 1)
+text = "12:00 AM"
+horizontal_alignment = 1
+
+[node name="TopLeft" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 14.0
+offset_right = 216.0
+offset_bottom = 90.0
+
+[node name="WakeLabel" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "Tinh Tao"
+
+[node name="WakeBar" type="ProgressBar" parent="TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+value = 100.0
+
+[node name="ComplainLabel" type="Label" parent="TopLeft"]
+layout_mode = 2
+text = "Complain"
+
+[node name="ComplainBar" type="ProgressBar" parent="TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DpAlertLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -260.0
+offset_top = 14.0
+offset_right = -16.0
+offset_bottom = 42.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
+text = "DP1: TU DIEN TAT"
+horizontal_alignment = 2
+
+[node name="StatusLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -38.0
+offset_right = 460.0
+offset_bottom = -12.0
+grow_vertical = 0
+text = "Tra: 1/2  |  Thuoc: 3  |  CH-1 50.0"
+
+[node name="CenterCross" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -140.0
+offset_top = -18.0
+offset_right = 140.0
+offset_bottom = 52.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Dot" type="Label" parent="CenterCross"]
+layout_mode = 2
+text = "+"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="CenterCross"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "[E] Tuong tac"
+horizontal_alignment = 1
+
+[node name="HoldBar" type="ProgressBar" parent="CenterCross"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="SubtitleLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -360.0
+offset_top = -86.0
+offset_right = 360.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
