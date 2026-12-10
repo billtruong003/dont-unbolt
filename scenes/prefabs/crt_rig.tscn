@@ -126,7 +126,7 @@ mesh = SubResource("QuadMesh_screen")
 surface_material_override/0 = SubResource("ShaderMaterial_crt")
 
 [node name="CrtFocusAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 0.3, 0.68)
+transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 0.25, 0.56)
 
 [node name="RadarController" type="Node" parent="."]
 script = ExtResource("3_radar")

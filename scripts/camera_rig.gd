@@ -60,7 +60,7 @@ func update_rig(delta: float, move_speed_ratio: float, look_pitch: float, look_y
 	if _target_anchor != null:
 		global_position = global_position.lerp(_target_anchor.global_position, minf(1.0, delta * lerp_speed))
 		if _target_anchor == peephole_anchor or _target_anchor == crt_anchor:
-			global_basis = global_basis.slerp(_target_anchor.global_basis, minf(1.0, delta * lerp_speed))
+			global_basis = global_basis.orthonormalized().slerp(_target_anchor.global_basis.orthonormalized(), minf(1.0, delta * lerp_speed))
 
 	var bob_offset := Vector3.ZERO
 	if move_speed_ratio > 0.05:

@@ -49,8 +49,8 @@ mesh = SubResource("CylinderMesh_incense")
 [node name="IncenseGlow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.08)
 light_color = Color(1, 0.44, 0.16, 1)
-light_energy = 1.6
-omni_range = 3.8
+light_energy = 1.05
+omni_range = 3.6
 
 [node name="SmokeParticles" type="GPUParticles3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
