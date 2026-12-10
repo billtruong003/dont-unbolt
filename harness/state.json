@@ -4,6 +4,8 @@
   "T-P1-01": {
    "attempts": 0,
    "base": "4b8ef89b1d7d6ade3b05b8554f3510672d0b4350",
+   "commit": "1478f17ac67b3c3a70b17372c46df6a11417f12c",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -16,8 +18,14 @@
      "at": "2026-12-10T07:22:24",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T07:22:25",
+     "commit": "1478f17ac67b3c3a70b17372c46df6a11417f12c",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T07:22:25",
    "last_check": {
     "at": "2026-12-10T07:22:24",
     "dir": "harness/logs/T-P1-01/1",
@@ -28,7 +36,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T07:20:03",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
