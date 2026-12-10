@@ -4,10 +4,10 @@ const PSX_SURFACE_SHADER_PATH := "res://shaders/psx_surface.gdshader"
 const DEBUG_PANEL_SCENE_PATH := "res://scenes/ui/shader_debug_panel.tscn"
 
 var snap_enabled: bool = true
-var affine_blend: float = 0.65
+var affine_blend: float = 0.25
 var post_enabled: bool = true
-var dither_strength: float = 0.85
-var resolution_preset: int = 2 # 0:320x180(4), 1:426x240(3), 2:640x360(2), 3:Native(1)
+var dither_strength: float = 0.35
+var resolution_preset: int = 3 # 0:320x180(4), 1:426x240(3), 2:640x360(2), 3:Native(1)
 var fast_test_mode: bool = false
 
 var _viewport_container: SubViewportContainer = null
@@ -68,7 +68,7 @@ func set_dither_strength(val: float) -> void:
 func apply_resolution_preset(preset_idx: int) -> void:
 	resolution_preset = clampi(preset_idx, 0, 3)
 	var shrinks: Array[int] = [4, 3, 2, 1]
-	var snap_res: Array[Vector2] = [Vector2(160, 90), Vector2(213, 120), Vector2(240, 180), Vector2(640, 360)]
+	var snap_res: Array[Vector2] = [Vector2(240, 135), Vector2(320, 180), Vector2(426, 240), Vector2(640, 360)]
 	RenderingServer.global_shader_parameter_set("psx_snap_resolution", snap_res[resolution_preset])
 	if _viewport_container != null:
 		_viewport_container.stretch_shrink = shrinks[resolution_preset]

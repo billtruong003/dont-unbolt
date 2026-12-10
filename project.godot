@@ -114,11 +114,11 @@ psx_snap_enabled={
 }
 psx_snap_resolution={
 "type": "vec2",
-"value": Vector2(240, 180)
+"value": Vector2(640, 360)
 }
 psx_affine_blend={
 "type": "float",
-"value": 0.65
+"value": 0.25
 }
 psx_fog_color={
 "type": "color",

@@ -9,6 +9,7 @@ extends Control
 @onready var _prompt_label: Label = %PromptLabel
 @onready var _hold_bar: ProgressBar = %HoldBar
 @onready var _subtitle_label: Label = %SubtitleLabel
+@onready var _controls_label: Label = get_node_or_null("%ControlsLabel")
 
 var _tea_cups: int = 1
 var _tea_max: int = 2
@@ -53,6 +54,8 @@ func _ready() -> void:
 		)
 		eb.both_dp_down_countdown.connect(func(sec: float) -> void: _refresh_dp_alert(sec))
 		eb.subtitle_requested.connect(_on_subtitle)
+		eb.player_mode_changed.connect(_on_mode_changed)
+	_on_mode_changed(&"SEATED")
 	_refresh_status()
 
 
@@ -96,3 +99,17 @@ func _on_subtitle(speaker: String, text: String, duration: float) -> void:
 	_subtitle_label.text = "%s: %s" % [speaker, text]
 	_subtitle_label.visible = true
 	_sub_timer = duration
+
+
+func _on_mode_changed(m: StringName) -> void:
+	if _controls_label == null:
+		return
+	match m:
+		&"SEATED":
+			_controls_label.text = "[SPACE] Dung day  |  [Chuot phai] Xoay nhin  |  [1-4 / Cuon] Radar  |  [E/Click] Tuong tac"
+		&"WALKING":
+			_controls_label.text = "[WASD] Di chuyen  |  [Shift] Chay  |  [F] Den pin  |  [E/Click] Tuong tac  |  [SPACE] Ngoi"
+		&"PEEPHOLE":
+			_controls_label.text = "[E / SPACE] Thoat Lo Nhin Trom"
+		_:
+			_controls_label.text = ""

@@ -107,10 +107,13 @@ func set_mode(new_mode: StringName) -> void:
 	if camera_rig != null:
 		camera_rig.set_anchor_mode(mode)
 	if mode == &"SEATED":
+		if is_inside_tree() and DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		yaw = clampf(yaw, _seat_base_yaw - SEATED_YAW_LIMIT, _seat_base_yaw + SEATED_YAW_LIMIT)
 		pitch = clampf(pitch, -SEATED_PITCH_LIMIT, SEATED_PITCH_LIMIT)
 	elif mode == &"WALKING":
-		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		if is_inside_tree() and DisplayServer.get_name() != "headless":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif mode == &"PEEPHOLE":
 		set_flashlight(false)
 	var eb := get_node_or_null("/root/EventBus")
@@ -128,8 +131,8 @@ func set_flashlight(on: bool) -> void:
 		flashlight_spot.visible = on
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if mode == &"JUMPSCARE":
+func _input(event: InputEvent) -> void:
+	if mode == &"JUMPSCARE" or (is_inside_tree() and get_tree().paused):
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
@@ -140,8 +143,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_mode(&"WALKING")
 		elif mode == &"WALKING" or mode == &"PEEPHOLE":
 			set_mode(&"SEATED")
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("flashlight") and mode == &"WALKING":
 		toggle_flashlight()
+		get_viewport().set_input_as_handled()
 
 
 func apply_look_delta(dyaw: float, dpitch: float) -> void:

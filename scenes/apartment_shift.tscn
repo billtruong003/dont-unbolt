@@ -55,6 +55,7 @@ var _tc: TeaCigaretteController = null
 
 func _ready() -> void:
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
+	vc.grab_focus()
 	var drowsy := get_node(\"FxOverlay/DrowsyOverlay\") as ColorRect
 	var blood := get_node(\"FxOverlay/BloodOverlay\") as ColorRect
 	var sd := get_node_or_null(\"/root/ShaderDirector\")
@@ -181,8 +182,8 @@ func _unhandled_input(event: InputEvent) -> void:
 shader = ExtResource("3_post")
 shader_parameter/post_enabled = true
 shader_parameter/color_depth = 32.0
-shader_parameter/dither_strength = 0.85
-shader_parameter/grain_strength = 0.04
+shader_parameter/dither_strength = 0.35
+shader_parameter/grain_strength = 0.015
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
@@ -226,12 +227,13 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+focus_mode = 2
 stretch = true
-stretch_shrink = 2
+stretch_shrink = 1
 
 [node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
-handle_input_locally = false
-size = Vector2i(640, 360)
+handle_input_locally = true
+size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport"]
@@ -265,7 +267,7 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.45)
 
 [node name="CrtRig" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("26_crt")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.78, -0.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.76, -0.35)
 
 [node name="IronDoor" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("7_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
@@ -309,6 +311,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -8.0)
 
 [node name="FloorLobby" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("8_floor")]
 
+[node name="CeilingLobby" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("9_ceil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+
+[node name="WallLobbyBack" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("10_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
+
+[node name="WallLobbyLeft" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
+
 [node name="Couch" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("14_couch")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 0.6)
 
@@ -335,6 +346,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -12.0)
 
 [node name="FloorGarage" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("8_floor")]
 
+[node name="CeilingGarage" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("9_ceil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+
+[node name="WallGarageFront" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
+
+[node name="WallGarageLeft" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
+
+[node name="WallGarageRight" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
+
 [node name="ElecCabinet" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("17_ecab")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, -1.5)
 
@@ -354,6 +377,15 @@ omni_range = 6.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, -8.0)
 
 [node name="StairModule" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("19_stair")]
+
+[node name="CeilingStair" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("9_ceil")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, 0)
+
+[node name="WallStairBack" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
+
+[node name="WallStairFront" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
 
 [node name="OfudaWall" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("20_ofuda")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, 0)

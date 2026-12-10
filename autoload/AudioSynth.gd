@@ -19,6 +19,24 @@ const CLIP_BUS := {
 	&"morning_chime": &"Ambient",
 }
 
+const CLIP_DEFAULT_DB := {
+	&"crt_hum": -22.0,
+	&"radio_static": -16.0,
+	&"neg_coord_screech": -12.0,
+	&"phone_ring": -8.0,
+	&"door_knock": -6.0,
+	&"iron_door_creak": -9.0,
+	&"footstep": -14.0,
+	&"breaker_clunk": -8.0,
+	&"match_strike": -9.0,
+	&"water_pour": -11.0,
+	&"cig_inhale": -12.0,
+	&"tube_flicker": -18.0,
+	&"heartbeat": -10.0,
+	&"jumpscare_burst": -4.0,
+	&"morning_chime": -6.0,
+}
+
 var clips: Dictionary = {} # StringName -> AudioStream
 var _players: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
@@ -58,7 +76,7 @@ func play_sfx(clip_id: StringName, vol_db: float = 0.0) -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = CLIP_BUS.get(clip_id, &"SFX")
-	p.volume_db = vol_db
+	p.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -6.0)) + vol_db
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
@@ -113,9 +131,8 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 		&"neg_coord_screech":
 			dur = 1.5
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var fm := 1850.0 + 260.0 * sin(TAU * 14.0 * t)
-				var saw := 2.0 * fmod(t * fm, 1.0) - 1.0
-				return 0.65 * saw + 0.35 * sin(TAU * 55.0 * t)
+				var fm := 420.0 + 95.0 * sin(TAU * 9.0 * t)
+				return 0.65 * sin(TAU * fm * t) + 0.35 * sin(TAU * 55.0 * t)
 			)
 		&"phone_ring":
 			dur = 1.2
@@ -184,7 +201,7 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				var p2: float = exp(-maxf(0.0, t - 0.05) * 45.0) if t >= 0.05 else 0.0
 				var env := exp(-t * 45.0) + p2
-				return env * 0.7 * sin(TAU * 2200.0 * t)
+				return env * 0.55 * sin(TAU * 680.0 * t)
 			)
 		&"heartbeat":
 			dur = 0.6
