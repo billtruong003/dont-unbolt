@@ -115,6 +115,8 @@
   "T-P1-04": {
    "attempts": 0,
    "base": "70fecb43bf98bd43311dcfa2312e20b58e2eb06e",
+   "commit": "1596f9ea32f23f1bc3d33f9bc55dd62c69afcc7b",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -127,8 +129,14 @@
      "at": "2026-12-10T07:29:01",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T07:29:02",
+     "commit": "1596f9ea32f23f1bc3d33f9bc55dd62c69afcc7b",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T07:29:02",
    "last_check": {
     "at": "2026-12-10T07:29:01",
     "dir": "harness/logs/T-P1-04/1",
@@ -139,7 +147,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T07:25:25",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
