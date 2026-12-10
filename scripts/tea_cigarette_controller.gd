@@ -15,6 +15,7 @@ var smoke_timer: float = 0.0
 
 var _tea_hot_remaining: float = 0.0
 var _tea_hot_rate: float = TEA_HEAL_AMOUNT / TEA_HEAL_DURATION
+var _heartbeat_timer: float = 0.0
 
 
 func _process(delta: float) -> void:
@@ -26,6 +27,7 @@ func reset_shift() -> void:
 	cigs_left = CIG_START_COUNT
 	smoke_timer = 0.0
 	_tea_hot_remaining = 0.0
+	_heartbeat_timer = 0.0
 	_emit_tea()
 	_emit_cig()
 
@@ -35,6 +37,9 @@ func drink_tea() -> bool:
 		return false
 	tea_cups -= 1
 	_tea_hot_remaining = TEA_HEAL_DURATION
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx(&"water_pour", -4.0)
 	_emit_tea()
 	return true
 
@@ -61,6 +66,9 @@ func smoke_cigarette() -> bool:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		gs.modify_wakefulness(CIG_HEAL_AMOUNT, &"cigarette")
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx(&"cig_inhale")
 	_emit_cig()
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -86,6 +94,15 @@ func step(delta: float) -> void:
 		var blink := 0.55 * absf(sin(Time.get_ticks_msec() * 0.0025)) if gs.wakefulness < 25.0 else 0.0
 		var smoke := clampf(smoke_timer / 1.5, 0.0, 1.0)
 		sd.set_drowsy_fx(vig, blink, smoke)
+		if gs.wakefulness < 25.0 and gs.shift_active:
+			_heartbeat_timer -= delta
+			if _heartbeat_timer <= 0.0:
+				_heartbeat_timer = 1.45
+				var audio := get_node_or_null("/root/AudioSynth")
+				if audio != null:
+					audio.play_sfx(&"heartbeat")
+		else:
+			_heartbeat_timer = 0.0
 
 
 func _emit_tea() -> void:

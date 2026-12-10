@@ -4,9 +4,9 @@ const PSX_SURFACE_SHADER_PATH := "res://shaders/psx_surface.gdshader"
 const DEBUG_PANEL_SCENE_PATH := "res://scenes/ui/shader_debug_panel.tscn"
 
 var snap_enabled: bool = true
-var affine_blend: float = 0.25
+var affine_blend: float = 0.18
 var post_enabled: bool = true
-var dither_strength: float = 0.35
+var dither_strength: float = 0.22
 var resolution_preset: int = 3 # 0:320x180(4), 1:426x240(3), 2:640x360(2), 3:Native(1)
 var fast_test_mode: bool = false
 

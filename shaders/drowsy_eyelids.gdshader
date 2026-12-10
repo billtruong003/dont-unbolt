@@ -21,10 +21,18 @@ float value_noise(vec2 uv) {
 	return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
 }
 
+float fbm_smoke(vec2 p) {
+	float v = 0.0;
+	v += 0.55 * value_noise(p);
+	v += 0.30 * value_noise(p * 2.1 + vec2(1.7, -0.9));
+	v += 0.15 * value_noise(p * 4.3 + vec2(-2.1, 1.3));
+	return v;
+}
+
 void fragment() {
 	vec2 centered = UV - vec2(0.5);
 	float dist = length(centered);
-	float vig = smoothstep(0.28, 0.82, dist) * vignette_amount * 0.85;
+	float vig = smoothstep(0.32, 0.85, dist) * vignette_amount * 0.78;
 
 	float curve = 0.14 * (1.0 - 4.0 * centered.x * centered.x);
 	float half_gap = max(0.0, 0.52 * (1.0 - blink_close) + curve * (1.0 - blink_close));
@@ -32,14 +40,15 @@ void fragment() {
 
 	float smoke = 0.0;
 	if (smoke_obscure > 0.01) {
-		float n1 = value_noise(UV * 4.5 + vec2(TIME * 0.25, -TIME * 0.4));
-		float n2 = value_noise(UV * 8.0 + vec2(-TIME * 0.3, -TIME * 0.6));
-		float cloud = n1 * 0.65 + n2 * 0.35;
-		float center_band = 1.0 - smoothstep(0.15, 0.48, length(centered * vec2(1.1, 1.5)));
-		smoke = clamp(cloud * center_band * 1.35 * smoke_obscure, 0.0, 0.88);
+		// Wispy rising cigarette plumes across lower-center / mid screen
+		vec2 p1 = vec2(UV.x * 3.8 + sin(UV.y * 5.0 + TIME * 1.1) * 0.22, UV.y * 2.8 + TIME * 0.45);
+		vec2 p2 = vec2(UV.x * 6.5 - sin(UV.y * 4.0 + TIME * 0.8) * 0.18, UV.y * 4.5 + TIME * 0.65);
+		float wisp = smoothstep(0.34, 0.82, fbm_smoke(p1) * 0.65 + fbm_smoke(p2) * 0.35);
+		float band = (1.0 - smoothstep(0.08, 0.46, abs(centered.x))) * smoothstep(-0.45, 0.25, centered.y + 0.15);
+		smoke = clamp(wisp * band * 0.62 * smoke_obscure, 0.0, 0.52);
 	}
 
-	vec3 final_col = mix(vec3(0.0), vec3(0.68, 0.70, 0.72), smoke * 0.65);
-	float alpha = clamp(max(vig, lid_mask) + smoke * (1.0 - lid_mask), 0.0, 0.98);
+	vec3 final_col = mix(vec3(0.0), vec3(0.76, 0.80, 0.85), smoke * 1.15);
+	float alpha = clamp(max(vig, lid_mask) + smoke * (1.0 - lid_mask), 0.0, 0.96);
 	COLOR = vec4(final_col, alpha);
 }

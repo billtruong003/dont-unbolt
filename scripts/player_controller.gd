@@ -34,6 +34,7 @@ var _holding: bool = false
 var _seat_base_yaw: float = 0.0
 var _in_hallway: bool = false
 var _drowned_ref: DrownedStalker = null
+var _step_timer: float = 0.0
 
 
 func bind_drowned(drowned: DrownedStalker) -> void:
@@ -182,7 +183,17 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor():
 			velocity.y -= 9.8 * delta
 		move_and_slide()
-		speed_ratio = clampf(Vector2(velocity.x, velocity.z).length() / SPRINT_SPEED, 0.0, 1.0)
+		var horiz_spd := Vector2(velocity.x, velocity.z).length()
+		speed_ratio = clampf(horiz_spd / SPRINT_SPEED, 0.0, 1.0)
+		if horiz_spd > 0.6 and is_on_floor():
+			_step_timer += delta * (1.45 if want_sprint else 1.0)
+			if _step_timer >= 0.48:
+				_step_timer = 0.0
+				var audio := get_node_or_null("/root/AudioSynth")
+				if audio != null:
+					audio.play_sfx(&"footstep")
+		else:
+			_step_timer = 0.25
 	else:
 		step_stamina(delta, false, false)
 
@@ -240,7 +251,22 @@ func _process_interaction(delta: float) -> void:
 
 
 func _raycast_interactable() -> Interactable:
-	if interact_ray == null or mode == &"JUMPSCARE":
+	if mode == &"JUMPSCARE":
+		return null
+	if mode == &"SEATED" and camera_rig != null and camera_rig.camera != null and is_inside_tree():
+		var cam := camera_rig.camera
+		var vp := get_viewport()
+		if vp != null and DisplayServer.get_name() != "headless":
+			var mpos := vp.get_mouse_position()
+			var from := cam.project_ray_origin(mpos)
+			var to := from + cam.project_ray_normal(mpos) * 3.2
+			var query := PhysicsRayQueryParameters3D.create(from, to, 4)
+			query.collide_with_areas = true
+			query.collide_with_bodies = false
+			var res := get_world_3d().direct_space_state.intersect_ray(query)
+			if res.has("collider") and res["collider"] is Interactable:
+				return res["collider"] as Interactable
+	if interact_ray == null:
 		return null
 	interact_ray.force_raycast_update()
 	if interact_ray.is_colliding():

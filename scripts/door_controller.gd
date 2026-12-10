@@ -10,11 +10,14 @@ signal peephole_requested()
 @onready var _peephole_anchor: Node3D = get_node_or_null("PeepholeAnchor")
 @onready var _npc_spot: Node3D = get_node_or_null("NpcSpot")
 
+const KNOCK_TIMEOUT_SEC: float = 24.0
+
 var is_open: bool = false
 var active_case: Dictionary = {}
 var _target_angle: float = 0.0
 var _knocking: bool = false
 var _knock_timer: float = 0.0
+var _next_knock_sfx: float = 5.5
 var _npc_actor: NpcActor = null
 var _social: SocialDeduction = null
 var _dm: DefenseManager = null
@@ -65,6 +68,14 @@ func _process(delta: float) -> void:
 		_pivot.rotation.y = lerpf(_pivot.rotation.y, _target_angle, minf(1.0, delta * 8.0))
 	if _knocking:
 		_knock_timer += delta
+		var interval: float = 2.6 if bool(active_case.get("fast_knock", false)) else 5.8
+		if _knock_timer >= _next_knock_sfx:
+			_next_knock_sfx = _knock_timer + interval
+			var audio := get_node_or_null("/root/AudioSynth")
+			if audio != null:
+				audio.play_sfx(&"door_knock")
+		if _knock_timer >= KNOCK_TIMEOUT_SEC and not active_case.is_empty():
+			reject_active_case()
 
 
 func _on_peephole_interacted(actor: Node) -> void:
@@ -86,10 +97,15 @@ func toggle_door() -> void:
 
 
 func set_door_open(open_state: bool) -> void:
+	var changed := is_open != open_state
 	is_open = open_state
 	_target_angle = deg_to_rad(85.0) if is_open else 0.0
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Dong Cua Sat" if is_open else "[E] Mo Cua Sat"
+		_handle_interact.prompt_text = "[E / Click] Dong Cua Sat" if is_open else "[E / Click] Mo Cua Sat"
+	if changed:
+		var audio := get_node_or_null("/root/AudioSynth")
+		if audio != null:
+			audio.play_sfx(&"iron_door_creak")
 	door_opened_changed.emit(is_open)
 	if is_open and not active_case.is_empty():
 		var data := active_case
@@ -104,6 +120,7 @@ func set_door_open(open_state: bool) -> void:
 func set_knocking(active: bool) -> void:
 	_knocking = active
 	_knock_timer = 0.0
+	_next_knock_sfx = 3.5 if bool(active_case.get("fast_knock", false)) else 5.5
 
 
 func get_peephole_anchor() -> Node3D:

@@ -22,7 +22,7 @@ varying float v_dist;
 void vertex() {
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip_pos = PROJECTION_MATRIX * view_pos;
-	if (psx_snap_enabled && psx_snap_resolution.x > 1.0 && psx_snap_resolution.y > 1.0 && clip_pos.w > 0.05) {
+	if (psx_snap_enabled && psx_snap_resolution.x > 1.0 && psx_snap_resolution.y > 1.0 && clip_pos.w > 0.65) {
 		vec2 ndc = clip_pos.xy / clip_pos.w;
 		vec2 snapped = floor(ndc * psx_snap_resolution + 0.5) / psx_snap_resolution;
 		clip_pos.xy = snapped * clip_pos.w;
@@ -30,23 +30,25 @@ void vertex() {
 	v_w = clip_pos.w;
 	v_uv_persp = UV;
 	v_uv_affine = UV * clip_pos.w;
-	v_dist = -view_pos.z;
+	v_dist = max(0.0, -view_pos.z);
 	POSITION = clip_pos;
 }
 
 void fragment() {
 	vec2 uv_aff = v_uv_affine / (abs(v_w) > 0.0001 ? v_w : 0.0001);
-	vec2 uv = mix(v_uv_persp, uv_aff, clamp(psx_affine_blend, 0.0, 1.0));
+	float aff_weight = clamp(psx_affine_blend, 0.0, 1.0) * smoothstep(0.6, 2.0, v_dist);
+	vec2 uv = mix(v_uv_persp, uv_aff, aff_weight);
 	vec4 tex = texture(albedo_tex, uv) * albedo_color;
 	if (alpha_scissor_threshold > 0.0 && tex.a < alpha_scissor_threshold) {
 		discard;
 	}
 	float fog_t = 0.0;
 	if (psx_fog_end > psx_fog_start) {
-		fog_t = clamp((v_dist - psx_fog_start) / (psx_fog_end - psx_fog_start), 0.0, 1.0);
+		float lin = clamp((v_dist - psx_fog_start) / (psx_fog_end - psx_fog_start), 0.0, 1.0);
+		fog_t = lin * lin * (3.0 - 2.0 * lin);
 	}
 	ALBEDO = mix(tex.rgb, psx_fog_color.rgb, fog_t * psx_fog_color.a);
 	if (emission_energy > 0.0) {
-		EMISSION = texture(emission_tex, uv).rgb * emission_energy * (1.0 - fog_t * 0.7);
+		EMISSION = texture(emission_tex, uv).rgb * emission_energy * (1.0 - fog_t * 0.65);
 	}
 }

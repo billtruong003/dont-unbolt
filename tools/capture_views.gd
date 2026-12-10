@@ -29,20 +29,25 @@ func _initialize() -> void:
 	var mirror_vp := sv.get_node("LobbyLeft/ConvexMirror/MirrorViewport") as SubViewport
 	var end_scr := scene.get_node("FxOverlay/EndingScreen") as EndingScreen
 
-	# 2. SafeRoom & CRT
+	# 2. SafeRoom & CRT (clean desk layout)
 	player.set_mode(&"SEATED")
-	player.yaw = deg_to_rad(8.0)
-	player.pitch = deg_to_rad(-16.0)
+	player.yaw = 0.0
+	player.pitch = deg_to_rad(-14.0)
 	radar.set_channel(1)
 	radar.set_frequency(float(radar.target_freqs[1]))
-	await _wait_frames(6)
+	await _wait_frames(8)
 	_save("res://qa_artifacts/raw_frames/final_views/02_saferoom_crt.png")
 
-	# 3. NegCoord Red Glitch
+	# 3. NegCoord Red Glitch + Wispy Cigarette Smoke
+	var tc := scene.get_node("Systems/TeaCigaretteController") as TeaCigaretteController
+	gs.in_game_hours = 1.5
 	radar.set_frequency(float(radar.neg_zones[1][0]))
 	radar.step(1.6)
-	await _wait_frames(5)
+	tc.smoke_cigarette()
+	await _wait_frames(6)
 	_save("res://qa_artifacts/raw_frames/final_views/03_neg_coord_red.png")
+	tc.smoke_timer = 0.0
+	tc.step(0.1)
 
 	# 4. Peephole Anh Hau
 	radar.glitch_timer = 0.0

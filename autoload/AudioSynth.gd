@@ -20,26 +20,30 @@ const CLIP_BUS := {
 }
 
 const CLIP_DEFAULT_DB := {
-	&"crt_hum": -22.0,
-	&"radio_static": -16.0,
-	&"neg_coord_screech": -12.0,
-	&"phone_ring": -8.0,
-	&"door_knock": -6.0,
-	&"iron_door_creak": -9.0,
-	&"footstep": -14.0,
-	&"breaker_clunk": -8.0,
-	&"match_strike": -9.0,
-	&"water_pour": -11.0,
+	&"crt_hum": -26.0,
+	&"radio_static": -20.0,
+	&"neg_coord_screech": -14.0,
+	&"phone_ring": -11.0,
+	&"door_knock": -7.0,
+	&"iron_door_creak": -11.0,
+	&"footstep": -15.0,
+	&"breaker_clunk": -9.0,
+	&"match_strike": -10.0,
+	&"water_pour": -13.0,
 	&"cig_inhale": -12.0,
-	&"tube_flicker": -18.0,
-	&"heartbeat": -10.0,
-	&"jumpscare_burst": -4.0,
-	&"morning_chime": -6.0,
+	&"tube_flicker": -16.0,
+	&"heartbeat": -11.0,
+	&"jumpscare_burst": -5.0,
+	&"morning_chime": -7.0,
 }
 
-var clips: Dictionary = {} # StringName -> AudioStream
-var _players: Dictionary = {}
+var clips: Dictionary = {}
 var _rng := RandomNumberGenerator.new()
+var _ambient_player: AudioStreamPlayer = null
+var _in_hallway: bool = false
+var _phone_ringing: bool = false
+var _phone_timer: float = 0.0
+var _last_tune_sfx_ms: int = 0
 
 
 func _ready() -> void:
@@ -48,35 +52,83 @@ func _ready() -> void:
 	_connect_events()
 
 
+func _process(delta: float) -> void:
+	if _phone_ringing:
+		_phone_timer -= delta
+		if _phone_timer <= 0.0:
+			_phone_timer = 3.4
+			play_sfx(&"phone_ring")
+
+
+func start_shift_ambient() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if _ambient_player == null:
+		_ambient_player = AudioStreamPlayer.new()
+		_ambient_player.bus = &"Ambient"
+		add_child(_ambient_player)
+	var hum := clips.get(&"crt_hum") as AudioStreamWAV
+	if hum != null:
+		hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		hum.loop_begin = 0
+		hum.loop_end = int(2.0 * SAMPLE_RATE)
+		_ambient_player.stream = hum
+		_ambient_player.volume_db = CLIP_DEFAULT_DB[&"crt_hum"]
+		if not _ambient_player.playing:
+			_ambient_player.play()
+
+
+func stop_shift_ambient() -> void:
+	_phone_ringing = false
+	if _ambient_player != null and _ambient_player.playing:
+		_ambient_player.stop()
+
+
 func _connect_events() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb == null:
 		return
+	eb.hallway_entered.connect(func(entered: bool) -> void: _in_hallway = entered)
 	eb.phone_ring_changed.connect(func(r: bool) -> void:
+		_phone_ringing = r
+		_phone_timer = 3.4
 		if r:
 			play_sfx(&"phone_ring")
 	)
 	eb.tube_light_blinked.connect(func(off: bool) -> void:
-		if off:
+		if off and _in_hallway:
 			play_sfx(&"tube_flicker")
+	)
+	eb.radar_tuned.connect(func(_ch: int, _f: float, cl: float, in_neg: bool) -> void:
+		var now_ms := Time.get_ticks_msec()
+		if now_ms - _last_tune_sfx_ms > 280 and cl < 0.85:
+			_last_tune_sfx_ms = now_ms
+			var duck_db := lerpf(0.0, -14.0, cl)
+			if in_neg:
+				play_sfx(&"neg_coord_screech", -6.0)
+			else:
+				play_sfx(&"radio_static", duck_db)
 	)
 	eb.door_knock_started.connect(func(_c: Dictionary) -> void: play_sfx(&"door_knock"))
 	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx(&"neg_coord_screech"))
 	eb.jumpscare_requested.connect(func(_e: StringName, _f: bool) -> void: play_sfx(&"jumpscare_burst"))
 	eb.shift_ended.connect(func(eid: StringName, _s: Dictionary) -> void:
+		stop_shift_ambient()
 		if eid == &"dawn_6am":
 			play_sfx(&"morning_chime")
 	)
 
 
 func play_sfx(clip_id: StringName, vol_db: float = 0.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var stream: AudioStream = clips.get(clip_id, null)
 	if stream == null:
 		return
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = CLIP_BUS.get(clip_id, &"SFX")
-	p.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -6.0)) + vol_db
+	p.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -8.0)) + vol_db
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
@@ -119,103 +171,118 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 		&"crt_hum":
 			dur = 2.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				return 0.65 * sin(TAU * 60.0 * t) + 0.35 * sin(TAU * 120.0 * t)
+				return 0.75 * sin(TAU * 50.0 * t) + 0.25 * sin(TAU * 100.0 * t)
 			)
 		&"radio_static":
-			dur = 2.0
+			dur = 0.28
 			var lp: float = 0.0
-			samples = _gen_samples(dur, func(_t: float, _i: int) -> float:
-				lp = lerpf(lp, _rng.randf_range(-1.0, 1.0), 0.35)
-				return lp
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp = lerpf(lp, _rng.randf_range(-1.0, 1.0), 0.14)
+				return sin(PI * t / 0.28) * lp
 			)
 		&"neg_coord_screech":
-			dur = 1.5
-			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var fm := 420.0 + 95.0 * sin(TAU * 9.0 * t)
-				return 0.65 * sin(TAU * fm * t) + 0.35 * sin(TAU * 55.0 * t)
-			)
-		&"phone_ring":
 			dur = 1.2
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var on := (t < 0.4) or (t > 0.6 and t < 1.0)
+				var env := sin(PI * t / 1.2)
+				var beat := 0.55 * sin(TAU * 110.0 * t) + 0.45 * sin(TAU * 116.5 * t) + 0.22 * sin(TAU * 330.0 * t)
+				return env * beat
+			)
+		&"phone_ring":
+			dur = 1.1
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				var on := (t < 0.38) or (t > 0.56 and t < 0.94)
 				if not on:
 					return 0.0
-				var mod := 0.5 + 0.5 * sin(TAU * 20.0 * t)
-				return mod * (0.5 * sin(TAU * 440.0 * t) + 0.5 * sin(TAU * 480.0 * t))
+				var mod := 0.4 + 0.6 * absf(sin(TAU * 16.0 * t))
+				var bell := 0.5 * sin(TAU * 520.0 * t) + 0.35 * sin(TAU * 660.0 * t) + 0.15 * sin(TAU * 1040.0 * t)
+				return mod * bell
 			)
 		&"door_knock":
 			dur = 0.9
+			var lp_k: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_k = lerpf(lp_k, _rng.randf_range(-1.0, 1.0), 0.25)
 				var s: float = 0.0
 				for kt: float in [0.05, 0.32, 0.58]:
 					var dt: float = t - kt
-					if dt >= 0.0 and dt < 0.14:
-						var env := exp(-dt * 28.0)
-						s += env * (0.7 * sin(TAU * 110.0 * dt) + 0.3 * _rng.randf_range(-1.0, 1.0))
+					if dt >= 0.0 and dt < 0.16:
+						var env := exp(-dt * 24.0)
+						s += env * (0.6 * sin(TAU * 82.0 * dt) + 0.25 * sin(TAU * 145.0 * dt) + 0.15 * lp_k)
 				return s
 			)
 		&"iron_door_creak":
 			dur = 0.65
+			var lp_c: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var f := lerpf(280.0, 620.0, t / 0.65)
+				lp_c = lerpf(lp_c, _rng.randf_range(-1.0, 1.0), 0.12)
+				var f := lerpf(145.0, 290.0, t / 0.65)
 				var env := sin(PI * t / 0.65)
-				return env * (0.65 * sin(TAU * f * t) + 0.35 * _rng.randf_range(-0.5, 0.5))
+				return env * (0.55 * sin(TAU * f * t) + 0.45 * lp_c)
 			)
 		&"footstep":
-			dur = 0.14
+			dur = 0.13
+			var lp_f: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var env := exp(-t * 24.0)
-				return env * (0.65 * sin(TAU * 85.0 * t) + 0.35 * _rng.randf_range(-1.0, 1.0))
+				lp_f = lerpf(lp_f, _rng.randf_range(-1.0, 1.0), 0.18)
+				var env := exp(-t * 28.0)
+				return env * (0.7 * sin(TAU * 68.0 * t) + 0.3 * lp_f)
 			)
 		&"breaker_clunk":
 			dur = 0.4
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var click := exp(-t * 40.0) * sin(TAU * 180.0 * t)
-				var hum := (1.0 - t / 0.4) * 0.45 * sin(TAU * 60.0 * t)
+				var click := exp(-t * 36.0) * sin(TAU * 150.0 * t)
+				var hum := (1.0 - t / 0.4) * 0.4 * sin(TAU * 55.0 * t)
 				return click + hum
 			)
 		&"match_strike":
 			dur = 0.55
+			var lp_m: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var scrape := exp(-t * 14.0) * _rng.randf_range(-1.0, 1.0)
-				var whoosh := sin(PI * clampf((t - 0.1) / 0.45, 0.0, 1.0)) * 0.55 * sin(TAU * 140.0 * t)
-				return scrape * 0.6 + whoosh
+				lp_m = lerpf(lp_m, _rng.randf_range(-1.0, 1.0), 0.32)
+				var scrape := exp(-t * 16.0) * lp_m
+				var whoosh := sin(PI * clampf((t - 0.1) / 0.45, 0.0, 1.0)) * 0.55 * sin(TAU * 120.0 * t)
+				return scrape * 0.5 + whoosh
 			)
 		&"water_pour":
-			dur = 1.5
+			dur = 1.2
 			var lp2: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				lp2 = lerpf(lp2, _rng.randf_range(-1.0, 1.0), 0.22)
-				var bub := 0.4 * sin(TAU * (450.0 + 300.0 * sin(TAU * 6.0 * t)) * t)
-				return 0.6 * lp2 + 0.4 * bub
+				lp2 = lerpf(lp2, _rng.randf_range(-1.0, 1.0), 0.15)
+				var env := sin(PI * t / 1.2)
+				var bub := 0.3 * sin(TAU * (320.0 + 180.0 * sin(TAU * 5.0 * t)) * t)
+				return env * (0.7 * lp2 + 0.3 * bub)
 			)
 		&"cig_inhale":
-			dur = 1.1
+			dur = 1.0
 			var lp3: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				lp3 = lerpf(lp3, _rng.randf_range(-1.0, 1.0), 0.18)
-				return sin(PI * t / 1.1) * lp3
+				lp3 = lerpf(lp3, _rng.randf_range(-1.0, 1.0), 0.12)
+				return sin(PI * t / 1.0) * lp3
 			)
 		&"tube_flicker":
-			dur = 0.12
+			dur = 0.11
+			var lp_t: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var p2: float = exp(-maxf(0.0, t - 0.05) * 45.0) if t >= 0.05 else 0.0
-				var env := exp(-t * 45.0) + p2
-				return env * 0.55 * sin(TAU * 680.0 * t)
+				lp_t = lerpf(lp_t, _rng.randf_range(-1.0, 1.0), 0.25)
+				var p2: float = exp(-maxf(0.0, t - 0.045) * 48.0) if t >= 0.045 else 0.0
+				var env := exp(-t * 48.0) + p2
+				return env * (0.45 * sin(TAU * 380.0 * t) + 0.55 * lp_t)
 			)
 		&"heartbeat":
-			dur = 0.6
+			dur = 0.65
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var p1 := exp(-t * 18.0) * sin(TAU * 55.0 * t)
-				var p2: float = (exp(-maxf(0.0, t - 0.22) * 18.0) * sin(TAU * 42.0 * (t - 0.22))) if t >= 0.22 else 0.0
-				return p1 + 0.8 * p2
+				var p1 := exp(-t * 16.0) * sin(TAU * 52.0 * t)
+				var p2: float = (exp(-maxf(0.0, t - 0.22) * 16.0) * sin(TAU * 40.0 * (t - 0.22))) if t >= 0.22 else 0.0
+				return p1 + 0.78 * p2
 			)
 		&"jumpscare_burst":
-			dur = 1.1
+			dur = 1.0
+			var lp_j: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var env := exp(-t * 1.4)
-				var chord := sin(TAU * 233.0 * t) + sin(TAU * 247.0 * t) + 0.7 * sin(TAU * 1100.0 * t)
-				return env * (0.55 * (chord / 2.7) + 0.45 * _rng.randf_range(-1.0, 1.0))
+				lp_j = lerpf(lp_j, _rng.randf_range(-1.0, 1.0), 0.4)
+				var env := exp(-t * 1.6)
+				var chord := sin(TAU * 155.0 * t) + sin(TAU * 164.0 * t) + 0.5 * sin(TAU * 466.0 * t)
+				return env * (0.6 * (chord / 2.5) + 0.4 * lp_j)
 			)
 		_: # morning_chime
 			dur = 2.5
@@ -225,7 +292,7 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 				return env * (c / 3.6)
 			)
 
-	return _pack_wav(samples, 0.82)
+	return _pack_wav(samples, 0.78)
 
 
 func _gen_samples(dur: float, fn: Callable) -> PackedFloat32Array:
@@ -275,8 +342,8 @@ func _write_wav_file(path: String, pcm: PackedByteArray, sr: int) -> bool:
 	f.store_buffer("WAVE".to_ascii_buffer())
 	f.store_buffer("fmt ".to_ascii_buffer())
 	f.store_32(16)
-	f.store_16(1) # PCM
-	f.store_16(1) # mono
+	f.store_16(1)
+	f.store_16(1)
 	f.store_32(sr)
 	f.store_32(sr * 2)
 	f.store_16(2)

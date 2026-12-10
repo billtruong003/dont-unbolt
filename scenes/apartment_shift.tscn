@@ -52,6 +52,11 @@ var _radar: RadarController = null
 var _stage: DioramaStage = null
 var _dm: DefenseManager = null
 var _tc: TeaCigaretteController = null
+var _door: DoorController = null
+var _note: NoteOverlay = null
+var _desk: DiegeticDesk = null
+var _hud: HudController = null
+var _water_hold_ratio: float = 0.0
 
 func _ready() -> void:
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
@@ -70,9 +75,10 @@ func _ready() -> void:
 	var seat := get_node(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
 	var peep := get_node(\"SubViewportContainer/SubViewport/SafeRoom/IronDoor/PeepholeAnchor\") as Node3D
 	player.bind_world_anchors(seat, peep)
-	var hud := get_node_or_null(\"FxOverlay/HUD\") as HudController
-	if hud != null:
-		player.interact_prompt_changed.connect(hud.set_interact_prompt)
+	player.pitch = deg_to_rad(-14.0)
+	_hud = get_node_or_null(\"FxOverlay/HUD\") as HudController
+	if _hud != null:
+		player.interact_prompt_changed.connect(_hud.set_interact_prompt)
 	var chair := get_node_or_null(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/ChairInteract\") as Interactable
 	if chair != null:
 		chair.interacted.connect(func(_a: Node) -> void:
@@ -84,6 +90,7 @@ func _wire_systems() -> void:
 	var sv := get_node(\"SubViewportContainer/SubViewport\")
 	_dm = get_node_or_null(\"Systems/DefenseManager\") as DefenseManager
 	_tc = get_node_or_null(\"Systems/TeaCigaretteController\") as TeaCigaretteController
+	_desk = sv.get_node_or_null(\"SafeRoom/SecurityDesk\") as DiegeticDesk
 	var crt_rig := sv.get_node_or_null(\"SafeRoom/CrtRig\")
 	if crt_rig != null:
 		_radar = crt_rig.get_node_or_null(\"RadarController\") as RadarController
@@ -103,27 +110,61 @@ func _wire_systems() -> void:
 			)
 	var tea_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/TeaInteract\") as Interactable
 	if tea_int != null and _tc != null:
-		tea_int.interacted.connect(func(_a: Node) -> void: _tc.drink_tea())
+		tea_int.interacted.connect(func(_a: Node) -> void: _try_drink_tea())
 	var cig_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/CigInteract\") as Interactable
 	if cig_int != null and _tc != null:
-		cig_int.interacted.connect(func(_a: Node) -> void: _tc.smoke_cigarette())
+		cig_int.interacted.connect(func(_a: Node) -> void: _try_smoke_cig())
 	var water_int := sv.get_node_or_null(\"LobbyLeft/WaterCooler/Interact\") as Interactable
 	if water_int != null and _tc != null:
-		water_int.interacted.connect(func(_a: Node) -> void: _tc.refill_from_hold(4.0))
+		water_int.interact_started.connect(func(_a: Node) -> void:
+			_water_hold_ratio = 0.0
+			var audio := get_node_or_null(\"/root/AudioSynth\")
+			if audio != null:
+				audio.play_sfx(&\"water_pour\")
+		)
+		water_int.interact_progressed.connect(func(r: float) -> void: _water_hold_ratio = r)
+		water_int.interacted.connect(func(_a: Node) -> void:
+			_tc.refill_from_hold(4.0)
+			_water_hold_ratio = 0.0
+			if _hud != null:
+				_hud.show_toast(\"Da rot day 2 ly Tra Da!\", 2.5)
+		)
+		water_int.interact_canceled.connect(func() -> void:
+			var held_sec := _water_hold_ratio * 4.0
+			_water_hold_ratio = 0.0
+			if held_sec >= 2.0:
+				_tc.refill_from_hold(held_sec)
+				if _hud != null:
+					_hud.show_toast(\"Rot voi duoc 1 ly Tra Da!\", 2.5)
+		)
 	var dp1_int := sv.get_node_or_null(\"GarageDP1/DefenseBreaker/Interact\") as Interactable
 	if dp1_int != null and _dm != null:
-		dp1_int.interacted.connect(func(_a: Node) -> void: _dm.repair_dp(&\"dp1\"))
+		dp1_int.interacted.connect(func(_a: Node) -> void:
+			_dm.repair_dp(&\"dp1\")
+			var audio := get_node_or_null(\"/root/AudioSynth\")
+			if audio != null:
+				audio.play_sfx(&\"breaker_clunk\")
+			if _hud != null:
+				_hud.show_toast(\"Da gat lai Cau Dao DP1 (100%)\", 2.5)
+		)
 	var dp2_int := sv.get_node_or_null(\"StairwellDP2/DefenseIncense/Interact\") as Interactable
 	if dp2_int != null and _dm != null:
-		dp2_int.interacted.connect(func(_a: Node) -> void: _dm.repair_dp(&\"dp2\"))
+		dp2_int.interacted.connect(func(_a: Node) -> void:
+			_dm.repair_dp(&\"dp2\")
+			var audio := get_node_or_null(\"/root/AudioSynth\")
+			if audio != null:
+				audio.play_sfx(&\"match_strike\")
+			if _hud != null:
+				_hud.show_toast(\"Da thap lai Bat Huong DP2 (100%)\", 2.5)
+		)
 	var social := get_node_or_null(\"Systems/SocialDeduction\") as SocialDeduction
 	var js := get_node_or_null(\"Systems/JumpscareDirector\") as JumpscareDirector
 	var player := sv.get_node(\"Player\") as PlayerController
-	var door := sv.get_node(\"SafeRoom/IronDoor\") as DoorController
+	_door = sv.get_node(\"SafeRoom/IronDoor\") as DoorController
 	var npc_actor := sv.get_node_or_null(\"SafeRoom/IronDoor/NpcSpot/NpcActor\") as NpcActor
 	var drowned := sv.get_node_or_null(\"DrownedEntity\") as DrownedStalker
 	var mirror_vp := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/MirrorViewport\") as SubViewport
-	var note := get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
+	_note = get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
 	var peep_rect := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
 	var gs := get_node_or_null(\"/root/GameState\")
 	if gs != null and not gs.shift_active:
@@ -132,40 +173,74 @@ func _wire_systems() -> void:
 		_radar.init_seed(gs.seed_val)
 	if social != null and gs != null:
 		social.init_night(gs.shift_mode, gs.seed_val)
-		if note != null:
-			note.set_rules(social.active_rules)
-	if door != null and npc_actor != null and social != null:
-		door.bind_deduction(npc_actor, social, _dm)
+		if _note != null:
+			_note.set_rules(social.active_rules)
+	if _door != null and npc_actor != null and social != null:
+		_door.bind_deduction(npc_actor, social, _dm)
 	if js != null:
 		js.bind_refs(player, social, _dm)
 	if drowned != null:
 		drowned.bind_mirror_and_tea(mirror_vp, _tc)
 		player.bind_drowned(drowned)
 	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
-	if note_int != null and note != null:
-		note_int.interacted.connect(func(_a: Node) -> void: note.toggle_note())
+	if note_int != null and _note != null:
+		note_int.interacted.connect(func(_a: Node) -> void: _note.toggle_note())
 	var eb2 := get_node_or_null(\"/root/EventBus\")
 	if eb2 != null:
 		if peep_rect != null:
 			eb2.player_mode_changed.connect(func(m: StringName) -> void: peep_rect.visible = (m == &\"PEEPHOLE\"))
-		if note != null and social != null:
-			eb2.sleeper_reality_shifted.connect(func(_r: String) -> void: note.set_rules(social.active_rules))
+		if _note != null and social != null:
+			eb2.sleeper_reality_shifted.connect(func(_r: String) -> void: _note.set_rules(social.active_rules))
 		if _stage != null:
 			var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
 			eb2.door_knock_started.connect(func(c: Dictionary) -> void: _stage.apply_case_evidence(c, dios))
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
 	var ed := get_node_or_null(\"Systems/EventDirector\") as EventDirector
 	if ftue != null:
-		ftue.bind_refs(_radar, door, social, _dm)
+		ftue.bind_refs(_radar, _door, social, _dm)
 		var phone_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/PhoneInteract\") as Interactable
 		if phone_int != null:
 			phone_int.interacted.connect(func(_a: Node) -> void: ftue.answer_phone())
 		if gs != null and gs.shift_mode == &\"standard\":
 			ftue.start_ftue()
 	if ed != null:
-		ed.bind_refs(ftue, _radar, door, social, _dm)
+		ed.bind_refs(ftue, _radar, _door, social, _dm)
+	var audio := get_node_or_null(\"/root/AudioSynth\")
+	if audio != null and audio.has_method(\"start_shift_ambient\"):
+		audio.start_shift_ambient()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _try_drink_tea() -> void:
+	if _tc == null:
+		return
+	if _tc.drink_tea():
+		if _desk != null:
+			_desk.play_drink_anim()
+		if _hud != null:
+			_hud.show_toast(\"Uong Tra Da (+28 Tinh Tao trong 6s)\", 3.0)
+	elif _hud != null:
+		_hud.show_toast(\"Het Tra Da! Ra May Nuoc o Sanh Cho de rot them\", 3.0)
+
+func _try_smoke_cig() -> void:
+	if _tc == null:
+		return
+	if not _tc.smoke_cigarette() and _hud != null:
+		_hud.show_toast(\"Het thuoc Con Ngua (0/3)\", 2.5)
+
+func _input(event: InputEvent) -> void:
+	if get_tree().paused:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var kc := (event as InputEventKey).physical_keycode
+		if kc == KEY_Q:
+			_try_drink_tea()
+		elif kc == KEY_C:
+			_try_smoke_cig()
+		elif kc == KEY_N and _note != null:
+			_note.toggle_note()
+		elif kc == KEY_R and _door != null and not _door.active_case.is_empty():
+			_door.reject_active_case()
+			if _hud != null:
+				_hud.show_toast(\"Da tu choi / khong mo cua\", 2.5)
 	if _radar == null:
 		return
 	for ch in range(1, 5):
@@ -183,16 +258,38 @@ func _unhandled_input(event: InputEvent) -> void:
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
 shader = ExtResource("3_post")
 shader_parameter/post_enabled = true
-shader_parameter/color_depth = 32.0
-shader_parameter/dither_strength = 0.35
-shader_parameter/grain_strength = 0.015
+shader_parameter/color_depth = 48.0
+shader_parameter/dither_strength = 0.22
+shader_parameter/grain_strength = 0.012
+shader_parameter/vignette_strength = 0.28
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 1
-background_color = Color(0.03, 0.035, 0.045, 1)
+background_color = Color(0.02, 0.024, 0.032, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.14, 0.16, 0.22, 1)
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.09, 0.11, 0.16, 1)
+ambient_light_energy = 0.3
+tonemap_mode = 3
+fog_enabled = true
+fog_light_color = Color(0.025, 0.03, 0.04, 1)
+fog_density = 0.045
+
+[sub_resource type="StandardMaterial3D" id="Mat_jamb"]
+albedo_color = Color(0.45, 0.44, 0.36, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jamb_side"]
+material = SubResource("Mat_jamb")
+size = Vector3(1.44, 3.0, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jamb_top"]
+material = SubResource("Mat_jamb")
+size = Vector3(1.2, 0.82, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall4"]
+size = Vector3(4.0, 3.0, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
+size = Vector3(1.44, 3.0, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(24, 0.4, 24)
@@ -269,7 +366,43 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.45)
 
 [node name="CrtRig" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("26_crt")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.76, -0.35)
+transform = Transform3D(0.98, 0, 0.17, 0, 1, 0, -0.17, 0, 0.98, -0.18, 0.76, -0.58)
+
+[node name="FrontJambLeft" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.5, -2.0)
+mesh = SubResource("BoxMesh_jamb_side")
+
+[node name="FrontJambRight" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.5, -2.0)
+mesh = SubResource("BoxMesh_jamb_side")
+
+[node name="FrontJambTop" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.0)
+mesh = SubResource("BoxMesh_jamb_top")
+
+[node name="SafeRoomColliders" type="StaticBody3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="ColBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="ColLeft" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, 0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="ColRight" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.0, 1.5, 0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="ColFrontL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.5, -2.0)
+shape = SubResource("BoxShape3D_jamb")
+
+[node name="ColFrontR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.5, -2.0)
+shape = SubResource("BoxShape3D_jamb")
 
 [node name="IronDoor" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("7_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
@@ -388,6 +521,57 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
 
 [node name="WallStairFront" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
+
+[node name="WallStairRight" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
+
+[node name="WorldOuterColliders" type="StaticBody3D" parent="SubViewportContainer/SubViewport"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="HallL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, -4.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="HallR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.0, 1.5, -4.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="TJuncFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="LobbyL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 1.5, -8.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="LobbyBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 1.5, -6.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="GarageFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 1.5, -14.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="GarageL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 1.5, -12.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="GarageR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, -12.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="StairR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.0, 1.5, -8.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="StairFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, -10.0)
+shape = SubResource("BoxShape3D_wall4")
+
+[node name="StairBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, -6.0)
+shape = SubResource("BoxShape3D_wall4")
 
 [node name="OfudaWall" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("20_ofuda")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.6, 0, 0)

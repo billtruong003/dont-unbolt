@@ -1,6 +1,50 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.05, 0.06, 0.08, 0.72)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.32, 0.38, 0.65)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
+bg_color = Color(0.09, 0.1, 0.12, 0.85)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wake_fill"]
+bg_color = Color(0.24, 0.72, 0.42, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_comp_fill"]
+bg_color = Color(0.84, 0.22, 0.22, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hold_fill"]
+bg_color = Color(0.95, 0.74, 0.28, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -12,44 +56,68 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="ClockLabel" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="ClockPanel" type="PanelContainer" parent="."]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -70.0
+offset_left = -74.0
 offset_top = 12.0
-offset_right = 70.0
-offset_bottom = 38.0
+offset_right = 74.0
+offset_bottom = 48.0
 grow_horizontal = 2
-theme_override_colors/font_color = Color(0.9, 0.25, 0.2, 1)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="ClockLabel" type="Label" parent="ClockPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.34, 0.26, 1)
+theme_override_font_sizes/font_size = 18
 text = "12:00 AM"
 horizontal_alignment = 1
 
-[node name="TopLeft" type="VBoxContainer" parent="."]
+[node name="StatsPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 16.0
-offset_top = 14.0
-offset_right = 216.0
-offset_bottom = 90.0
+offset_left = 14.0
+offset_top = 12.0
+offset_right = 232.0
+offset_bottom = 114.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="WakeLabel" type="Label" parent="TopLeft"]
+[node name="TopLeft" type="VBoxContainer" parent="StatsPanel"]
 layout_mode = 2
-text = "Tinh Tao"
+theme_override_constants/separation = 4
 
-[node name="WakeBar" type="ProgressBar" parent="TopLeft"]
+[node name="WakeLabel" type="Label" parent="StatsPanel/TopLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
+theme_override_font_sizes/font_size = 12
+text = "TINH TAO"
+
+[node name="WakeBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_wake_fill")
 value = 100.0
+show_percentage = false
 
-[node name="ComplainLabel" type="Label" parent="TopLeft"]
+[node name="ComplainLabel" type="Label" parent="StatsPanel/TopLeft"]
 layout_mode = 2
-text = "Complain"
+theme_override_colors/font_color = Color(0.92, 0.72, 0.72, 1)
+theme_override_font_sizes/font_size = 12
+text = "COMPLAIN (KHIEU NAI)"
 
-[node name="ComplainBar" type="ProgressBar" parent="TopLeft"]
+[node name="ComplainBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_comp_fill")
+show_percentage = false
 
 [node name="DpAlertLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -57,27 +125,32 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -260.0
+offset_left = -310.0
 offset_top = 14.0
 offset_right = -16.0
-offset_bottom = 42.0
+offset_bottom = 44.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
+theme_override_colors/font_color = Color(1, 0.34, 0.25, 1)
+theme_override_font_sizes/font_size = 15
 text = "DP1: TU DIEN TAT"
 horizontal_alignment = 2
 
-[node name="StatusLabel" type="Label" parent="."]
+[node name="ToastLabel" type="Label" parent="."]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 16.0
-offset_top = -38.0
-offset_right = 460.0
-offset_bottom = -12.0
-grow_vertical = 0
-text = "Tra: 1/2  |  Thuoc: 3  |  CH-1 50.0"
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -260.0
+offset_top = 58.0
+offset_right = 260.0
+offset_bottom = 86.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.48, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
+horizontal_alignment = 1
 
 [node name="CenterCross" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -86,61 +159,93 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -140.0
-offset_top = -18.0
-offset_right = 140.0
-offset_bottom = 52.0
+offset_left = -190.0
+offset_top = -14.0
+offset_right = 190.0
+offset_bottom = 66.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
 [node name="Dot" type="Label" parent="CenterCross"]
 layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 0.78)
 text = "+"
 horizontal_alignment = 1
 
 [node name="PromptLabel" type="Label" parent="CenterCross"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "[E] Tuong tac"
+theme_override_colors/font_color = Color(1, 0.92, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = ""
 horizontal_alignment = 1
 
 [node name="HoldBar" type="ProgressBar" parent="CenterCross"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 12)
 layout_mode = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hold_fill")
+show_percentage = false
 
-[node name="SubtitleLabel" type="Label" parent="."]
+[node name="SubtitleBox" type="PanelContainer" parent="."]
 unique_name_in_owner = true
+visible = false
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -360.0
-offset_top = -86.0
-offset_right = 360.0
-offset_bottom = -46.0
+offset_left = -410.0
+offset_top = -108.0
+offset_right = 410.0
+offset_bottom = -52.0
 grow_horizontal = 2
 grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="SubtitleLabel" type="Label" parent="SubtitleBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
+theme_override_font_sizes/font_size = 14
 text = ""
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="ControlsLabel" type="Label" parent="."]
-unique_name_in_owner = true
+[node name="BottomBar" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -640.0
-offset_top = -34.0
-offset_right = -16.0
-offset_bottom = -10.0
-grow_horizontal = 0
+offset_left = 12.0
+offset_top = -42.0
+offset_right = -12.0
+offset_bottom = -8.0
+grow_horizontal = 2
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.75, 0.8, 0.85, 0.85)
-text = "[SPACE] Dung day | [Chuot phai] Xoay nhin | [1-4/Cuon] Radar"
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Row" type="HBoxContainer" parent="BottomBar"]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="BottomBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+text = "[Q] Tra: 1/2  |  [C] Thuoc: 3  |  [N] Quy Tac  |  CH-1 50.0"
+
+[node name="ControlsLabel" type="Label" parent="BottomBar/Row"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.74, 0.8, 0.86, 0.9)
+theme_override_font_sizes/font_size = 12
+text = "[Click] Vat tren ban | [Chuot phai] Xoay | [SPACE] Dung day"
 horizontal_alignment = 2
