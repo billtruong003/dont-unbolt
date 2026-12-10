@@ -13,6 +13,7 @@
 | P2 | GameState, Radar + Tọa Độ Âm, 2 DP & Trà/Thuốc | `tasks/20_p2_systems.py` |
 | P3 | Social Deduction (4 NPC + 8 Rules) & Gương Cầu Lồi (`The Drowned`) | `tasks/30_p3_horror.py` |
 | P4 | FTUE 12AM–1AM, AudioSynth, 3 Endings, E2E Autoplay & Dogfood Report | `tasks/40_p4_polish.py` |
+| P5 | Redesign & Polish: Quality Gate, Unified PSX Shaders, Map Logic, Tactile CRT & NPCs | `tasks/50_p5_redesign.py` |
 
 ## 3. Quy tắc bắt buộc
 - Mỗi lần chỉ một task mở (`start -> post --dry -> post -> finish`).
