@@ -54,7 +54,8 @@ func _initialize() -> void:
 	dm.repair_dp(&"dp1")
 	t.assert_true(ftue.completed, "FTUE completed")
 
-	# 4. Radar NegCoord + Tea/Cig + Water Cooler
+	# 4. Radar NegCoord + Tea/Cig + Water Cooler (after 1AM FTUE)
+	gs.in_game_hours = 1.5
 	radar.set_frequency(float(radar.neg_zones[1][0]))
 	radar.step(1.6)
 	t.assert_true(gs.neg_coord_hits >= 1, "NegCoord hit recorded")

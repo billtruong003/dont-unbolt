@@ -30,8 +30,9 @@ func _initialize() -> void:
 	if absf(radar.frequency - tf1) >= 14.9:
 		t.assert_true(radar.clarity < 0.02, "Clarity is 0.0 at >= 15 away")
 
-	# 3. Negative Coord 1.5s dwell trigger
+	# 3. Negative Coord 1.5s dwell trigger (active from 1:00 AM)
 	gs.start_shift(&"standard", 4242)
+	gs.in_game_hours = 1.5
 	var wake_before: float = gs.wakefulness
 	var neg_fired := [false]
 	eb.negative_coord_triggered.connect(func(_c: int) -> void: neg_fired[0] = true)

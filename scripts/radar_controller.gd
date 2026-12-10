@@ -40,6 +40,7 @@ func init_seed(seed_val: int) -> void:
 	_drifted_4am = false
 
 	var prev_target: float = -100.0
+	frequency = 50.0
 	for ch in range(1, 5):
 		var tf: float = _rng.randf_range(16.0, 84.0)
 		var tries: int = 0
@@ -54,7 +55,7 @@ func init_seed(seed_val: int) -> void:
 		for _z in range(zone_count):
 			for _attempt in range(30):
 				var candidate: float = _rng.randf_range(6.0, 94.0)
-				if absf(candidate - tf) >= 13.5:
+				if absf(candidate - tf) >= 13.5 and absf(candidate - 50.0) >= 8.0:
 					var overlap := false
 					for existing in zones:
 						if absf(candidate - existing) < 8.0:
@@ -102,6 +103,9 @@ func step(delta: float) -> void:
 		_neg_cooldown = maxf(0.0, _neg_cooldown - delta)
 
 	if in_negative_coord and _neg_cooldown <= 0.0:
+		var gs := get_node_or_null("/root/GameState")
+		if gs != null and gs.shift_mode == &"standard" and gs.in_game_hours < 1.0:
+			return
 		_neg_dwell += delta
 		if _neg_dwell > NEG_DWELL_TRIGGER:
 			_trigger_negative_coord()
@@ -111,7 +115,7 @@ func step(delta: float) -> void:
 
 func _trigger_negative_coord() -> void:
 	_neg_dwell = 0.0
-	_neg_cooldown = 3.0
+	_neg_cooldown = 8.0
 	glitch_timer = GLITCH_DURATION
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:

@@ -48,6 +48,13 @@
    "phase": "P4",
    "red": [],
    "tasks": 4
+  },
+  {
+   "at": "2026-12-10T15:27:55",
+   "dir": "harness/logs/audit/20261210T152729",
+   "phase": "P4",
+   "red": [],
+   "tasks": 4
   }
  ],
  "tasks": {

@@ -128,6 +128,8 @@ func _wire_systems() -> void:
 	var gs := get_node_or_null(\"/root/GameState\")
 	if gs != null and not gs.shift_active:
 		gs.start_shift(&\"standard\")
+	if _radar != null and gs != null:
+		_radar.init_seed(gs.seed_val)
 	if social != null and gs != null:
 		social.init_night(gs.shift_mode, gs.seed_val)
 		if note != null:
