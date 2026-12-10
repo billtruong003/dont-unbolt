@@ -93,6 +93,9 @@ func _initialize() -> void:
 		_save("res://qa_artifacts/raw_frames/audit_crt_npcs/0%d_npc_%s.png" % [idx + 5, String(npc.npc_id)])
 
 	print("AUDIT_CAPTURE_ALL_DONE")
+	gs.shift_active = false
+	scene.queue_free()
+	await _wait_frames(2)
 	quit(0)
 
 
