@@ -63,7 +63,7 @@ draw_pass_1 = SubResource("BoxMesh_smoke")
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.45)
 script = ExtResource("4_inter")
-prompt_text = "[Giu E 2.5s] Thap Nhang DP2"
+prompt_text = "[Giữ E 2.5s] Thắp Nhang DP2"
 hold_duration = 2.5
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]

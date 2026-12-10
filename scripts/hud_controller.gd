@@ -2,10 +2,10 @@ class_name HudController
 extends Control
 
 const CH_NAMES := {
-	1: "CH-1 Cong Nha Xe",
-	2: "CH-2 Hanh Lang",
-	3: "CH-3 Khu Phoi Do",
-	4: "CH-4 Mieu Tho",
+	1: "CH-1 Cổng Nhà Xe",
+	2: "CH-2 Hành Lang",
+	3: "CH-3 Khu Phơi Đồ",
+	4: "CH-4 Miếu Thờ",
 }
 
 @onready var _clock_label: Label = %ClockLabel
@@ -108,7 +108,7 @@ func _ready() -> void:
 		)
 		eb.subtitle_requested.connect(_on_subtitle)
 		eb.player_mode_changed.connect(_on_mode_changed)
-		eb.smoke_started.connect(func(_d: float) -> void: show_toast("Hut 1 dieu Con Ngua (+45 Tinh Tao, khoi mo 8s)", 3.5))
+		eb.smoke_started.connect(func(_d: float) -> void: show_toast("Hút 1 điếu Con Ngựa (+45 Tỉnh Táo, khói mờ 8s)", 3.5))
 	_on_mode_changed(&"SEATED")
 	_refresh_status()
 
@@ -152,7 +152,7 @@ func set_interact_prompt(text: String, progress: float) -> void:
 func _on_wake_changed(val: float, _st: StringName) -> void:
 	_wake_bar.value = val
 	if _wake_label != null:
-		_wake_label.text = "TINH TAO: %d%%" % int(roundf(val))
+		_wake_label.text = "TỈNH TÁO: %d%%" % int(roundf(val))
 	if _wake_fill != null:
 		if val > 50.0:
 			_wake_fill.bg_color = Color(0.24, 0.72, 0.42, 0.95)
@@ -165,7 +165,7 @@ func _on_wake_changed(val: float, _st: StringName) -> void:
 func _on_complain_changed(val: float) -> void:
 	_complain_bar.value = val
 	if _complain_label != null:
-		_complain_label.text = "KHIEU NAI: %d%%" % int(roundf(val))
+		_complain_label.text = "KHIẾU NẠI: %d%%" % int(roundf(val))
 
 
 func _refresh_status() -> void:
@@ -173,24 +173,24 @@ func _refresh_status() -> void:
 	var sig_pct := int(roundf(_clarity * 100.0))
 	var sig_tag := ""
 	if _in_neg:
-		sig_tag = " [! TOA DO AM - CUON RA !]"
+		sig_tag = " [! TỌA ĐỘ ÂM - CUỘN RA !]"
 	elif _clarity >= 0.85:
-		sig_tag = " [NET %d%%]" % sig_pct
+		sig_tag = " [NÉT %d%%]" % sig_pct
 	else:
-		sig_tag = " [NHIEU %d%% - Cuon chuot]" % sig_pct
-	_status_label.text = "[Q] Tra: %d/%d  |  [C] Thuoc: %d  |  [N] Quy Tac  |  %s (%.1f)%s" % [_tea_cups, _tea_max, _cigs, ch_name, _freq, sig_tag]
+		sig_tag = " [NHIỄU %d%% - Cuộn chuột]" % sig_pct
+	_status_label.text = "[Q] Trà: %d/%d  |  [C] Thuốc: %d  |  [N] Quy Tắc  |  %s (%.1f)%s" % [_tea_cups, _tea_max, _cigs, ch_name, _freq, sig_tag]
 
 
 func _refresh_dp_alert(countdown: float) -> void:
 	if not _dp1_on and not _dp2_on:
 		_dp_alert.visible = true
-		_dp_alert.text = "NGUY HIEM: CA 2 DP TAT! Con %.0fs -> Sua ngay!" % maxf(0.0, countdown)
+		_dp_alert.text = "NGUY HIỂM: CẢ 2 DP TẮT! Còn %.0fs → Sửa ngay!" % maxf(0.0, countdown)
 	elif not _dp1_on:
 		_dp_alert.visible = true
-		_dp_alert.text = "CANH BAO: MAT DIEN (DP1 TAT)!"
+		_dp_alert.text = "CẢNH BÁO: MẤT ĐIỆN (DP1 TẮT)!"
 	elif not _dp2_on:
 		_dp_alert.visible = true
-		_dp_alert.text = "CANH BAO: BAT HUONG DP2 TAT!"
+		_dp_alert.text = "CẢNH BÁO: BÁT HƯƠNG DP2 TẮT!"
 	else:
 		_dp_alert.visible = false
 
@@ -198,8 +198,8 @@ func _refresh_dp_alert(countdown: float) -> void:
 func _refresh_live_ux() -> void:
 	var blink := sin(_pulse_time * 8.0) > 0.0
 	if _dm != null:
-		_update_dp_row(_dp1_label, "DP1 Tu Dien", _dm.dp1_on, _dm.dp1_durability, blink)
-		_update_dp_row(_dp2_label, "DP2 Bat Huong", _dm.dp2_on, _dm.dp2_durability, blink)
+		_update_dp_row(_dp1_label, "DP1 Tủ Điện", _dm.dp1_on, _dm.dp1_durability, blink)
+		_update_dp_row(_dp2_label, "DP2 Bát Hương", _dm.dp2_on, _dm.dp2_durability, blink)
 	if _obj_title == null or _obj_body == null:
 		return
 	var gs := get_node_or_null("/root/GameState")
@@ -207,53 +207,53 @@ func _refresh_live_ux() -> void:
 	var lines: PackedStringArray = []
 
 	if _ftue != null and not _ftue.completed and gs != null and gs.shift_mode == &"standard":
-		_obj_title.text = "HUONG DAN CA TRUC (12AM - 1AM)"
+		_obj_title.text = "HƯỚNG DẪN CA TRỰC (12AM - 1AM)"
 		match _ftue.step:
 			FtuePhone.Step.RINGING:
 				urgent = true
-				lines.append("[1/4] Dien thoai ban dang REO! Click Dien Thoai do hoac bam [E] de nghe.")
+				lines.append("[1/4] Điện thoại bàn đang REO! Click điện thoại đỏ hoặc bấm [E] để nghe.")
 			FtuePhone.Step.STEP_TUNE_CH1:
 				var cl_pct := int(roundf((_radar.clarity if _radar != null else _clarity) * 100.0))
-				lines.append("[2/4] Bam [1] chon CH-1, cuon chuot do song cho den khi NET >= 85%% (hien tai: %d%%)." % cl_pct)
+				lines.append("[2/4] Bấm [1] chọn CH-1 (hoặc [TAB] zoom CRT), cuộn chuột vặn núm cho NÉT ≥ 85%% (hiện tại: %d%%)." % cl_pct)
 			FtuePhone.Step.STEP_FIRST_KNOCK:
 				urgent = true
-				lines.append("[3/4] Anh Hau dang go cua! Bam [SPACE] dung day -> toi Cua Sat bam [E] soi & mo cua.")
+				lines.append("[3/4] Anh Hậu đang gõ cửa! Bấm [SPACE] đứng dậy → tới Cửa Sắt bấm [E] soi & mở cửa.")
 			FtuePhone.Step.STEP_FIX_BREAKER:
 				urgent = true
-				lines.append("[4/4] MAT DIEN DP1! Mo cua ra Hanh Lang -> queo TRAI -> di thang xuong Nha Xe, giu [E] 2.5s gat cau dao.")
+				lines.append("[4/4] MẤT ĐIỆN DP1! Mở cửa ra Hành Lang → quẹo TRÁI → đi thẳng xuống Nhà Xe, giữ [E] 2.5s gạt cầu dao.")
 			_:
-				lines.append("Cho cuoc goi ban giao ca...")
+				lines.append("Chờ cuộc gọi bàn giao ca...")
 	else:
 		if _dm != null and not _dm.dp1_on:
 			urgent = true
-			lines.append("[!] DP1 TU DIEN TAT -> Ra Hanh Lang, queo TRAI -> Nha Xe (Giu [E] 2.5s)")
+			lines.append("[!] DP1 TỦ ĐIỆN TẮT → Ra Hành Lang, quẹo TRÁI → Nhà Xe (Giữ [E] 2.5s)")
 		elif _dm != null and _dm.dp1_durability < 0.25:
-			lines.append("[>] DP1 Tu Dien sap tat (%d%%) -> Nha Xe (queo TRAI)" % int(_dm.dp1_durability * 100.0))
+			lines.append("[>] DP1 Tủ Điện sắp tắt (%d%%) → Nhà Xe (quẹo TRÁI)" % int(_dm.dp1_durability * 100.0))
 		if _dm != null and not _dm.dp2_on:
 			urgent = true
-			lines.append("[!] DP2 BAT HUONG TAT -> Ra Hanh Lang, queo PHAI -> Cau Thang (Giu [E] 2.5s)")
+			lines.append("[!] DP2 BÁT HƯƠNG TẮT → Ra Hành Lang, quẹo PHẢI → Cầu Thang (Giữ [E] 2.5s)")
 		elif _dm != null and _dm.dp2_durability < 0.25:
-			lines.append("[>] DP2 Bat Huong sap tat (%d%%) -> Cau Thang (queo PHAI)" % int(_dm.dp2_durability * 100.0))
+			lines.append("[>] DP2 Bát Hương sắp tắt (%d%%) → Cầu Thang (quẹo PHẢI)" % int(_dm.dp2_durability * 100.0))
 		if _drowned != null and _drowned.active:
 			urgent = true
-			lines.append("[!] BONG DEN TRONG GUONG! Quay 180° bat Den Pin [F] chieu 1s!")
+			lines.append("[!] BÓNG ĐEN TRONG GƯƠNG! Quay 180° bật Đèn Pin [F] chiếu 1s!")
 		if _door != null and not _door.active_case.is_empty():
 			urgent = true
 			var npc := _door.active_case.get("npc") as NpcProfile
-			var nm := npc.display_name if npc != null else "Nguoi la"
+			var nm := npc.display_name if npc != null else "Người lạ"
 			var cam_ch := npc.cam_channel if npc != null else 1
 			var rem := int(ceilf(_door.get_knock_remaining_sec()))
-			lines.append("[!] %s dang go cua (%ds)! Check Cam [%d] + [N] Quy Tac -> [SPACE] ra Mo [E] / Duoi [R]" % [nm, rem, cam_ch])
+			lines.append("[!] %s đang gõ cửa (%ds)! Soi Cam [%d] + [N] Quy Tắc → [SPACE] ra Mở [E] / Đuổi [R]" % [nm, rem, cam_ch])
 		if gs != null and gs.wakefulness < 48.0:
 			if _tea_cups > 0:
-				lines.append("[>] Buon ngu (%d%%)! Bam [Q] uong Tra Da (hoac [C] Thuoc)" % int(gs.wakefulness))
+				lines.append("[>] Buồn ngủ (%d%%)! Bấm [Q] uống Trà Đá (hoặc [C] hút Thuốc)" % int(gs.wakefulness))
 			else:
-				lines.append("[>] Buon ngu & HET TRA! Ra Sanh Cho (queo TRAI) giu [E] May Nuoc")
+				lines.append("[>] Buồn ngủ & HẾT TRÀ! Ra Sảnh Chờ (quẹo TRÁI) giữ [E] Máy Nước")
 		if lines.is_empty():
-			_obj_title.text = "NHIEM VU HIEN TAI"
-			lines.append("[OK] Theo doi Radar [1-4 + Cuon chuot] & doi chieu [N] So Quy Tac den 6:00 AM.")
+			_obj_title.text = "NHIỆM VỤ HIỆN TẠI"
+			lines.append("[OK] Quan sát Radar ([TAB] zoom CRT + [1-4/Cuộn]) & đối chiếu [N] Sổ Quy Tắc đến 6:00 AM.")
 		else:
-			_obj_title.text = "CANH BAO KHAN CAP!" if urgent else "VIEC CAN LAM"
+			_obj_title.text = "CẢNH BÁO KHẨN CẤP!" if urgent else "VIỆC CẦN LÀM"
 
 	_obj_body.text = "\n".join(lines)
 	if _obj_style != null:
@@ -270,13 +270,13 @@ func _update_dp_row(lbl: Label, title: String, is_on: bool, dur: float, blink: b
 		return
 	var pct := int(roundf(dur * 100.0))
 	if not is_on:
-		lbl.text = "%s: 0%% [TAT!]" % title
+		lbl.text = "%s: 0%% [TẮT!]" % title
 		lbl.add_theme_color_override("font_color", Color(1.0, 0.22, 0.18) if blink else Color(0.75, 0.18, 0.16))
 	elif dur < 0.25:
-		lbl.text = "%s: %d%% [SAP TAT]" % [title, pct]
+		lbl.text = "%s: %d%% [SẮP TẮT]" % [title, pct]
 		lbl.add_theme_color_override("font_color", Color(1.0, 0.76, 0.22))
 	else:
-		lbl.text = "%s: %d%% [BAT]" % [title, pct]
+		lbl.text = "%s: %d%% [BẬT]" % [title, pct]
 		lbl.add_theme_color_override("font_color", Color(0.36, 0.92, 0.48))
 
 
@@ -293,12 +293,12 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_controls_label.text = "[TAB/Click CRT] Zoom CRT  |  [1-4/Cuon] Van Num  |  [Chuot phai] Xoay  |  [SPACE] Dung day"
+			_controls_label.text = "[TAB/Click CRT] Zoom CRT  |  [1-4/Cuộn] Vặn Núm  |  [Chuột phải] Xoay  |  [SPACE] Đứng dậy"
 		&"CRT_FOCUS":
-			_controls_label.text = "[1-4] Doi Kenh  |  [Cuon / A-D] Van Num Do Song  |  [TAB / Chuot phai] Thoat Zoom"
+			_controls_label.text = "[1-4] Đổi Kênh  |  [Cuộn / A-D] Vặn Núm Dò Sóng  |  [TAB / Chuột phải] Thoát Zoom"
 		&"WALKING":
-			_controls_label.text = "[WASD] Di  |  [Shift] Chay  |  [F] Den pin  |  [E] Tuong tac  |  [R] Duoi  |  [SPACE] Ngoi"
+			_controls_label.text = "[WASD] Đi  |  [Shift] Chạy  |  [F] Đèn pin  |  [E] Tương tác  |  [R] Đuổi  |  [SPACE] Ngồi"
 		&"PEEPHOLE":
-			_controls_label.text = "[E / SPACE] Thoat  |  [R] Khong mo cua (Duoi)"
+			_controls_label.text = "[E / SPACE] Thoát  |  [R] Không mở cửa (Đuổi)"
 		_:
 			_controls_label.text = ""

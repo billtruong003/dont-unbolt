@@ -221,6 +221,10 @@ func _world_aabb(node: Node3D) -> AABB:
 			if mi.mesh != null and mi.visible:
 				var la := mi.mesh.get_aabb()
 				var xf := mi.global_transform
+				if mi.get_parent() is Skeleton3D:
+					var sk := mi.get_parent() as Skeleton3D
+					if sk.get_bone_count() > 0:
+						xf = xf * sk.get_bone_rest(0)
 				var corners: Array[Vector3] = [
 					xf * la.position,
 					xf * (la.position + Vector3(la.size.x, 0, 0)),

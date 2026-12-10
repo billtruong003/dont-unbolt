@@ -111,7 +111,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
 theme_override_font_sizes/font_size = 12
-text = "TINH TAO: 100%"
+text = "TỈNH TÁO: 100%"
 
 [node name="WakeBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
@@ -127,7 +127,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.72, 0.72, 1)
 theme_override_font_sizes/font_size = 12
-text = "KHIEU NAI: 0%"
+text = "KHIẾU NẠI: 0%"
 
 [node name="ComplainBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
@@ -142,14 +142,14 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
 theme_override_font_sizes/font_size = 12
-text = "DP1 Tu Dien: 100% [BAT]"
+text = "DP1 Tủ Điện: 100% [BẬT]"
 
 [node name="Dp2Label" type="Label" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
 theme_override_font_sizes/font_size = 12
-text = "DP2 Bat Huong: 100% [BAT]"
+text = "DP2 Bát Hương: 100% [BẬT]"
 
 [node name="ObjectivePanel" type="PanelContainer" parent="."]
 unique_name_in_owner = true
@@ -175,7 +175,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.98, 0.82, 0.36, 1)
 theme_override_font_sizes/font_size = 13
-text = "NHIEM VU HIEN TAI"
+text = "NHIỆM VỤ HIỆN TẠI"
 
 [node name="DpAlertLabel" type="Label" parent="ObjectivePanel/ObjVBox"]
 unique_name_in_owner = true
@@ -183,7 +183,7 @@ visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
 theme_override_font_sizes/font_size = 13
-text = "DP1: TU DIEN TAT"
+text = "DP1: TỦ ĐIỆN TẮT"
 autowrap_mode = 2
 
 [node name="ObjectiveBody" type="Label" parent="ObjectivePanel/ObjVBox"]
@@ -191,7 +191,7 @@ unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.92, 0.86, 1)
 theme_override_font_sizes/font_size = 13
-text = "Quan sat Radar & So Quy Tac."
+text = "Quan sát Radar & Sổ Quy Tắc."
 autowrap_mode = 2
 
 [node name="ToastLabel" type="Label" parent="."]

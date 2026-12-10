@@ -47,7 +47,8 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="Paper/Margin/VBox"]
 layout_mode = 2
-text = "SO TAY QUY TAC CA DEM (CHUNG CU HOANG HON)"
+theme_override_font_sizes/font_size = 16
+text = "SỔ TAY QUY TẮC CA ĐÊM (CHUNG CƯ HOÀNG HÔN)"
 horizontal_alignment = 1
 
 [node name="RulesBox" type="VBoxContainer" parent="Paper/Margin/VBox"]
@@ -59,4 +60,4 @@ theme_override_constants/separation = 10
 [node name="CloseBtn" type="Button" parent="Paper/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Cat Giay Note [ESC]"
+text = "Cất Sổ Quy Tắc [N / ESC]"

@@ -123,9 +123,9 @@ func set_tea_cups(cups: int, max_cups: int) -> void:
 			_tea_liquid.position.y = 0.805 + (0.025 if cups >= 2 else 0.012)
 	if _tea_interact != null:
 		if cups > 0:
-			_tea_interact.prompt_text = "[Click / Q] Uong Tra Da (%d/%d) (+28)" % [cups, max_cups]
+			_tea_interact.prompt_text = "[Click / Q] Uống Trà Đá (%d/%d) (+28)" % [cups, max_cups]
 		else:
-			_tea_interact.prompt_text = "Het Tra Da! Ra May Nuoc Sanh Cho rot them"
+			_tea_interact.prompt_text = "Hết Trà Đá! Ra Máy Nước Sảnh Chờ rót thêm"
 
 
 func set_cigarettes_left(left: int) -> void:
@@ -133,9 +133,9 @@ func set_cigarettes_left(left: int) -> void:
 		_cigs[i].visible = i < left
 	if _cig_interact != null:
 		if left > 0:
-			_cig_interact.prompt_text = "[Click / C] Hut Thuoc Con Ngua (%d/3) (+45)" % left
+			_cig_interact.prompt_text = "[Click / C] Hút Thuốc Con Ngựa (%d/3) (+45)" % left
 		else:
-			_cig_interact.prompt_text = "Da het thuoc Con Ngua (0/3)"
+			_cig_interact.prompt_text = "Đã hết thuốc Con Ngựa (0/3)"
 
 
 func set_blood_stain_visible(vis: bool) -> void:

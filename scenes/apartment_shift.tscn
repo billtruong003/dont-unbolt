@@ -54,6 +54,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/shrine/hanging_charm.glb" id="52_charm"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/hooded_figure.glb" id="53_hooded"]
 [ext_resource type="PackedScene" path="res://assets/models/shrine/candle_cluster_a.glb" id="54_candles"]
+[ext_resource type="FontFile" path="res://assets/fonts/segoeuib.ttf" id="55_vnfont"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -178,7 +179,7 @@ func _wire_systems() -> void:
 			_tc.refill_from_hold(4.0)
 			_water_hold_ratio = 0.0
 			if _hud != null:
-				_hud.show_toast(\"Da rot day 2 ly Tra Da!\", 2.5)
+				_hud.show_toast(\"Đã rót đầy 2 ly Trà Đá!\", 2.5)
 		)
 		water_int.interact_canceled.connect(func() -> void:
 			var held_sec := _water_hold_ratio * 4.0
@@ -186,7 +187,7 @@ func _wire_systems() -> void:
 			if held_sec >= 2.0:
 				_tc.refill_from_hold(held_sec)
 				if _hud != null:
-					_hud.show_toast(\"Rot voi duoc 1 ly Tra Da!\", 2.5)
+					_hud.show_toast(\"Rót vội được 1 ly Trà Đá!\", 2.5)
 		)
 	var dp1_int := sv.get_node_or_null(\"GarageDP1/DefenseBreaker/Interact\") as Interactable
 	if dp1_int != null and _dm != null:
@@ -196,7 +197,7 @@ func _wire_systems() -> void:
 			if audio != null:
 				audio.play_sfx(&\"breaker_clunk\")
 			if _hud != null:
-				_hud.show_toast(\"Da gat lai Cau Dao DP1 (100%)\", 2.5)
+				_hud.show_toast(\"Đã gạt lại Cầu Dao DP1 (100%)\", 2.5)
 		)
 	var dp2_int := sv.get_node_or_null(\"StairwellDP2/DefenseIncense/Interact\") as Interactable
 	if dp2_int != null and _dm != null:
@@ -206,7 +207,7 @@ func _wire_systems() -> void:
 			if audio != null:
 				audio.play_sfx(&\"match_strike\")
 			if _hud != null:
-				_hud.show_toast(\"Da thap lai Bat Huong DP2 (100%)\", 2.5)
+				_hud.show_toast(\"Đã thắp lại Bát Hương DP2 (100%)\", 2.5)
 		)
 	var social := get_node_or_null(\"Systems/SocialDeduction\") as SocialDeduction
 	var js := get_node_or_null(\"Systems/JumpscareDirector\") as JumpscareDirector
@@ -305,7 +306,7 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 		if _dp1_off and not was_off:
 			_power_dip_timer = 1.1
 			if _hud != null:
-				_hud.show_toast(\"MAT DIEN! Cau dao DP1 o Nha Xe vua nhay tat!\", 4.0)
+				_hud.show_toast(\"MẤT ĐIỆN! Cầu dao DP1 ở Nhà Xe vừa nhảy tắt!\", 4.0)
 		if _lobby_light != null:
 			_lobby_light.light_energy = 1.3 if is_on else 0.22
 			_lobby_light.light_color = Color(0.68, 0.8, 0.92) if is_on else Color(0.55, 0.35, 0.35)
@@ -325,7 +326,7 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 		var was_dp2_off := _dp2_off
 		_dp2_off = not is_on
 		if _dp2_off and not was_dp2_off and _hud != null:
-			_hud.show_toast(\"BAT HUONG DP2 DA TAT! Ra Gam Cau Thang (queo phai) thap lai!\", 4.0)
+			_hud.show_toast(\"BÁT HƯƠNG DP2 ĐÃ TẮT! Ra Gầm Cầu Thang (quẹo phải) thắp lại!\", 4.0)
 		if _dp2_glow != null:
 			_dp2_glow.light_energy = 1.05 if is_on else 0.0
 		if _dp2_smoke != null:
@@ -347,15 +348,15 @@ func _try_drink_tea() -> void:
 		if _desk != null:
 			_desk.play_drink_anim()
 		if _hud != null:
-			_hud.show_toast(\"Uong Tra Da (+28 Tinh Tao trong 6s)\", 3.0)
+			_hud.show_toast(\"Uống Trà Đá (+28 Tỉnh Táo trong 6s)\", 3.0)
 	elif _hud != null:
-		_hud.show_toast(\"Het Tra Da! Ra May Nuoc o Sanh Cho de rot them\", 3.0)
+		_hud.show_toast(\"Hết Trà Đá! Ra Máy Nước ở Sảnh Chờ để rót thêm\", 3.0)
 
 func _try_smoke_cig() -> void:
 	if _tc == null:
 		return
 	if not _tc.smoke_cigarette() and _hud != null:
-		_hud.show_toast(\"Het thuoc Con Ngua (0/3)\", 2.5)
+		_hud.show_toast(\"Hết thuốc Con Ngựa (0/3)\", 2.5)
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused:
@@ -371,7 +372,7 @@ func _input(event: InputEvent) -> void:
 		elif kc == KEY_R and _door != null and not _door.active_case.is_empty():
 			_door.reject_active_case()
 			if _hud != null:
-				_hud.show_toast(\"Da tu choi / khong mo cua\", 2.5)
+				_hud.show_toast(\"Đã từ chối / không mở cửa\", 2.5)
 		elif kc == KEY_E and _ftue != null and _ftue.step == FtuePhone.Step.RINGING:
 			_ftue.answer_phone()
 	if _radar == null:
@@ -643,7 +644,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, -5.52)
 pixel_size = 0.0028
 double_sided = true
 modulate = Color(0.95, 0.88, 0.64, 1)
-text = "<- NHA XE (DP1) / SANH     |     CAU THANG (DP2) ->"
+text = "← NHÀ XE (DP1) / SẢNH     |     CẦU THANG (DP2) →"
+font = ExtResource("55_vnfont")
 font_size = 24
 outline_size = 6
 

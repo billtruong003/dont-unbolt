@@ -56,10 +56,10 @@ func reject_active_case() -> void:
 
 func _ready() -> void:
 	if _peephole_interact != null:
-		_peephole_interact.prompt_text = "[E] Soi Lo Nhin Trom"
+		_peephole_interact.prompt_text = "[E] Soi Lỗ Nhìn Trộm"
 		_peephole_interact.interacted.connect(_on_peephole_interacted)
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Mo Cua Sat"
+		_handle_interact.prompt_text = "[E] Mở Cửa Sắt"
 		_handle_interact.interacted.connect(_on_handle_interacted)
 
 
@@ -101,7 +101,7 @@ func set_door_open(open_state: bool) -> void:
 	is_open = open_state
 	_target_angle = deg_to_rad(85.0) if is_open else 0.0
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E / Click] Dong Cua Sat" if is_open else "[E / Click] Mo Cua Sat"
+		_handle_interact.prompt_text = "[E / Click] Đóng Cửa Sắt" if is_open else "[E / Click] Mở Cửa Sắt"
 	if changed:
 		var audio := get_node_or_null("/root/AudioSynth")
 		if audio != null:

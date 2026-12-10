@@ -38,43 +38,44 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="CenterBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.35, 0.25, 1)
-text = "TOA DO AM v2.0 — CA TRUC DEM"
+theme_override_font_sizes/font_size = 22
+text = "TỌA ĐỘ ÂM v2.0 — CA TRỰC ĐÊM"
 horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="CenterBox"]
 layout_mode = 2
-text = "Chung Cu Hoang Hon | 12:00 AM -> 6:00 AM"
+text = "Chung Cư Hoàng Hôn | 12:00 AM → 6:00 AM"
 horizontal_alignment = 1
 
 [node name="RecordLabel" type="Label" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ky luc Vo Tan: 0.0 gio"
+text = "Kỷ lục Vô Tận: 0.0 giờ"
 horizontal_alignment = 1
 
 [node name="BtnStandard" type="Button" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca 1 — Chuan (10 phut | FTUE)"
+text = "Ca 1 — Chuẩn (10 phút | Hướng Dẫn FTUE)"
 
 [node name="BtnFullMoon" type="Button" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca 2 — Dem Ram (Kho | 3 Quy Tac)"
+text = "Ca 2 — Đêm Rằm (Khó | 3 Quy Tắc Đêm)"
 
 [node name="BtnEndless" type="Button" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ca Vo Tan (Endless)"
+text = "Ca Vô Tận (Endless)"
 
 [node name="BtnFastTest" type="Button" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Choi Nhanh (Fast-Test 2 phut)"
+text = "Chơi Nhanh (Thử Nghiệm 2 phút)"
 
 [node name="VolLabel" type="Label" parent="CenterBox"]
 layout_mode = 2
-text = "Am Luong"
+text = "Âm Lượng"
 
 [node name="VolSlider" type="HSlider" parent="CenterBox"]
 unique_name_in_owner = true
@@ -85,7 +86,7 @@ value = 0.8
 
 [node name="SensLabel" type="Label" parent="CenterBox"]
 layout_mode = 2
-text = "Do Nhay Chuot"
+text = "Độ Nhạy Chuột"
 
 [node name="SensSlider" type="HSlider" parent="CenterBox"]
 unique_name_in_owner = true
@@ -98,4 +99,4 @@ value = 1.0
 [node name="BtnQuit" type="Button" parent="CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Thoat"
+text = "Thoát"

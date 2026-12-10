@@ -25,7 +25,7 @@ func start_ftue() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(true)
-		eb.subtitle_requested.emit("Dien Thoai Ban", "Dien thoai dang reo... [E] de nghe ban giao ca.", 5.0)
+		eb.subtitle_requested.emit("Điện Thoại Bàn", "Điện thoại đang reo... Bấm [E] hoặc click để nghe bàn giao ca.", 5.0)
 
 
 func answer_phone() -> void:
@@ -35,7 +35,7 @@ func answer_phone() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
-		eb.subtitle_requested.emit("Anh Bao Ve Ca Truoc", "Alo em oi, anh ban giao ca ne! Bam phim 1 va cuon chuot do kenh CH-1 cho ro di.", 6.0)
+		eb.subtitle_requested.emit("Anh Bảo Vệ Ca Trước", "Alo em ơi, anh bàn giao ca nè! Bấm phím [1] (hoặc [TAB] zoom CRT) rồi cuộn chuột dò kênh CH-1 cho nét đi.", 6.5)
 
 
 func notify_radar(ch: int, clarity: float) -> void:
@@ -46,7 +46,7 @@ func notify_radar(ch: int, clarity: float) -> void:
 			_door.present_case({"npc": hau, "is_real": true, "mimic_type": &"", "fast_knock": false, "evidence_ok": true, "doppelganger": false, "rule_violated": false})
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
-			eb.subtitle_requested.emit("Anh Bao Ve Ca Truoc", "Co shipper go cua kia! Dung day soi Lo Nhin Trom roi mo cua cho anh Hau di.", 6.0)
+			eb.subtitle_requested.emit("Anh Bảo Vệ Ca Trước", "Có shipper gõ cửa kìa! Bấm [SPACE] đứng dậy soi Lỗ Nhìn Trộm rồi mở cửa cho anh Hậu đi.", 6.5)
 
 
 func notify_door_opened(opened: bool, was_real: bool) -> void:
@@ -56,7 +56,7 @@ func notify_door_opened(opened: bool, was_real: bool) -> void:
 			_dm.trip_dp(&"dp1")
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
-			eb.subtitle_requested.emit("Anh Bao Ve Ca Truoc", "Gio ra hanh lang queo trai xuong nha xe gat lai cau dao DP1 di em!", 6.0)
+			eb.subtitle_requested.emit("Anh Bảo Vệ Ca Trước", "Giờ ra hành lang quẹo TRÁI xuống nhà xe gạt lại cầu dao DP1 đi em!", 6.5)
 
 
 func notify_dp_repaired(dp_id: StringName) -> void:
@@ -72,4 +72,4 @@ func finish_ftue() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
-		eb.subtitle_requested.emit("Dien Thoai Ban", "Thoi em truc binh an nha... *tut... tut... reee*", 4.0)
+		eb.subtitle_requested.emit("Điện Thoại Bàn", "Thôi em trực bình an nha... *tút... tút... rèèè*", 4.0)

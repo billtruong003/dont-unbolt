@@ -41,7 +41,8 @@ theme_override_constants/separation = 16
 [node name="TitleLabel" type="Label" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "KET THUC CA TRUC"
+theme_override_font_sizes/font_size = 20
+text = "KẾT THÚC CA TRỰC"
 horizontal_alignment = 1
 
 [node name="BodyLabel" type="Label" parent="Box"]
@@ -54,9 +55,9 @@ autowrap_mode = 2
 [node name="BtnRetry" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Truc Lai Ngay"
+text = "Trực Lại Ngay"
 
 [node name="BtnMenu" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ve Menu Chinh"
+text = "Về Menu Chính"

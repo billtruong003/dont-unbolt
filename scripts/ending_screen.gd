@@ -2,10 +2,10 @@ class_name EndingScreen
 extends Control
 
 const ENTITY_TIPS := {
-	&"mimic": "Bi The Mimic lua mo cua! Luon doi chieu Camera va Giay Note Quy Tac.",
-	&"shrine_keeper": "Ca 2 Diem Phong Thu (Tu Dien & Bat Huong) tat qua 25 giay!",
-	&"drowned": "De The Drowned ap sat! Hay nhin Guong Cau Loi va chieu den pin [F] 1 giay.",
-	&"glitch": "Dung qua 1.5 giay trong vung Toa Do Am! Luot nhanh qua vung rit do.",
+	&"mimic": "Bị Kẻ Giả Dạng (Mimic) lừa mở cửa! Luôn đối chiếu Camera và Sổ Tay Quy Tắc Đêm.",
+	&"shrine_keeper": "Cả 2 Điểm Phòng Thủ (Tủ Điện & Bát Hương) tắt quá 25 giây!",
+	&"drowned": "Để Bóng Đen (The Drowned) áp sát! Hãy nhìn Gương Cầu Lồi và chiếu đèn pin [F] 1 giây.",
+	&"glitch": "Dừng quá 1.5 giây trong vùng Tọa Độ Âm! Lướt nhanh qua vùng rít đỏ.",
 }
 
 @onready var _bg: ColorRect = %Bg
@@ -38,17 +38,17 @@ func show_ending(ending_id: StringName, stats: Dictionary) -> void:
 	match ending_id:
 		&"dawn_6am":
 			_bg.color = Color(0.18, 0.14, 0.08, 0.92)
-			_title.text = "ENDING 1: BINH MINH CUA NGUOI LAO DONG (6:00 AM)"
-			var txt := "Nang som tran qua cua sat.\n\"Banh mi Sai Gon dac ruot bo sua day...\"\nOng Truong Ban: Ca dem nay em truc tot lam! Luong ca dem: 150.000 VND."
+			_title.text = "ENDING 1: BÌNH MINH CỦA NGƯỜI LAO ĐỘNG (6:00 AM)"
+			var txt := "Nắng sớm tràn qua cửa sắt.\n\"Bánh mì Sài Gòn đặc ruột bơ sữa đây...\"\nÔng Trưởng Ban: Ca đêm nay em trực tốt lắm! Lương ca đêm: 150.000 VNĐ."
 			if int(stats.get("neg_coord_hits", 0)) >= 2:
-				txt += "\n\n(Bi mat: Tren bang Radar van con tieng thi tham tu Toa Do Am...)"
+				txt += "\n\n(Bí mật: Trên băng Radar vẫn còn tiếng thì thầm từ Tọa Độ Âm...)"
 			_body.text = txt
 		&"madman":
 			_bg.color = Color(0.10, 0.04, 0.04, 0.94)
-			_title.text = "ENDING 2: KE DIEN (COMPLAIN 100%)"
-			_body.text = "QUYET DINH SA THAI\nBan da bo mac qua nhieu cu dan ngoai cua.\nTieng xi xam vang vong khap phong bao ve..."
+			_title.text = "ENDING 2: KẺ ĐIÊN (KHIẾU NẠI 100%)"
+			_body.text = "QUYẾT ĐỊNH SA THẢI\nBạn đã bỏ mặc quá nhiều cư dân ngoài cửa.\nTiếng xì xầm vang vọng khắp phòng bảo vệ..."
 		_:
 			_bg.color = Color(0.16, 0.02, 0.02, 0.95)
 			var eid: StringName = stats.get("entity", &"mimic")
-			_title.text = "ENDING 3: BI BAT (%s)" % str(eid).to_upper()
-			_body.text = str(ENTITY_TIPS.get(eid, "Ca truc da ket thuc trong bong toi."))
+			_title.text = "ENDING 3: BỊ BẮT (%s)" % str(eid).to_upper()
+			_body.text = str(ENTITY_TIPS.get(eid, "Ca trực đã kết thúc trong bóng tối."))

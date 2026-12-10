@@ -13,7 +13,7 @@ size = Vector3(0.7, 1.4, 0.7)
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.25)
 script = ExtResource("2_inter")
-prompt_text = "[Giu E 4s] Rot Tra Da (2s=1 ly)"
+prompt_text = "[Giữ E 4s] Rót Trà Đá (2s = 1 ly)"
 hold_duration = 4.0
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]

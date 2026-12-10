@@ -14,6 +14,7 @@ uniform sampler2D emission_tex : source_color, filter_nearest_mipmap, repeat_ena
 uniform float emission_energy : hint_range(0.0, 4.0) = 0.0;
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0) = 0.0;
 uniform vec2 uv_scale = vec2(1.0, 1.0);
+uniform bool use_uv2 = false;
 uniform float texel_snap_size : hint_range(0.0, 512.0) = 0.0;
 uniform float light_quantize : hint_range(0.0, 1.0) = 0.28;
 
@@ -31,7 +32,8 @@ void vertex() {
 		clip_pos.xy = snapped * clip_pos.w;
 	}
 	v_w = clip_pos.w;
-	vec2 scaled_uv = UV * uv_scale;
+	vec2 base_uv = use_uv2 ? UV2 : UV;
+	vec2 scaled_uv = base_uv * uv_scale;
 	v_uv_persp = scaled_uv;
 	v_uv_affine = scaled_uv * clip_pos.w;
 	v_dist = max(0.0, -view_pos.z);

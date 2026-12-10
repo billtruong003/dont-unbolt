@@ -144,7 +144,7 @@ fov = 58.0
 [node name="TuneInteract" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.24)
 script = ExtResource("5_inter")
-prompt_text = "[Click / TAB] Soi Sat Man CRT & Van Num Do Song"
+prompt_text = "[Click / TAB] Soi Sát Màn CRT & Vặn Núm Dò Sóng"
 
 [node name="Shape" type="CollisionShape3D" parent="TuneInteract"]
 shape = SubResource("BoxShape3D_btn")

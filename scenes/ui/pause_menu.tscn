@@ -39,20 +39,20 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="Box"]
 layout_mode = 2
-text = "TAM DUNG CA TRUC"
+text = "TẠM DỪNG CA TRỰC"
 horizontal_alignment = 1
 
 [node name="BtnResume" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Tiep Tuc [ESC]"
+text = "Tiếp Tục [ESC]"
 
 [node name="BtnRestart" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Truc Lai Ngay"
+text = "Trực Lại Ngay"
 
 [node name="BtnMenu" type="Button" parent="Box"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Ve Menu Chinh"
+text = "Về Menu Chính"

@@ -11,7 +11,7 @@ func _ready() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		var best: float = gs.load_best_record()
-		_record_label.text = "Ky luc Vo Tan: %.1f gio" % best
+		_record_label.text = "Kỷ lục Vô Tận: %.1f giờ" % best
 
 	%BtnStandard.pressed.connect(func() -> void: _launch(&"standard", false))
 	%BtnFullMoon.pressed.connect(func() -> void: _launch(&"full_moon", false))
