@@ -261,9 +261,22 @@ func _wire_systems() -> void:
 		player.bind_drowned(drowned)
 	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
 	if note_int != null and _note != null:
-		note_int.interacted.connect(func(_a: Node) -> void: _note.toggle_note())
+		note_int.interacted.connect(func(_a: Node) -> void: _note.open_rules_note())
+	var log_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/LogbookInteract\") as Interactable
+	if log_int != null and _note != null:
+		log_int.interacted.connect(func(_a: Node) -> void:
+			var c_val: float = float(gs.complain) if gs != null else 0.0
+			_note.open_discipline_sheet(c_val)
+		)
 	var eb2 := get_node_or_null(\"/root/EventBus\")
 	if eb2 != null:
+		eb2.document_inspect_changed.connect(func(is_open: bool, _k: StringName) -> void:
+			if is_open and player.mode in [&\"SEATED\", &\"WALKING\"]:
+				player.set_meta(\"pre_inspect_mode\", player.mode)
+				player.mode = &\"INSPECT\"
+			elif not is_open and player.mode == &\"INSPECT\":
+				player.mode = player.get_meta(\"pre_inspect_mode\", &\"SEATED\") as StringName
+		)
 		if peep_rect != null:
 			eb2.player_mode_changed.connect(func(m: StringName) -> void: peep_rect.visible = (m == &\"PEEPHOLE\"))
 		if _note != null and social != null:

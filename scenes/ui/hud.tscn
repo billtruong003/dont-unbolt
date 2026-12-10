@@ -1,66 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="1_hud"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.05, 0.06, 0.08, 0.78)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.32, 0.36, 0.44, 0.72)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-content_margin_left = 10.0
-content_margin_top = 7.0
-content_margin_right = 10.0
-content_margin_bottom = 7.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_obj_panel"]
-bg_color = Color(0.06, 0.07, 0.09, 0.84)
-border_width_left = 2
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.88, 0.68, 0.28, 0.85)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
-bg_color = Color(0.09, 0.1, 0.12, 0.85)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wake_fill"]
-bg_color = Color(0.24, 0.72, 0.42, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_comp_fill"]
-bg_color = Color(0.84, 0.22, 0.22, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hold_fill"]
-bg_color = Color(0.95, 0.74, 0.28, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [node name="HUD" type="Control"]
 layout_mode = 3
@@ -72,239 +12,74 @@ grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("1_hud")
 
-[node name="ClockPanel" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -74.0
-offset_top = 12.0
-offset_right = 74.0
-offset_bottom = 48.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="ClockLabel" type="Label" parent="ClockPanel"]
+[node name="VhsObjectiveLabel" type="Label" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.34, 0.26, 1)
-theme_override_font_sizes/font_size = 18
-text = "12:00 AM"
-horizontal_alignment = 1
-
-[node name="StatsPanel" type="PanelContainer" parent="."]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 12.0
-offset_right = 248.0
-offset_bottom = 166.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+offset_left = 26.0
+offset_top = 22.0
+offset_right = 680.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(0.93, 0.9, 0.83, 0.94)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.92)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 16
+text = "• Trực ca đêm đến 06:00 sáng"
 
-[node name="TopLeft" type="VBoxContainer" parent="StatsPanel"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="WakeLabel" type="Label" parent="StatsPanel/TopLeft"]
+[node name="ReticleCanvas" type="Control" parent="."]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
-theme_override_font_sizes/font_size = 12
-text = "TỈNH TÁO: 100%"
-
-[node name="WakeBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_wake_fill")
-value = 100.0
-show_percentage = false
-
-[node name="ComplainLabel" type="Label" parent="StatsPanel/TopLeft"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.72, 0.72, 1)
-theme_override_font_sizes/font_size = 12
-text = "KHIẾU NẠI: 0%"
-
-[node name="ComplainBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 12)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_comp_fill")
-show_percentage = false
-
-[node name="Dp1Label" type="Label" parent="StatsPanel/TopLeft"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
-theme_override_font_sizes/font_size = 12
-text = "DP1 Tủ Điện: 100% [BẬT]"
-
-[node name="Dp2Label" type="Label" parent="StatsPanel/TopLeft"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
-theme_override_font_sizes/font_size = 12
-text = "DP2 Bát Hương: 100% [BẬT]"
-
-[node name="ObjectivePanel" type="PanelContainer" parent="."]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(376, 0)
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -390.0
-offset_top = 12.0
-offset_right = -14.0
-offset_bottom = 152.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_obj_panel")
-
-[node name="ObjVBox" type="VBoxContainer" parent="ObjectivePanel"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="ObjectiveTitle" type="Label" parent="ObjectivePanel/ObjVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.82, 0.36, 1)
-theme_override_font_sizes/font_size = 13
-text = "NHIỆM VỤ HIỆN TẠI"
-
-[node name="DpAlertLabel" type="Label" parent="ObjectivePanel/ObjVBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
-theme_override_font_sizes/font_size = 13
-text = "DP1: TỦ ĐIỆN TẮT"
-autowrap_mode = 2
-
-[node name="ObjectiveBody" type="Label" parent="ObjectivePanel/ObjVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.92, 0.86, 1)
-theme_override_font_sizes/font_size = 13
-text = "Quan sát Radar & Sổ Quy Tắc."
-autowrap_mode = 2
-
-[node name="ToastLabel" type="Label" parent="."]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -310.0
-offset_top = 56.0
-offset_right = 310.0
-offset_bottom = 86.0
-grow_horizontal = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.48, 1)
-theme_override_font_sizes/font_size = 14
-text = ""
-horizontal_alignment = 1
-
-[node name="CenterCross" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -14.0
-offset_right = 210.0
-offset_bottom = 66.0
+offset_left = -24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = 24.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Dot" type="Label" parent="CenterCross"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.78)
-text = "+"
-horizontal_alignment = 1
-
-[node name="PromptLabel" type="Label" parent="CenterCross"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.92, 0.72, 1)
-theme_override_font_sizes/font_size = 14
-text = ""
-horizontal_alignment = 1
-
-[node name="HoldBar" type="ProgressBar" parent="CenterCross"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 12)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_hold_fill")
-show_percentage = false
-
-[node name="SubtitleBox" type="PanelContainer" parent="."]
+[node name="PromptLabel" type="Label" parent="."]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
-anchors_preset = 7
+anchors_preset = 8
 anchor_left = 0.5
-anchor_top = 1.0
+anchor_top = 0.5
 anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -410.0
-offset_top = -108.0
-offset_right = 410.0
-offset_bottom = -52.0
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = 20.0
+offset_right = 220.0
+offset_bottom = 48.0
 grow_horizontal = 2
-grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="SubtitleLabel" type="Label" parent="SubtitleBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1)
-theme_override_font_sizes/font_size = 14
-text = ""
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.96, 0.91, 0.78, 0.96)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.92)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 15
 horizontal_alignment = 1
-autowrap_mode = 2
 
-[node name="BottomBar" type="PanelContainer" parent="."]
+[node name="MicroHintLabel" type="Label" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 3
+anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = -42.0
-offset_right = -12.0
+offset_left = -460.0
+offset_top = -28.0
+offset_right = -20.0
 offset_bottom = -8.0
-grow_horizontal = 2
+grow_horizontal = 0
 grow_vertical = 0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
-
-[node name="Row" type="HBoxContainer" parent="BottomBar"]
-layout_mode = 2
-
-[node name="StatusLabel" type="Label" parent="BottomBar/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
-theme_override_font_sizes/font_size = 13
-text = "[Q] Tra: 1/2  |  [C] Thuoc: 3  |  [N] Quy Tac  |  CH-1 Cong Nha Xe (50.0)"
-
-[node name="ControlsLabel" type="Label" parent="BottomBar/Row"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.74, 0.8, 0.86, 0.9)
+theme_override_colors/font_color = Color(0.76, 0.74, 0.68, 0.52)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
 theme_override_font_sizes/font_size = 12
-text = "[Click] Vat tren ban | [Chuot phai] Xoay | [SPACE] Dung day"
+text = "[SPACE] Đứng dậy   ·   [Giữ TAB] Xem đồng hồ"
 horizontal_alignment = 2
