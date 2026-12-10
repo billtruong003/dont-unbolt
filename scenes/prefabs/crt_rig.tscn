@@ -1,0 +1,56 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/desk/crt_monitor.glb" id="1_crt"]
+[ext_resource type="Shader" path="res://shaders/crt_monitor.gdshader" id="2_shader"]
+[ext_resource type="Script" path="res://scripts/radar_controller.gd" id="3_radar"]
+[ext_resource type="Script" path="res://scripts/diorama_stage.gd" id="4_stage"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="5_inter"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_screen"]
+size = Vector2(0.42, 0.31)
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_crt"]
+viewport_path = NodePath("DioramaStage/SubViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/screen_tex = SubResource("ViewportTexture_crt")
+shader_parameter/static_amount = 0.2
+shader_parameter/red_tint = 0.0
+shader_parameter/glitch_burst = 0.0
+shader_parameter/scanline_strength = 0.28
+shader_parameter/barrel_k = 0.14
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_btn"]
+size = Vector3(0.18, 0.14, 0.18)
+
+[node name="CrtRig" type="Node3D"]
+
+[node name="CrtMesh" parent="." instance=ExtResource("1_crt")]
+
+[node name="ScreenQuad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.21)
+mesh = SubResource("QuadMesh_screen")
+surface_material_override/0 = SubResource("ShaderMaterial_crt")
+
+[node name="RadarController" type="Node" parent="."]
+script = ExtResource("3_radar")
+
+[node name="DioramaStage" type="Node3D" parent="."]
+script = ExtResource("4_stage")
+
+[node name="SubViewport" type="SubViewport" parent="DioramaStage"]
+size = Vector2i(320, 240)
+render_target_update_mode = 4
+
+[node name="Cam" type="Camera3D" parent="DioramaStage/SubViewport"]
+fov = 62.0
+
+[node name="TuneInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.25)
+script = ExtResource("5_inter")
+prompt_text = "[E / Scroll] Do Song Radar (1-4)"
+
+[node name="Shape" type="CollisionShape3D" parent="TuneInteract"]
+shape = SubResource("BoxShape3D_btn")

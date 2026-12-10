@@ -1,0 +1,138 @@
+class_name RadarController
+extends Node
+
+const MIN_FREQ: float = 0.0
+const MAX_FREQ: float = 100.0
+const LOCK_RADIUS: float = 15.0
+const NEG_HALF_WIDTH: float = 3.0
+const NEG_DWELL_TRIGGER: float = 1.5
+const GLITCH_DURATION: float = 12.0
+
+var active_channel: int = 1
+var frequency: float = 50.0
+var clarity: float = 0.0
+var in_negative_coord: bool = false
+var glitch_timer: float = 0.0
+
+var target_freqs: Dictionary = {} # int -> float
+var neg_zones: Dictionary = {}    # int -> Array[float]
+var _neg_dwell: float = 0.0
+var _neg_cooldown: float = 0.0
+var _drifted_4am: bool = false
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	init_seed(12345)
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+func init_seed(seed_val: int) -> void:
+	_rng.seed = seed_val
+	target_freqs.clear()
+	neg_zones.clear()
+	_neg_dwell = 0.0
+	_neg_cooldown = 0.0
+	glitch_timer = 0.0
+	_drifted_4am = false
+
+	var prev_target: float = -100.0
+	for ch in range(1, 5):
+		var tf: float = _rng.randf_range(16.0, 84.0)
+		var tries: int = 0
+		while absf(tf - prev_target) < 15.0 and tries < 20:
+			tf = _rng.randf_range(16.0, 84.0)
+			tries += 1
+		target_freqs[ch] = tf
+		prev_target = tf
+
+		var zones: Array[float] = []
+		var zone_count: int = _rng.randi_range(1, 2)
+		for _z in range(zone_count):
+			for _attempt in range(30):
+				var candidate: float = _rng.randf_range(6.0, 94.0)
+				if absf(candidate - tf) >= 13.5:
+					var overlap := false
+					for existing in zones:
+						if absf(candidate - existing) < 8.0:
+							overlap = true
+							break
+					if not overlap:
+						zones.append(candidate)
+						break
+		neg_zones[ch] = zones
+
+	_recompute_signal()
+
+
+func set_channel(ch: int) -> void:
+	active_channel = clampi(ch, 1, 4)
+	_neg_dwell = 0.0
+	_recompute_signal()
+
+
+func set_frequency(freq: float) -> void:
+	frequency = clampf(freq, MIN_FREQ, MAX_FREQ)
+	_recompute_signal()
+
+
+func tune_frequency(delta_freq: float) -> void:
+	set_frequency(frequency + delta_freq)
+
+
+func apply_4am_drift() -> void:
+	if _drifted_4am:
+		return
+	_drifted_4am = true
+	for ch in range(1, 5):
+		var cur: float = float(target_freqs[ch])
+		var dir: float = 1.0 if _rng.randf() > 0.5 else -1.0
+		var shifted: float = clampf(cur + dir * 6.0, 10.0, 90.0)
+		target_freqs[ch] = shifted
+	_recompute_signal()
+
+
+func step(delta: float) -> void:
+	if glitch_timer > 0.0:
+		glitch_timer = maxf(0.0, glitch_timer - delta)
+	if _neg_cooldown > 0.0:
+		_neg_cooldown = maxf(0.0, _neg_cooldown - delta)
+
+	if in_negative_coord and _neg_cooldown <= 0.0:
+		_neg_dwell += delta
+		if _neg_dwell > NEG_DWELL_TRIGGER:
+			_trigger_negative_coord()
+	else:
+		_neg_dwell = maxf(0.0, _neg_dwell - delta * 2.0)
+
+
+func _trigger_negative_coord() -> void:
+	_neg_dwell = 0.0
+	_neg_cooldown = 3.0
+	glitch_timer = GLITCH_DURATION
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.neg_coord_hits += 1
+		gs.modify_wakefulness(-20.0, &"negative_coord")
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.negative_coord_triggered.emit(active_channel)
+		eb.crt_glitch_requested.emit(GLITCH_DURATION)
+
+
+func _recompute_signal() -> void:
+	var target: float = float(target_freqs.get(active_channel, 50.0))
+	var dist: float = absf(frequency - target)
+	clarity = clampf(1.0 - dist / LOCK_RADIUS, 0.0, 1.0)
+	in_negative_coord = false
+	var zones: Array = neg_zones.get(active_channel, [])
+	for z in zones:
+		if absf(frequency - float(z)) <= NEG_HALF_WIDTH:
+			in_negative_coord = true
+			break
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.radar_tuned.emit(active_channel, frequency, clarity, in_negative_coord)
