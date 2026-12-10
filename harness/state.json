@@ -189,6 +189,8 @@
   "T-P1-06": {
    "attempts": 0,
    "base": "468ba3486e9501090b9f1c8a8dab8240512d85ee",
+   "commit": "a3244b90dd73fad5f88309629cfe214766e12543",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -201,8 +203,14 @@
      "at": "2026-12-10T07:33:16",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T07:33:17",
+     "commit": "a3244b90dd73fad5f88309629cfe214766e12543",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T07:33:17",
    "last_check": {
     "at": "2026-12-10T07:33:16",
     "dir": "harness/logs/T-P1-06/1",
@@ -213,7 +221,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T07:29:59",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
