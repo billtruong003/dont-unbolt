@@ -22,8 +22,8 @@ varying float v_dist;
 void vertex() {
 	vec4 view_pos = MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec4 clip_pos = PROJECTION_MATRIX * view_pos;
-	if (psx_snap_enabled && psx_snap_resolution.x > 1.0 && psx_snap_resolution.y > 1.0) {
-		vec2 ndc = clip_pos.xy / max(abs(clip_pos.w), 0.0001);
+	if (psx_snap_enabled && psx_snap_resolution.x > 1.0 && psx_snap_resolution.y > 1.0 && clip_pos.w > 0.05) {
+		vec2 ndc = clip_pos.xy / clip_pos.w;
 		vec2 snapped = floor(ndc * psx_snap_resolution + 0.5) / psx_snap_resolution;
 		clip_pos.xy = snapped * clip_pos.w;
 	}
