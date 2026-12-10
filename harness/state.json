@@ -999,6 +999,8 @@
   "T-P5-02": {
    "attempts": 0,
    "base": "7c7ad7256c9e1c001249c2303de002544a50d4d3",
+   "commit": "14c23f00ede91b1f970295334338cfbaa502f999",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -1011,8 +1013,14 @@
      "at": "2026-12-10T16:56:23",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T16:56:26",
+     "commit": "14c23f00ede91b1f970295334338cfbaa502f999",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T16:56:26",
    "last_check": {
     "at": "2026-12-10T16:56:23",
     "dir": "harness/logs/T-P5-02/1",
@@ -1023,7 +1031,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T16:54:48",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
