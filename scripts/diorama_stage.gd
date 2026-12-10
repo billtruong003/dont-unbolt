@@ -13,7 +13,9 @@ var _weeping_swapped: bool = false
 var _knob: Node3D = null
 var _dial_needle: Node3D = null
 var _lock_led: MeshInstance3D = null
+var _lock_mat: StandardMaterial3D = null
 var _ch_btns: Array[MeshInstance3D] = []
+var _btn_mats: Array[StandardMaterial3D] = []
 
 
 func _ready() -> void:
@@ -32,11 +34,20 @@ func _bind_tuner_deck() -> void:
 	_knob = deck.get_node_or_null("TuningKnob") as Node3D
 	_dial_needle = deck.get_node_or_null("DialNeedle") as Node3D
 	_lock_led = deck.get_node_or_null("LockLed") as MeshInstance3D
+	if _lock_led != null:
+		_lock_mat = StandardMaterial3D.new()
+		_lock_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_lock_led.set_surface_override_material(0, _lock_mat)
 	_ch_btns.clear()
+	_btn_mats.clear()
 	for i in range(1, 5):
 		var b := deck.get_node_or_null("ChBtn%d" % i) as MeshInstance3D
 		if b != null:
+			var bm := StandardMaterial3D.new()
+			bm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			b.set_surface_override_material(0, bm)
 			_ch_btns.append(b)
+			_btn_mats.append(bm)
 	update_tuner_hardware(_active_channel, 50.0, 0.0, false)
 
 
@@ -73,26 +84,21 @@ func update_tuner_hardware(ch: int, freq: float, clarity: float, in_neg: bool) -
 		_knob.rotation.z = lerpf(PI * 1.4, -PI * 1.4, norm_f)
 	if _dial_needle != null:
 		_dial_needle.position.x = lerpf(-0.095, 0.115, norm_f)
-	if _lock_led != null:
-		var lmat := StandardMaterial3D.new()
-		lmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	if _lock_led != null and _lock_mat != null:
+		_lock_led.set_surface_override_material(0, _lock_mat)
 		if in_neg:
-			lmat.albedo_color = Color(1.0, 0.15, 0.12)
+			_lock_mat.albedo_color = Color(1.0, 0.15, 0.12)
 		elif clarity >= 0.85:
-			lmat.albedo_color = Color(0.18, 0.96, 0.42)
+			_lock_mat.albedo_color = Color(0.18, 0.96, 0.42)
 		else:
-			lmat.albedo_color = Color(0.92, 0.64, 0.16)
-		_lock_led.set_surface_override_material(0, null)
-		_lock_led.material_override = lmat
+			_lock_mat.albedo_color = Color(0.92, 0.64, 0.16)
 	for i in range(_ch_btns.size()):
 		var btn := _ch_btns[i]
 		var active := (i + 1) == ch
 		btn.position.z = 0.209 if active else 0.215
-		var bmat := StandardMaterial3D.new()
-		bmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		bmat.albedo_color = Color(0.22, 0.92, 0.58) if active else Color(0.24, 0.26, 0.28)
-		btn.set_surface_override_material(0, null)
-		btn.material_override = bmat
+		if i < _btn_mats.size():
+			btn.set_surface_override_material(0, _btn_mats[i])
+			_btn_mats[i].albedo_color = Color(0.22, 0.92, 0.58) if active else Color(0.24, 0.26, 0.28)
 
 
 func can_weeping_angel_swap() -> bool:
