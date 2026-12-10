@@ -4,7 +4,7 @@ func _initialize() -> void:
 	await process_frame
 	var dir := DirAccess.open("res://")
 	if dir != null:
-		dir.make_dir_recursive("qa_artifacts/raw_frames/p1_views")
+		dir.make_dir_recursive("qa_artifacts/raw_frames/p2_views")
 
 	var scene := (load("res://scenes/apartment_shift.tscn") as PackedScene).instantiate()
 	root.add_child(scene)
@@ -12,55 +12,58 @@ func _initialize() -> void:
 	await process_frame
 
 	var player := scene.get_node("SubViewportContainer/SubViewport/Player") as PlayerController
-	var rig := player.camera_rig
+	var radar := scene.get_node("SubViewportContainer/SubViewport/SafeRoom/CrtRig/RadarController") as RadarController
+	var dm := scene.get_node("Systems/DefenseManager") as DefenseManager
+	var tc := scene.get_node("Systems/TeaCigaretteController") as TeaCigaretteController
 
-	# 1. SafeRoom Desk
+	# 1. CRT CH-1 Clear
 	player.set_mode(&"SEATED")
-	player.yaw = 0.0
-	player.pitch = deg_to_rad(-18.0)
-	await _wait_frames(3)
-	_save("res://qa_artifacts/raw_frames/p1_views/01_saferoom_desk.png")
+	player.yaw = deg_to_rad(8.0)
+	player.pitch = deg_to_rad(-16.0)
+	radar.set_channel(1)
+	radar.set_frequency(float(radar.target_freqs[1]))
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/01_crt_ch1_clear.png")
 
-	# 2. Hallway Dark
+	# 2. CRT Negative Coord Red Glitch
+	radar.set_frequency(float(radar.neg_zones[1][0]))
+	radar.step(1.6)
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/02_crt_neg_red.png")
+
+	# 3. Cigarette Smoke Obscure
+	radar.glitch_timer = 0.0
+	radar.set_channel(3)
+	radar.set_frequency(float(radar.target_freqs[3]))
+	tc.smoke_cigarette()
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/03_cig_smoke.png")
+
+	# 4. Water Cooler Lobby
+	tc.smoke_timer = 0.0
+	tc.step(0.1)
 	player.set_mode(&"WALKING")
-	player.global_position = Vector3(0.0, 0.0, -2.6)
-	player.yaw = 0.0
-	player.pitch = -0.05
 	player.set_flashlight(true)
-	await _wait_frames(4)
-	_save("res://qa_artifacts/raw_frames/p1_views/02_hallway_dark.png")
+	player.global_position = Vector3(-2.6, 0.0, -7.2)
+	player.yaw = deg_to_rad(5.0)
+	player.pitch = deg_to_rad(-10.0)
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/04_water_cooler.png")
 
-	# 3. Lobby Left
-	player.global_position = Vector3(-1.8, 0.0, -8.0)
-	player.yaw = deg_to_rad(90.0)
-	await _wait_frames(4)
-	_save("res://qa_artifacts/raw_frames/p1_views/03_lobby_left.png")
-
-	# 4. Garage DP1
-	player.global_position = Vector3(-4.0, 0.0, -9.5)
+	# 5. DP1 Breaker Tripped + HUD Alert
+	dm.trip_dp(&"dp1")
+	player.global_position = Vector3(-3.8, 0.0, -11.4)
 	player.yaw = 0.0
-	await _wait_frames(4)
-	_save("res://qa_artifacts/raw_frames/p1_views/04_garage_dp1.png")
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/05_dp1_breaker.png")
 
-	# 5. Stairwell DP2
-	player.global_position = Vector3(1.6, 0.0, -8.0)
+	# 6. DP2 Incense Shrine
+	player.global_position = Vector3(2.8, 0.0, -7.1)
 	player.yaw = deg_to_rad(-90.0)
-	await _wait_frames(4)
-	_save("res://qa_artifacts/raw_frames/p1_views/05_stairwell_dp2.png")
+	await _wait_frames(5)
+	_save("res://qa_artifacts/raw_frames/p2_views/06_dp2_incense.png")
 
-	# 6. F1 Debug Panel in SafeRoom
-	player.set_flashlight(false)
-	player.global_position = Vector3(0.0, 0.0, 0.25)
-	player.yaw = 0.0
-	player.pitch = deg_to_rad(-18.0)
-	player.set_mode(&"SEATED")
-	var sd := root.get_node_or_null("ShaderDirector")
-	if sd != null:
-		sd.toggle_debug_panel()
-	await _wait_frames(4)
-	_save("res://qa_artifacts/raw_frames/p1_views/06_f1_debug_panel.png")
-
-	print("CAPTURE_P1_DONE")
+	print("CAPTURE_P2_DONE")
 	quit(0)
 
 
