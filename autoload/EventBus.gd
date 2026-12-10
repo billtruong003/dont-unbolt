@@ -1,0 +1,58 @@
+extends Node
+
+@warning_ignore("unused_signal")
+signal shift_started(mode: StringName, seed_val: int)
+@warning_ignore("unused_signal")
+signal hour_changed(hour: int)
+@warning_ignore("unused_signal")
+signal shift_ended(ending_id: StringName, stats: Dictionary)
+
+@warning_ignore("unused_signal")
+signal player_mode_changed(mode: StringName)
+@warning_ignore("unused_signal")
+signal wakefulness_changed(value: float, state: StringName)
+@warning_ignore("unused_signal")
+signal complain_changed(value: float)
+
+@warning_ignore("unused_signal")
+signal tea_changed(cups: int, max_cups: int)
+@warning_ignore("unused_signal")
+signal cigarette_changed(left: int)
+@warning_ignore("unused_signal")
+signal smoke_started(duration: float)
+
+@warning_ignore("unused_signal")
+signal radar_tuned(channel: int, freq: float, clarity: float, in_neg: bool)
+@warning_ignore("unused_signal")
+signal negative_coord_triggered(channel: int)
+@warning_ignore("unused_signal")
+signal crt_glitch_requested(duration: float)
+
+@warning_ignore("unused_signal")
+signal dp_state_changed(dp_id: StringName, is_on: bool, durability: float)
+@warning_ignore("unused_signal")
+signal both_dp_down_countdown(seconds_left: float)
+
+@warning_ignore("unused_signal")
+signal door_knock_started(case_data: Dictionary)
+@warning_ignore("unused_signal")
+signal door_decision_made(opened: bool, was_real: bool, npc_id: StringName)
+
+@warning_ignore("unused_signal")
+signal hallway_entered(in_hallway: bool)
+@warning_ignore("unused_signal")
+signal tube_light_blinked(is_off: bool)
+@warning_ignore("unused_signal")
+signal drowned_step_changed(step: int)
+@warning_ignore("unused_signal")
+signal drowned_stunned()
+
+@warning_ignore("unused_signal")
+signal phone_ring_changed(ringing: bool)
+@warning_ignore("unused_signal")
+signal subtitle_requested(speaker: String, text: String, duration: float)
+
+@warning_ignore("unused_signal")
+signal jumpscare_requested(entity_id: StringName, fatal: bool)
+@warning_ignore("unused_signal")
+signal sleeper_reality_shifted(new_rule_text: String)
