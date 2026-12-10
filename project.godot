@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Toa Do Am v2.0"
-run/main_scene="res://scenes/apartment_shift.tscn"
+run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon=""
 

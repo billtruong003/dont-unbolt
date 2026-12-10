@@ -1,4 +1,4 @@
-[gd_scene load_steps=43 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hallway_lighting.gd" id="2_hlight"]
@@ -40,6 +40,10 @@
 [ext_resource type="Script" path="res://scripts/social_deduction.gd" id="38_social"]
 [ext_resource type="Script" path="res://scripts/jumpscare_director.gd" id="39_js"]
 [ext_resource type="PackedScene" path="res://assets/models/characters/crawler.glb" id="40_crawler"]
+[ext_resource type="Script" path="res://scripts/ftue_phone.gd" id="41_ftue"]
+[ext_resource type="Script" path="res://scripts/event_director.gd" id="42_ed"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="43_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="44_end"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -146,6 +150,17 @@ func _wire_systems() -> void:
 		if _stage != null:
 			var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
 			eb2.door_knock_started.connect(func(c: Dictionary) -> void: _stage.apply_case_evidence(c, dios))
+	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
+	var ed := get_node_or_null(\"Systems/EventDirector\") as EventDirector
+	if ftue != null:
+		ftue.bind_refs(_radar, door, social, _dm)
+		var phone_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/PhoneInteract\") as Interactable
+		if phone_int != null:
+			phone_int.interacted.connect(func(_a: Node) -> void: ftue.answer_phone())
+		if gs != null and gs.shift_mode == &\"standard\":
+			ftue.start_ftue()
+	if ed != null:
+		ed.bind_refs(ftue, _radar, door, social, _dm)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _radar == null:
@@ -442,6 +457,12 @@ script = ExtResource("38_social")
 [node name="JumpscareDirector" type="Node3D" parent="Systems"]
 script = ExtResource("39_js")
 
+[node name="FtuePhone" type="Node" parent="Systems"]
+script = ExtResource("41_ftue")
+
+[node name="EventDirector" type="Node" parent="Systems"]
+script = ExtResource("42_ed")
+
 [node name="FxOverlay" type="CanvasLayer" parent="."]
 layer = 10
 
@@ -458,6 +479,10 @@ mouse_filter = 2
 [node name="HUD" parent="FxOverlay" instance=ExtResource("32_hud")]
 
 [node name="NoteOverlay" parent="FxOverlay" instance=ExtResource("37_note")]
+
+[node name="PauseMenu" parent="FxOverlay" instance=ExtResource("43_pause")]
+
+[node name="EndingScreen" parent="FxOverlay" instance=ExtResource("44_end")]
 
 [node name="DrowsyOverlay" type="ColorRect" parent="FxOverlay"]
 material = SubResource("ShaderMaterial_drowsy")
