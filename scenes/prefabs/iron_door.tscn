@@ -1,0 +1,50 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/door_controller.gd" id="1_door"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
+[ext_resource type="PackedScene" path="res://assets/models/arch/front_door_peephole.glb" id="3_glb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_door"]
+size = Vector3(1.1, 2.2, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
+size = Vector3(0.45, 0.45, 0.35)
+
+[node name="IronDoor" type="Node3D"]
+script = ExtResource("1_door")
+
+[node name="DoorPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+
+[node name="DoorMesh" parent="DoorPivot" instance=ExtResource("3_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+
+[node name="DoorBody" type="StaticBody3D" parent="DoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPivot/DoorBody"]
+shape = SubResource("BoxShape3D_door")
+
+[node name="PeepholeInteract" type="Area3D" parent="DoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.52, 0.08)
+script = ExtResource("2_inter")
+prompt_text = "[E] Soi Lo Nhin Trom"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPivot/PeepholeInteract"]
+shape = SubResource("BoxShape3D_zone")
+
+[node name="DoorHandleInteract" type="Area3D" parent="DoorPivot"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 1.02, 0.08)
+script = ExtResource("2_inter")
+prompt_text = "[E] Mo Cua Sat"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPivot/DoorHandleInteract"]
+shape = SubResource("BoxShape3D_zone")
+
+[node name="PeepholeAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.25)
+
+[node name="NpcSpot" type="Marker3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.35)

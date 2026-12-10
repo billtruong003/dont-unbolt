@@ -1,0 +1,156 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/diegetic_desk.gd" id="1_desk"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/guard_desk.glb" id="3_guard"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/console_desk.glb" id="4_console"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/office_chair.glb" id="5_chair"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/desk_fan.glb" id="6_fan"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/desk_lamp.glb" id="7_lamp"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/alarm_panel.glb" id="8_alarm"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/rotary_phone.glb" id="9_phone"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/kettle.glb" id="10_kettle"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/coffee_mug.glb" id="11_mug"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/ashtray.glb" id="12_ash"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/note_paper.glb" id="13_note"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/vcr_rack.glb" id="14_vcr"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_led"]
+size = Vector3(0.05, 0.05, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_needle"]
+size = Vector3(0.015, 0.08, 0.01)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tea"]
+top_radius = 0.04
+bottom_radius = 0.04
+height = 0.06
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cig"]
+top_radius = 0.008
+bottom_radius = 0.008
+height = 0.07
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_int"]
+size = Vector3(0.35, 0.35, 0.35)
+
+[node name="SecurityDesk" type="Node3D"]
+script = ExtResource("1_desk")
+
+[node name="GuardDesk" parent="." instance=ExtResource("3_guard")]
+
+[node name="ConsoleDesk" parent="." instance=ExtResource("4_console")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 0, 0.15)
+
+[node name="OfficeChair" parent="." instance=ExtResource("5_chair")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.75)
+
+[node name="DeskFan" parent="." instance=ExtResource("6_fan")]
+transform = Transform3D(0.92, 0, -0.39, 0, 1, 0, 0.39, 0, 0.92, 0.72, 0.78, -0.15)
+
+[node name="DeskLamp" parent="." instance=ExtResource("7_lamp")]
+transform = Transform3D(0.86, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86, -0.65, 0.78, -0.22)
+
+[node name="DeskLampLight" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.5, 0.866, 0, -0.866, 0.5, -0.55, 1.35, -0.15)
+light_color = Color(1, 0.72, 0.42, 1)
+light_energy = 2.6
+spot_range = 5.5
+spot_angle = 58.0
+
+[node name="AlarmPanel" parent="." instance=ExtResource("8_alarm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88, 0.78, -0.1)
+
+[node name="RotaryPhone" parent="." instance=ExtResource("9_phone")]
+transform = Transform3D(0.95, 0, 0.31, 0, 1, 0, -0.31, 0, 0.95, 0.52, 0.78, 0.12)
+
+[node name="Kettle" parent="." instance=ExtResource("10_kettle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.88, 0.78, 0.25)
+
+[node name="CoffeeMug" parent="." instance=ExtResource("11_mug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.78, 0.22)
+
+[node name="Ashtray" parent="." instance=ExtResource("12_ash")]
+transform = Transform3D(0.25, 0, 0, 0, 0.25, 0, 0, 0, 0.25, 0.15, 0.78, 0.24)
+
+[node name="NotePaper" parent="." instance=ExtResource("13_note")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.79, 0.25)
+
+[node name="VcrRack" parent="." instance=ExtResource("14_vcr")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.78, -0.25)
+
+[node name="LedDP1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.94, 0.96, 0.04)
+mesh = SubResource("BoxMesh_led")
+
+[node name="LedDP2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.96, 0.04)
+mesh = SubResource("BoxMesh_led")
+
+[node name="RadarNeedle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.38, 0.95, -0.1)
+mesh = SubResource("BoxMesh_needle")
+
+[node name="TeaLiquid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.84, 0.22)
+mesh = SubResource("CylinderMesh_tea")
+
+[node name="Cig1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.12, 0.80, 0.24)
+mesh = SubResource("CylinderMesh_cig")
+
+[node name="Cig2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, -0.98, 0, 0.98, 0.2, 0, 0, 0, 1, 0.15, 0.80, 0.26)
+mesh = SubResource("CylinderMesh_cig")
+
+[node name="Cig3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2, -0.98, 0, 0.98, -0.2, 0, 0, 0, 1, 0.18, 0.80, 0.22)
+mesh = SubResource("CylinderMesh_cig")
+
+[node name="BloodStain" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.05, 0, 0, 0, 1, -0.05, 0.79, 0.15)
+visible = false
+mesh = SubResource("CylinderMesh_tea")
+
+[node name="SeatAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0.72)
+
+[node name="ChairInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0.75)
+script = ExtResource("2_inter")
+prompt_text = "[E] Ngoi Ban Truc"
+
+[node name="Shape" type="CollisionShape3D" parent="ChairInteract"]
+shape = SubResource("BoxShape3D_int")
+
+[node name="TeaInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.85, 0.22)
+script = ExtResource("2_inter")
+prompt_text = "[E] Uong Tra Da (+28)"
+
+[node name="Shape" type="CollisionShape3D" parent="TeaInteract"]
+shape = SubResource("BoxShape3D_int")
+
+[node name="CigInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.85, 0.24)
+script = ExtResource("2_inter")
+prompt_text = "[E] Hut Thuoc Con Ngua (+45)"
+
+[node name="Shape" type="CollisionShape3D" parent="CigInteract"]
+shape = SubResource("BoxShape3D_int")
+
+[node name="NoteInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.85, 0.25)
+script = ExtResource("2_inter")
+prompt_text = "[E] Doc Giay Note Quy Tac"
+
+[node name="Shape" type="CollisionShape3D" parent="NoteInteract"]
+shape = SubResource("BoxShape3D_int")
+
+[node name="PhoneInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, 0.85, 0.12)
+script = ExtResource("2_inter")
+prompt_text = "[E] Nghe Dien Thoai"
+
+[node name="Shape" type="CollisionShape3D" parent="PhoneInteract"]
+shape = SubResource("BoxShape3D_int")
