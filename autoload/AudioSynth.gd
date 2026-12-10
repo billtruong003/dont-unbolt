@@ -110,6 +110,10 @@ func _connect_events() -> void:
 				play_sfx(&"radio_static", duck_db)
 	)
 	eb.door_knock_started.connect(func(_c: Dictionary) -> void: play_sfx(&"door_knock"))
+	eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
+		if not is_on and dp_id == &"dp1":
+			play_sfx(&"breaker_clunk", 2.0)
+	)
 	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx(&"neg_coord_screech"))
 	eb.jumpscare_requested.connect(func(_e: StringName, _f: bool) -> void: play_sfx(&"jumpscare_burst"))
 	eb.shift_ended.connect(func(eid: StringName, _s: Dictionary) -> void:

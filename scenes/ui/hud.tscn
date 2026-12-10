@@ -1,22 +1,38 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/hud_controller.gd" id="1_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.05, 0.06, 0.08, 0.72)
+bg_color = Color(0.05, 0.06, 0.08, 0.78)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.28, 0.32, 0.38, 0.65)
+border_color = Color(0.32, 0.36, 0.44, 0.72)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 content_margin_left = 10.0
-content_margin_top = 6.0
+content_margin_top = 7.0
 content_margin_right = 10.0
-content_margin_bottom = 6.0
+content_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_obj_panel"]
+bg_color = Color(0.06, 0.07, 0.09, 0.84)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.88, 0.68, 0.28, 0.85)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_bg"]
 bg_color = Color(0.09, 0.1, 0.12, 0.85)
@@ -81,8 +97,8 @@ horizontal_alignment = 1
 layout_mode = 0
 offset_left = 14.0
 offset_top = 12.0
-offset_right = 232.0
-offset_bottom = 114.0
+offset_right = 248.0
+offset_bottom = 166.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
@@ -91,14 +107,15 @@ layout_mode = 2
 theme_override_constants/separation = 4
 
 [node name="WakeLabel" type="Label" parent="StatsPanel/TopLeft"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.9, 0.92, 1)
 theme_override_font_sizes/font_size = 12
-text = "TINH TAO"
+text = "TINH TAO: 100%"
 
 [node name="WakeBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_wake_fill")
@@ -106,34 +123,76 @@ value = 100.0
 show_percentage = false
 
 [node name="ComplainLabel" type="Label" parent="StatsPanel/TopLeft"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.72, 0.72, 1)
 theme_override_font_sizes/font_size = 12
-text = "COMPLAIN (KHIEU NAI)"
+text = "KHIEU NAI: 0%"
 
 [node name="ComplainBar" type="ProgressBar" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_bar_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_comp_fill")
 show_percentage = false
 
-[node name="DpAlertLabel" type="Label" parent="."]
+[node name="Dp1Label" type="Label" parent="StatsPanel/TopLeft"]
 unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
+theme_override_font_sizes/font_size = 12
+text = "DP1 Tu Dien: 100% [BAT]"
+
+[node name="Dp2Label" type="Label" parent="StatsPanel/TopLeft"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.36, 0.92, 0.48, 1)
+theme_override_font_sizes/font_size = 12
+text = "DP2 Bat Huong: 100% [BAT]"
+
+[node name="ObjectivePanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(376, 0)
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -310.0
-offset_top = 14.0
-offset_right = -16.0
-offset_bottom = 44.0
+offset_left = -390.0
+offset_top = 12.0
+offset_right = -14.0
+offset_bottom = 152.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(1, 0.34, 0.25, 1)
-theme_override_font_sizes/font_size = 15
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_obj_panel")
+
+[node name="ObjVBox" type="VBoxContainer" parent="ObjectivePanel"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ObjectiveTitle" type="Label" parent="ObjectivePanel/ObjVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.82, 0.36, 1)
+theme_override_font_sizes/font_size = 13
+text = "NHIEM VU HIEN TAI"
+
+[node name="DpAlertLabel" type="Label" parent="ObjectivePanel/ObjVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
+theme_override_font_sizes/font_size = 13
 text = "DP1: TU DIEN TAT"
-horizontal_alignment = 2
+autowrap_mode = 2
+
+[node name="ObjectiveBody" type="Label" parent="ObjectivePanel/ObjVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.92, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Quan sat Radar & So Quy Tac."
+autowrap_mode = 2
 
 [node name="ToastLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -142,9 +201,9 @@ layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
-offset_top = 58.0
-offset_right = 260.0
+offset_left = -310.0
+offset_top = 56.0
+offset_right = 310.0
 offset_bottom = 86.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.48, 1)
@@ -159,9 +218,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -190.0
+offset_left = -210.0
 offset_top = -14.0
-offset_right = 190.0
+offset_right = 210.0
 offset_bottom = 66.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -240,7 +299,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.88, 0.72, 1)
 theme_override_font_sizes/font_size = 13
-text = "[Q] Tra: 1/2  |  [C] Thuoc: 3  |  [N] Quy Tac  |  CH-1 50.0"
+text = "[Q] Tra: 1/2  |  [C] Thuoc: 3  |  [N] Quy Tac  |  CH-1 Cong Nha Xe (50.0)"
 
 [node name="ControlsLabel" type="Label" parent="BottomBar/Row"]
 unique_name_in_owner = true

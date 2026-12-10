@@ -59,6 +59,14 @@ lifetime = 1.2
 process_material = SubResource("ParticleProcessMaterial_smoke")
 draw_pass_1 = SubResource("BoxMesh_smoke")
 
+[node name="SignLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.58, 0.12)
+pixel_size = 0.004
+modulate = Color(1, 0.72, 0.38, 1)
+text = "BAT HUONG DP2 [DANG CHAY]"
+font_size = 32
+outline_size = 8
+
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.25)
 script = ExtResource("4_inter")

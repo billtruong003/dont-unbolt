@@ -56,7 +56,26 @@ var _door: DoorController = null
 var _note: NoteOverlay = null
 var _desk: DiegeticDesk = null
 var _hud: HudController = null
+var _ftue: FtuePhone = null
+var _drowned: DrownedStalker = null
 var _water_hold_ratio: float = 0.0
+var _fx_time: float = 0.0
+var _dp1_off: bool = false
+var _dp2_off: bool = false
+var _power_dip_timer: float = 0.0
+var _saferoom_light: OmniLight3D = null
+var _lobby_light: OmniLight3D = null
+var _garage_light: OmniLight3D = null
+var _shrine_light: OmniLight3D = null
+var _ch4_light: OmniLight3D = null
+var _door_knock_light: OmniLight3D = null
+var _dp1_status_light: OmniLight3D = null
+var _dp1_lever: Node3D = null
+var _dp1_sparks: GPUParticles3D = null
+var _dp1_sign: Label3D = null
+var _dp2_glow: OmniLight3D = null
+var _dp2_smoke: GPUParticles3D = null
+var _dp2_sign: Label3D = null
 
 func _ready() -> void:
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
@@ -163,7 +182,21 @@ func _wire_systems() -> void:
 	_door = sv.get_node(\"SafeRoom/IronDoor\") as DoorController
 	var npc_actor := sv.get_node_or_null(\"SafeRoom/IronDoor/NpcSpot/NpcActor\") as NpcActor
 	var drowned := sv.get_node_or_null(\"DrownedEntity\") as DrownedStalker
+	_drowned = drowned
 	var mirror_vp := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/MirrorViewport\") as SubViewport
+	_saferoom_light = sv.get_node_or_null(\"SafeRoom/SafeRoomLight\") as OmniLight3D
+	_lobby_light = sv.get_node_or_null(\"LobbyLeft/LobbyLight\") as OmniLight3D
+	_garage_light = sv.get_node_or_null(\"GarageDP1/GarageLight\") as OmniLight3D
+	_shrine_light = sv.get_node_or_null(\"StairwellDP2/ShrineLight\") as OmniLight3D
+	_ch4_light = sv.get_node_or_null(\"Dioramas/DioramaCH4/Light4\") as OmniLight3D
+	_door_knock_light = sv.get_node_or_null(\"SafeRoom/DoorKnockLight\") as OmniLight3D
+	_dp1_status_light = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/StatusLight\") as OmniLight3D
+	_dp1_lever = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/LeverPivot\") as Node3D
+	_dp1_sparks = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/SparkParticles\") as GPUParticles3D
+	_dp1_sign = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/SignLabel\") as Label3D
+	_dp2_glow = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/IncenseGlow\") as OmniLight3D
+	_dp2_smoke = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/SmokeParticles\") as GPUParticles3D
+	_dp2_sign = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/SignLabel\") as Label3D
 	_note = get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
 	var peep_rect := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
 	var gs := get_node_or_null(\"/root/GameState\")
@@ -194,7 +227,9 @@ func _wire_systems() -> void:
 		if _stage != null:
 			var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
 			eb2.door_knock_started.connect(func(c: Dictionary) -> void: _stage.apply_case_evidence(c, dios))
+		eb2.dp_state_changed.connect(_on_dp_visuals_changed)
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
+	_ftue = ftue
 	var ed := get_node_or_null(\"Systems/EventDirector\") as EventDirector
 	if ftue != null:
 		ftue.bind_refs(_radar, _door, social, _dm)
@@ -205,9 +240,73 @@ func _wire_systems() -> void:
 			ftue.start_ftue()
 	if ed != null:
 		ed.bind_refs(ftue, _radar, _door, social, _dm)
+	if _hud != null:
+		_hud.bind_systems(_dm, ftue, _door, _radar, _drowned, _tc)
+	_on_dp_visuals_changed(&\"dp1\", _dm == null or _dm.dp1_on, 1.0)
+	_on_dp_visuals_changed(&\"dp2\", _dm == null or _dm.dp2_on, 1.0)
 	var audio := get_node_or_null(\"/root/AudioSynth\")
 	if audio != null and audio.has_method(\"start_shift_ambient\"):
 		audio.start_shift_ambient()
+
+func _process(delta: float) -> void:
+	_fx_time += delta
+	if _power_dip_timer > 0.0:
+		_power_dip_timer = maxf(0.0, _power_dip_timer - delta)
+		if _saferoom_light != null:
+			var flick := 0.12 if int(_fx_time * 24.0) % 2 == 0 else 0.72
+			_saferoom_light.light_energy = flick
+	elif _saferoom_light != null:
+		_saferoom_light.light_energy = 0.42 if _dp1_off else 1.8
+		_saferoom_light.light_color = Color(0.92, 0.36, 0.24) if _dp1_off else Color(1.0, 0.72, 0.42)
+	if _dp1_status_light != null and _dp1_off:
+		_dp1_status_light.light_energy = 2.6 if sin(_fx_time * 9.0) > 0.0 else 0.35
+	if _door_knock_light != null:
+		var knocking := _door != null and not _door.active_case.is_empty()
+		_door_knock_light.visible = knocking
+		if knocking:
+			_door_knock_light.light_energy = 1.6 + 1.0 * sin(_fx_time * 7.5)
+
+func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void:
+	if dp_id == &\"dp1\":
+		var was_off := _dp1_off
+		_dp1_off = not is_on
+		if _dp1_off and not was_off:
+			_power_dip_timer = 1.1
+			if _hud != null:
+				_hud.show_toast(\"MAT DIEN! Cau dao DP1 o Nha Xe vua nhay tat!\", 4.0)
+		if _lobby_light != null:
+			_lobby_light.light_energy = 1.3 if is_on else 0.22
+			_lobby_light.light_color = Color(0.68, 0.8, 0.92) if is_on else Color(0.55, 0.35, 0.35)
+		if _garage_light != null:
+			_garage_light.light_energy = 1.2 if is_on else 0.16
+		if _dp1_lever != null:
+			_dp1_lever.rotation.x = 0.0 if is_on else deg_to_rad(58.0)
+		if _dp1_sparks != null:
+			_dp1_sparks.emitting = not is_on
+		if _dp1_status_light != null:
+			_dp1_status_light.light_color = Color(0.2, 0.92, 0.38) if is_on else Color(1.0, 0.15, 0.12)
+			_dp1_status_light.light_energy = 1.0 if is_on else 2.4
+		if _dp1_sign != null:
+			_dp1_sign.text = \"TU DIEN DP1 [BAT]\" if is_on else \"TU DIEN DP1 [TAT! - GIU E]\"
+			_dp1_sign.modulate = Color(0.35, 0.96, 0.48) if is_on else Color(1.0, 0.24, 0.2)
+	elif dp_id == &\"dp2\":
+		var was_dp2_off := _dp2_off
+		_dp2_off = not is_on
+		if _dp2_off and not was_dp2_off and _hud != null:
+			_hud.show_toast(\"BAT HUONG DP2 DA TAT! Ra Gam Cau Thang (queo phai) thap lai!\", 4.0)
+		if _dp2_glow != null:
+			_dp2_glow.light_energy = 1.5 if is_on else 0.0
+		if _dp2_smoke != null:
+			_dp2_smoke.emitting = is_on
+		if _shrine_light != null:
+			_shrine_light.light_energy = 1.3 if is_on else 0.18
+			_shrine_light.light_color = Color(1.0, 0.55, 0.35) if is_on else Color(0.35, 0.45, 0.65)
+		if _ch4_light != null:
+			_ch4_light.light_energy = 1.8 if is_on else 0.22
+			_ch4_light.light_color = Color(1.0, 0.5, 0.3) if is_on else Color(0.35, 0.42, 0.65)
+		if _dp2_sign != null:
+			_dp2_sign.text = \"BAT HUONG DP2 [DANG CHAY]\" if is_on else \"BAT HUONG DP2 [TAT! - GIU E]\"
+			_dp2_sign.modulate = Color(1.0, 0.72, 0.38) if is_on else Color(1.0, 0.24, 0.2)
 
 func _try_drink_tea() -> void:
 	if _tc == null:
@@ -241,6 +340,8 @@ func _input(event: InputEvent) -> void:
 			_door.reject_active_case()
 			if _hud != null:
 				_hud.show_toast(\"Da tu choi / khong mo cua\", 2.5)
+		elif kc == KEY_E and _ftue != null and _ftue.step == FtuePhone.Step.RINGING:
+			_ftue.answer_phone()
 	if _radar == null:
 		return
 	for ch in range(1, 5):
@@ -415,6 +516,21 @@ light_color = Color(1, 0.72, 0.42, 1)
 light_energy = 1.8
 omni_range = 6.5
 
+[node name="DoorKnockLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -1.65)
+visible = false
+light_color = Color(1, 0.48, 0.16, 1)
+light_energy = 2.0
+omni_range = 3.2
+
+[node name="DoorExitSign" type="Label3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, -1.86)
+pixel_size = 0.0038
+modulate = Color(0.95, 0.85, 0.55, 1)
+text = "LOI RA HANH LANG (CUA SAT)"
+font_size = 28
+outline_size = 7
+
 [node name="Hallway" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 
@@ -422,6 +538,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 
 [node name="CorridorTJunction" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("12_tjun")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
+
+[node name="TJunctionSign" type="Label3D" parent="SubViewportContainer/SubViewport/Hallway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, -5.52)
+pixel_size = 0.0036
+double_sided = true
+modulate = Color(1, 0.92, 0.52, 1)
+text = "<- SANH CHO / NHA XE (DP1)   |   CAU THANG (DP2) ->"
+font_size = 28
+outline_size = 8
 
 [node name="Fluorescent" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("13_fluo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)

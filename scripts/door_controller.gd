@@ -129,3 +129,9 @@ func get_peephole_anchor() -> Node3D:
 
 func get_npc_spot() -> Node3D:
 	return _npc_spot
+
+
+func get_knock_remaining_sec() -> float:
+	if not _knocking or active_case.is_empty():
+		return 0.0
+	return maxf(0.0, KNOCK_TIMEOUT_SEC - _knock_timer)
