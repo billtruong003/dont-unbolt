@@ -692,6 +692,8 @@
   "T-P4-01": {
    "attempts": 0,
    "base": "310ab0a5e3f66d49bdd4f002d567755fe4091672",
+   "commit": "2f584c47ea129ed13abc843c4667cedb5c4a6361",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -704,8 +706,14 @@
      "at": "2026-12-10T08:01:33",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T08:01:35",
+     "commit": "2f584c47ea129ed13abc843c4667cedb5c4a6361",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T08:01:35",
    "last_check": {
     "at": "2026-12-10T08:01:33",
     "dir": "harness/logs/T-P4-01/1",
@@ -716,7 +724,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T08:00:47",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
