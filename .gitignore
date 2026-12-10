@@ -1,0 +1,5 @@
+.godot/
+harness/logs/
+qa_artifacts/raw_frames/
+*.tmp
+__pycache__/

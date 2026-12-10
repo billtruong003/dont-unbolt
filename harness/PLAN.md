@@ -1,0 +1,20 @@
+# Tọa Độ Âm v2.0 (Ca Trực Đêm) — Kế hoạch Bill Harness v2
+
+## 1. Bối cảnh
+- **Sản phẩm:** Game kinh dị PSX Việt Nam *Tọa Độ Âm v2.0 (Ca Trực Đêm)* — First-Person Analog Horror / Social Deduction.
+- **Công nghệ:** Bill The Dev Engine (Godot 4.8 fork) tại `D:\Project\godot-remaster\bin\godot.windows.editor.dev.x86_64.console.exe` qua wrapper `gr-run.ps1`.
+- **Người duyệt:** Bill.
+- **Repo:** `D:\Project\ToaDoAm`, branch `main`.
+
+## 2. Thứ tự phase
+| Phase | Mục tiêu | File dữ liệu |
+|---|---|---|
+| P1 | Foundation, Assets, 4-Layer PSX Shaders & Seamless Map | `tasks/10_p1_foundation.py` |
+| P2 | GameState, Radar + Tọa Độ Âm, 2 DP & Trà/Thuốc | `tasks/20_p2_systems.py` |
+| P3 | Social Deduction (4 NPC + 8 Rules) & Gương Cầu Lồi (`The Drowned`) | `tasks/30_p3_horror.py` |
+| P4 | FTUE 12AM–1AM, AudioSynth, 3 Endings, E2E Autoplay & Dogfood Report | `tasks/40_p4_polish.py` |
+
+## 3. Quy tắc bắt buộc
+- Mỗi lần chỉ một task mở (`start -> post --dry -> post -> finish`).
+- Không agent nào sửa `harness/approvals/`, `harness/thresholds.json`, `harness/lib/`, `harness/tasks/`.
+- Cuối mỗi Phase chạy `audit` + chụp Contact Sheet + quay Clip + kiểm tra trực quan bằng `read_file`.

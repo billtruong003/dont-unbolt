@@ -1,0 +1,32 @@
+{
+  "project_name": "Toa Do Am v2.0",
+  "reviewer": "Bill",
+  "branch": "main",
+  "max_attempts": 3,
+  "adapters": [],
+  "always_allowed": ["project.godot", "DOGFOOD_LOG.md", "qa_artifacts/**"],
+  "scope_ignore": [".godot/**", "**/*.import", "**/*.uid"],
+  "test_budget": {"S": 160, "M": 320, "L": 500},
+  "memory": {"embedder": "auto", "max_prompt_tokens": 900},
+  "generic_checks": [
+    {
+      "name": "btd_parse_and_shaders",
+      "when": ["**/*.gd", "**/*.tscn", "**/*.gdshader"],
+      "check": {
+        "kind": "cmd",
+        "name": "btd_parse",
+        "run": ["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "parse"],
+        "timeout": 90
+      }
+    }
+  ],
+  "bootstrap": {
+    "env": [
+      {"name": "python 3.9+", "run": ["python", "-c", "import sys; assert sys.version_info >= (3, 9)"], "fix": "Cai Python 3.9+"},
+      {"name": "Bill The Dev Engine exe", "run": ["D:/Project/godot-remaster/bin/godot.windows.editor.dev.x86_64.console.exe", "--version"], "expect": "billthedev", "fix": "Build D:/Project/godot-remaster truoc"},
+      {"name": "PSX_Assets local", "run": ["powershell", "-NoProfile", "-Command", "if (!(Test-Path 'D:/Project/PSX_Assets/LowbitLab_MegaBundle/packs/PSX_Apartment_Block_v1')) { exit 1 }"], "fix": "Kiem tra thu muc D:/Project/PSX_Assets"}
+    ],
+    "server": [],
+    "device": []
+  }
+}
