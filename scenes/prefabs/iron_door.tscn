@@ -44,7 +44,13 @@ prompt_text = "[E] Mo Cua Sat"
 shape = SubResource("BoxShape3D_zone")
 
 [node name="PeepholeAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, -0.55)
+
+[node name="PeepholeFaceLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, -1.05)
+light_color = Color(0.88, 0.92, 0.98, 1)
+light_energy = 1.2
+omni_range = 3.2
 
 [node name="NpcSpot" type="Marker3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.62)
