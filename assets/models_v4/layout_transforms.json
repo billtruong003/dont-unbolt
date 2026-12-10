@@ -1,0 +1,896 @@
+{
+  "coordinate_system": "Godot 4.8 Y-up right-handed (converted from Blender Z-up: x'=x, y'=z, z'=-y)",
+  "shared_atlases": [
+    "textures/Atlas_01_Arch_GroundFloor_PIXEL.png",
+    "textures/Atlas_02_SafeRoom_Props_PIXEL.png",
+    "textures/Atlas_03_Hallway_DP_Props_PIXEL.png",
+    "textures/Atlas_04_CCTV_Bike_Props_PIXEL.png"
+  ],
+  "ground_floor_props": {
+    "H11_SecurityDesk": {
+      "pos": [
+        -0.1,
+        0.0,
+        -0.56
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "H11_OfficeChair": {
+      "pos": [
+        -0.12,
+        0.0,
+        0.34
+      ],
+      "rot_deg": [
+        0.0,
+        14.0,
+        0.0
+      ]
+    },
+    "H01_CrtTunerRig": {
+      "pos": [
+        -0.02,
+        0.76,
+        -0.64
+      ],
+      "rot_deg": [
+        0.0,
+        -6.0,
+        0.0
+      ]
+    },
+    "H02_ThermosRangDong": {
+      "pos": [
+        0.7,
+        0.76,
+        -0.78
+      ],
+      "rot_deg": [
+        0.0,
+        -35.0,
+        0.0
+      ]
+    },
+    "H03_IcedTeaGlass": {
+      "pos": [
+        0.26,
+        0.76,
+        -0.25
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "H04_CigPack_Ashtray": {
+      "pos": [
+        0.46,
+        0.76,
+        -0.22
+      ],
+      "rot_deg": [
+        0.0,
+        16.0,
+        0.0
+      ]
+    },
+    "H05_AlarmPanel_VN": {
+      "pos": [
+        -0.54,
+        0.76,
+        -0.76
+      ],
+      "rot_deg": [
+        0.0,
+        -10.0,
+        0.0
+      ]
+    },
+    "H06_IronDoor_VN": {
+      "pos": [
+        0.0,
+        0.0,
+        -2.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "H07_NightRulesNote": {
+      "pos": [
+        0.42,
+        0.76,
+        -0.6
+      ],
+      "rot_deg": [
+        0.0,
+        -10.0,
+        0.0
+      ]
+    },
+    "H08_RotaryPhone": {
+      "pos": [
+        -0.82,
+        0.76,
+        -0.34
+      ],
+      "rot_deg": [
+        0.0,
+        22.0,
+        0.0
+      ]
+    },
+    "H09_DeskFan": {
+      "pos": [
+        0.68,
+        0.76,
+        -0.42
+      ],
+      "rot_deg": [
+        0.0,
+        -40.0,
+        0.0
+      ]
+    },
+    "H10_DeskLamp": {
+      "pos": [
+        -0.88,
+        0.76,
+        -0.78
+      ],
+      "rot_deg": [
+        0.0,
+        -42.0,
+        0.0
+      ]
+    },
+    "H12_Flashlight_90s": {
+      "pos": [
+        -0.46,
+        0.76,
+        -0.25
+      ],
+      "rot_deg": [
+        0.0,
+        34.0,
+        0.0
+      ]
+    },
+    "H13_CalendarBloc_VN": {
+      "pos": [
+        1.8975,
+        1.54,
+        -0.45
+      ],
+      "rot_deg": [
+        0.0,
+        -90.0,
+        0.0
+      ]
+    },
+    "H13_WallClock_VN": {
+      "pos": [
+        1.22,
+        2.08,
+        -1.889
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "H13_Logbook_VN": {
+      "pos": [
+        -0.06,
+        0.76,
+        -0.23
+      ],
+      "rot_deg": [
+        0.0,
+        4.0,
+        0.0
+      ]
+    },
+    "H13_RulesBoard_VN": {
+      "pos": [
+        -1.8925,
+        1.54,
+        -0.45
+      ],
+      "rot_deg": [
+        0.0,
+        90.0,
+        0.0
+      ]
+    },
+    "D01_ShrineAltar_DP2": {
+      "pos": [
+        5.46,
+        0.0,
+        -7.85
+      ],
+      "rot_deg": [
+        0.0,
+        -90.0,
+        0.0
+      ]
+    },
+    "D03_TalismanWall_VN": {
+      "pos": [
+        5.904,
+        2.02,
+        -7.85
+      ],
+      "rot_deg": [
+        0.0,
+        -90.0,
+        0.0
+      ]
+    },
+    "D04_DP1_BreakerBox": {
+      "pos": [
+        -3.65,
+        0.0,
+        -13.78
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "D05_SignHV_VN": {
+      "pos": [
+        -3.65,
+        2.04,
+        -13.9
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "D06_ConvexMirror_VN": {
+      "pos": [
+        -2.54,
+        2.26,
+        -9.46
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "D07_WaterCooler_VN": {
+      "pos": [
+        -2.42,
+        0.0,
+        -9.54
+      ],
+      "rot_deg": [
+        0.0,
+        -35.0,
+        0.0
+      ]
+    },
+    "D08_Fluorescent_1": {
+      "pos": [
+        0.0,
+        3.0,
+        -4.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "D08_Fluorescent_2": {
+      "pos": [
+        0.0,
+        3.0,
+        -8.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "D08_GarageBareBulb": {
+      "pos": [
+        -4.0,
+        3.0,
+        -12.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "M05_ElevatorDoor_VN": {
+      "pos": [
+        -5.78,
+        0.0,
+        -8.2
+      ],
+      "rot_deg": [
+        0.0,
+        90.0,
+        0.0
+      ]
+    },
+    "M05_Mailboxes_VN": {
+      "pos": [
+        -3.15,
+        1.54,
+        -6.23
+      ],
+      "rot_deg": [
+        0.0,
+        -180.0,
+        0.0
+      ]
+    },
+    "M06_LobbyCouch_VN": {
+      "pos": [
+        -4.95,
+        0.0,
+        -6.5
+      ],
+      "rot_deg": [
+        0.0,
+        -180.0,
+        0.0
+      ]
+    },
+    "M05_ElecCabinet_Garage": {
+      "pos": [
+        -5.15,
+        0.0,
+        -13.52
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "C01_Garage_DreamMoto": {
+      "pos": [
+        -2.82,
+        0.0,
+        -11.75
+      ],
+      "rot_deg": [
+        0.0,
+        162.0,
+        0.0
+      ]
+    },
+    "M07_GarageBoxes": {
+      "pos": [
+        -2.52,
+        0.0,
+        -13.42
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "cctv_diorama_props": {
+    "CH1_ShipperDreamMoto": {
+      "pos": [
+        -9.9,
+        -10.0,
+        -2.35
+      ],
+      "rot_deg": [
+        0.0,
+        -135.0,
+        0.0
+      ]
+    },
+    "C03_GarageIronGate": {
+      "pos": [
+        -10.0,
+        -10.0,
+        -3.82
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "C06_TrashBags": {
+      "pos": [
+        -11.35,
+        -10.0,
+        -3.15
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "C04_ClothesDryingRack": {
+      "pos": [
+        0.58,
+        -10.0,
+        -2.55
+      ],
+      "rot_deg": [
+        0.0,
+        -18.0,
+        0.0
+      ]
+    },
+    "C05_NeonGymShaker": {
+      "pos": [
+        -0.62,
+        -9.954,
+        -2.05
+      ],
+      "rot_deg": [
+        86.0,
+        38.0,
+        0.0
+      ]
+    },
+    "CH4_ShrineAltar": {
+      "pos": [
+        10.0,
+        -10.0,
+        -3.22
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "CH4_Talismans": {
+      "pos": [
+        10.0,
+        -7.98,
+        -3.904
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "npc_spawns": {
+    "NPC_01_DiNam": {
+      "pos": [
+        -3.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_01_DiNam_Rigged.glb"
+    },
+    "NPC_02_HoangGymer": {
+      "pos": [
+        -2.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_02_HoangGymer_Rigged.glb"
+    },
+    "NPC_03_ChiLan": {
+      "pos": [
+        -1.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_03_ChiLan_Rigged.glb"
+    },
+    "NPC_04_AnhHauShipper": {
+      "pos": [
+        0.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
+    },
+    "NPC_05_ChuTuXeOm": {
+      "pos": [
+        1.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb"
+    },
+    "NPC_06_EmMinhSinhVien": {
+      "pos": [
+        2.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb"
+    },
+    "NPC_07_SinhVienBachKhoa": {
+      "pos": [
+        3.0,
+        0.0,
+        6.0
+      ],
+      "rot_deg": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "glb": "npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb"
+    }
+  },
+  "monster_suggested_spawns": {
+    "MON_01_TheDrowned": {
+      "pos": [
+        2.25,
+        0.0,
+        -3.95
+      ],
+      "rot_deg": [
+        0,
+        155,
+        0
+      ],
+      "note": "Behind Convex Mirror reflection angle at lobby pillar"
+    },
+    "MON_02_CrawlerAnomaly": {
+      "pos": [
+        15.0,
+        -7.15,
+        0.0
+      ],
+      "rot_deg": [
+        0,
+        0,
+        180
+      ],
+      "note": "Upside-down clinging on CH-3 Drying Area ceiling (Z=-10 -> Y=-10, ceiling Y=-7.0)"
+    },
+    "MON_03_ShrineKeeper": {
+      "pos": [
+        -1.2,
+        0.0,
+        -3.1
+      ],
+      "rot_deg": [
+        0,
+        10,
+        0
+      ],
+      "note": "Hovering near DP2 Shrine Altar in hallway"
+    },
+    "MON_04_MimicTwisted": {
+      "pos": [
+        0.0,
+        0.0,
+        -2.15
+      ],
+      "rot_deg": [
+        0,
+        0,
+        0
+      ],
+      "note": "Directly outside Iron Door peephole facing Safe Room"
+    }
+  },
+  "lights": {
+    "HLight_Safe_DeskLamp": {
+      "type": "SPOT",
+      "pos": [
+        -0.82,
+        1.06,
+        -0.72
+      ],
+      "color": [
+        0.96,
+        0.84,
+        0.52
+      ],
+      "energy_watts": 48.0
+    },
+    "HLight_Safe_CRT": {
+      "type": "SPOT",
+      "pos": [
+        -0.02,
+        1.1,
+        -0.4
+      ],
+      "color": [
+        0.28,
+        0.94,
+        0.66
+      ],
+      "energy_watts": 14.0
+    },
+    "HLight_Safe_DeskBounce": {
+      "type": "POINT",
+      "pos": [
+        0.48,
+        1.38,
+        -0.48
+      ],
+      "color": [
+        0.62,
+        0.74,
+        0.56
+      ],
+      "energy_watts": 11.0
+    },
+    "HLight_Safe_AlarmRed": {
+      "type": "POINT",
+      "pos": [
+        -0.46,
+        0.88,
+        -0.65
+      ],
+      "color": [
+        1.0,
+        0.1,
+        0.06
+      ],
+      "energy_watts": 2.5
+    },
+    "HLight_Hall_Fluo1": {
+      "type": "POINT",
+      "pos": [
+        0.0,
+        2.66,
+        -4.0
+      ],
+      "color": [
+        0.5,
+        0.9,
+        0.72
+      ],
+      "energy_watts": 24.0
+    },
+    "HLight_Hall_Fluo2": {
+      "type": "POINT",
+      "pos": [
+        0.0,
+        2.66,
+        -8.0
+      ],
+      "color": [
+        0.54,
+        0.88,
+        0.7
+      ],
+      "energy_watts": 46.0
+    },
+    "HLight_Lobby_ElevRed": {
+      "type": "POINT",
+      "pos": [
+        -5.2,
+        2.38,
+        -8.2
+      ],
+      "color": [
+        1.0,
+        0.14,
+        0.08
+      ],
+      "energy_watts": 42.0
+    },
+    "HLight_Lobby_MailDim": {
+      "type": "POINT",
+      "pos": [
+        -3.3,
+        1.95,
+        -7.1
+      ],
+      "color": [
+        0.85,
+        0.24,
+        0.16
+      ],
+      "energy_watts": 14.0
+    },
+    "HLight_Lobby_ColdSpill": {
+      "type": "POINT",
+      "pos": [
+        -3.15,
+        2.38,
+        -8.45
+      ],
+      "color": [
+        0.46,
+        0.74,
+        0.68
+      ],
+      "energy_watts": 22.0
+    },
+    "HLight_Garage_Sodium": {
+      "type": "POINT",
+      "pos": [
+        -4.0,
+        2.52,
+        -12.0
+      ],
+      "color": [
+        1.0,
+        0.58,
+        0.18
+      ],
+      "energy_watts": 64.0
+    },
+    "HLight_Garage_DP1Led": {
+      "type": "POINT",
+      "pos": [
+        -3.45,
+        1.65,
+        -13.55
+      ],
+      "color": [
+        0.16,
+        1.0,
+        0.35
+      ],
+      "energy_watts": 4.0
+    },
+    "HLight_Shrine_BloodAmber": {
+      "type": "POINT",
+      "pos": [
+        5.26,
+        1.16,
+        -7.85
+      ],
+      "color": [
+        1.0,
+        0.24,
+        0.05
+      ],
+      "energy_watts": 44.0
+    },
+    "HLight_Shrine_Incense": {
+      "type": "POINT",
+      "pos": [
+        5.38,
+        1.68,
+        -7.85
+      ],
+      "color": [
+        1.0,
+        0.16,
+        0.04
+      ],
+      "energy_watts": 16.0
+    },
+    "HLight_CH1_Sodium": {
+      "type": "SPOT",
+      "pos": [
+        -10.0,
+        -7.25,
+        -1.25
+      ],
+      "color": [
+        1.0,
+        0.66,
+        0.26
+      ],
+      "energy_watts": 115.0
+    },
+    "HLight_CH3_SickGrn": {
+      "type": "SPOT",
+      "pos": [
+        0.0,
+        -7.25,
+        -1.35
+      ],
+      "color": [
+        0.46,
+        0.94,
+        0.7
+      ],
+      "energy_watts": 72.0
+    },
+    "HLight_CH4_Shrine": {
+      "type": "POINT",
+      "pos": [
+        10.0,
+        -8.8,
+        -2.95
+      ],
+      "color": [
+        1.0,
+        0.26,
+        0.05
+      ],
+      "energy_watts": 54.0
+    },
+    "HLight_NPC_KeyL": {
+      "type": "SPOT",
+      "pos": [
+        -2.2,
+        2.4,
+        9.8
+      ],
+      "color": [
+        0.78,
+        0.9,
+        0.86
+      ],
+      "energy_watts": 340.0
+    },
+    "HLight_NPC_KeyM": {
+      "type": "SPOT",
+      "pos": [
+        0.0,
+        2.4,
+        9.8
+      ],
+      "color": [
+        0.88,
+        0.94,
+        0.88
+      ],
+      "energy_watts": 320.0
+    },
+    "HLight_NPC_KeyR": {
+      "type": "SPOT",
+      "pos": [
+        2.2,
+        2.4,
+        9.8
+      ],
+      "color": [
+        0.78,
+        0.9,
+        0.86
+      ],
+      "energy_watts": 340.0
+    }
+  }
+}
