@@ -55,6 +55,93 @@
    "phase": "P4",
    "red": [],
    "tasks": 4
+  },
+  {
+   "at": "2026-12-10T15:57:49",
+   "dir": "harness/logs/audit/20261210T155708",
+   "phase": "P1",
+   "red": [],
+   "tasks": 7
+  },
+  {
+   "at": "2026-12-10T15:58:32",
+   "dir": "harness/logs/audit/20261210T155750",
+   "phase": "P2",
+   "red": [
+    "T-P2-06"
+   ],
+   "tasks": 6
+  },
+  {
+   "at": "2026-12-10T15:59:16",
+   "dir": "harness/logs/audit/20261210T155845",
+   "phase": "P1",
+   "red": [],
+   "tasks": 7
+  },
+  {
+   "at": "2026-12-10T15:59:55",
+   "dir": "harness/logs/audit/20261210T155916",
+   "phase": "P2",
+   "red": [],
+   "tasks": 6
+  },
+  {
+   "at": "2026-12-10T16:00:23",
+   "dir": "harness/logs/audit/20261210T155955",
+   "phase": "P3",
+   "red": [],
+   "tasks": 5
+  },
+  {
+   "at": "2026-12-10T16:00:54",
+   "dir": "harness/logs/audit/20261210T160023",
+   "phase": "P4",
+   "red": [],
+   "tasks": 4
+  },
+  {
+   "at": "2026-12-10T16:23:40",
+   "dir": "harness/logs/audit/20261210T162127",
+   "phase": "P1",
+   "red": [
+    "T-P1-01",
+    "T-P1-02",
+    "T-P1-03",
+    "T-P1-04",
+    "T-P1-05",
+    "T-P1-06",
+    "T-P1-07"
+   ],
+   "tasks": 7
+  },
+  {
+   "at": "2026-12-10T16:24:55",
+   "dir": "harness/logs/audit/20261210T162425",
+   "phase": "P1",
+   "red": [],
+   "tasks": 7
+  },
+  {
+   "at": "2026-12-10T16:25:32",
+   "dir": "harness/logs/audit/20261210T162456",
+   "phase": "P2",
+   "red": [],
+   "tasks": 6
+  },
+  {
+   "at": "2026-12-10T16:26:07",
+   "dir": "harness/logs/audit/20261210T162532",
+   "phase": "P3",
+   "red": [],
+   "tasks": 5
+  },
+  {
+   "at": "2026-12-10T16:26:38",
+   "dir": "harness/logs/audit/20261210T162608",
+   "phase": "P4",
+   "red": [],
+   "tasks": 4
   }
  ],
  "tasks": {

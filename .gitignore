@@ -1,5 +1,7 @@
 .godot/
 harness/logs/
 qa_artifacts/raw_frames/
+qa_artifacts/*.import
+tools/*.uid
 *.tmp
 __pycache__/
