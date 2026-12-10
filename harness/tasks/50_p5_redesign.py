@@ -110,7 +110,7 @@ TASKS = [
           C("Kiem dinh 4/4 NPC nhin dung mat & ro net qua mat than PASS",
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live"], name="qa_p5_npcs", expect="NPC_QUALITY_PASS")),
           C("Test Social Deduction P3 PASS",
-            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p3_social.gd"], name="test_p5_social", expect="PASS:")),
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p3_deduction.gd"], name="test_p5_social", expect="PASS:")),
       ]),
 
     T("T-P5-10", "Final Visual Audit, Full Quality Gate, Updated Showcase & P1..P5 Regression", "P5", 10, "M",
