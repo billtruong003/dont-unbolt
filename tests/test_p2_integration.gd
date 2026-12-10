@@ -20,6 +20,7 @@ func _initialize() -> void:
 		t.assert_true(radar.clarity > 0.99, "CH-%d tuned crisp" % ch)
 
 	var w0: float = gs.wakefulness
+	gs.in_game_hours = 1.5
 	radar.set_channel(1)
 	radar.set_frequency(float(radar.neg_zones[1][0]))
 	radar.step(1.6)
