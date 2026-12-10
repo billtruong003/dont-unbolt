@@ -1,0 +1,81 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/shader_debug_panel.gd" id="1_panel"]
+
+[node name="ShaderDebugPanel" type="PanelContainer"]
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 296.0
+offset_bottom = 320.0
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "PSX 4-Layer Debug (F1)"
+
+[node name="FpsLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "FPS: 60 (16.7 ms)"
+
+[node name="SnapCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Vertex Snap"
+
+[node name="AffineCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Affine Texture"
+
+[node name="PostCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "15-bit Post Process"
+
+[node name="DitherCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "Bayer 4x4 Dither"
+
+[node name="ResOption" type="OptionButton" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="FastTestCheck" type="CheckBox" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Fast-Test Mode (2m)"
+
+[node name="FxRow" type="HBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="BtnPreviewDrowsy" type="Button" parent="Margin/VBox/FxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Drowsy"
+
+[node name="BtnPreviewBlood" type="Button" parent="Margin/VBox/FxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Blood"
+
+[node name="BtnClearFx" type="Button" parent="Margin/VBox/FxRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Clear"

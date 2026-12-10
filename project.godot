@@ -17,6 +17,7 @@ config/icon=""
 [autoload]
 
 EventBus="*res://autoload/EventBus.gd"
+ShaderDirector="*res://autoload/ShaderDirector.gd"
 
 [display]
 
