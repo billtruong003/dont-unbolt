@@ -578,13 +578,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 
 [node name="TJunctionSign" type="Label3D" parent="SubViewportContainer/SubViewport/Hallway"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, -5.52)
-pixel_size = 0.0036
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, -5.52)
+pixel_size = 0.0028
 double_sided = true
-modulate = Color(1, 0.92, 0.52, 1)
-text = "<- SANH CHO / NHA XE (DP1)   |   CAU THANG (DP2) ->"
-font_size = 28
-outline_size = 8
+modulate = Color(0.95, 0.88, 0.64, 1)
+text = "<- NHA XE (DP1) / SANH     |     CAU THANG (DP2) ->"
+font_size = 24
+outline_size = 6
 
 [node name="Fluorescent" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("13_fluo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
@@ -619,19 +619,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
 
 [node name="Couch" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("14_couch")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.2, 0, 0.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 1.08)
 
 [node name="Mailboxes" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("15_mail")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.8, 0, 1.0)
+transform = Transform3D(-0.82, 0, 0, 0, 1, 0, 0, 0, -1, 0.25, 0, 1.82)
 
 [node name="Elevator" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("16_elev")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.8, 0, -0.8)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.86, 0, 0)
 
 [node name="WaterCooler" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("29_water")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -1.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, 0, -1.58)
 
 [node name="ConvexMirror" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("35_mirror")]
-transform = Transform3D(0.92, 0, -0.39, 0, 0.96, 0.26, 0.39, -0.24, 0.89, 1.6, 2.2, -1.8)
+transform = Transform3D(0.92, 0, -0.39, 0, 0.96, 0.26, 0.39, -0.24, 0.89, 1.48, 2.25, -1.55)
 
 [node name="LobbyLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/LobbyLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
