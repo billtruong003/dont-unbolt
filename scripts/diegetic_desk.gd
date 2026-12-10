@@ -1,23 +1,35 @@
 class_name DiegeticDesk
 extends Node3D
 
-@onready var _fan_pivot: Node3D = get_node_or_null("DeskFan")
-@onready var _led_dp1: MeshInstance3D = get_node_or_null("LedDP1")
-@onready var _led_dp2: MeshInstance3D = get_node_or_null("LedDP2")
-@onready var _radar_needle: Node3D = get_node_or_null("RadarNeedle")
-@onready var _tea_liquid: Node3D = get_node_or_null("TeaLiquid")
+@onready var _fan_node: Node3D = get_node_or_null("DeskFan")
+@onready var _alarm_node: Node3D = get_node_or_null("AlarmPanel")
 @onready var _tea_mug: Node3D = get_node_or_null("CoffeeMug")
+@onready var _thermos: Node3D = get_node_or_null("Kettle")
+@onready var _cig_root: Node3D = get_node_or_null("CigPack")
+@onready var _phone_node: Node3D = get_node_or_null("RotaryPhone")
+@onready var _flashlight_prop: Node3D = get_node_or_null("FlashlightProp")
+@onready var _coffee_bonus: Node3D = get_node_or_null("BonusCoffeeCup")
 @onready var _tea_interact: Interactable = get_node_or_null("TeaInteract")
 @onready var _cig_interact: Interactable = get_node_or_null("CigInteract")
 @onready var _blood_stain: Node3D = get_node_or_null("BloodStain")
-@onready var _phone_node: Node3D = get_node_or_null("RotaryPhone")
 @onready var _alarm_glow: OmniLight3D = get_node_or_null("AlarmGlow")
 @onready var _phone_glow: OmniLight3D = get_node_or_null("PhoneGlow")
-@onready var _phone_callout: Label3D = get_node_or_null("PhoneCallout")
 
+var fan_on: bool = true
+var power_available: bool = true
+
+var _fan_head: Node3D = null
+var _fan_blades: Node3D = null
+var _phone_handset: Node3D = null
+var _handset_base_pos: Vector3 = Vector3.ZERO
+var _tea_liquid: Node3D = null
+var _led_dp1: MeshInstance3D = null
+var _led_dp2: MeshInstance3D = null
 var _cigs: Array[Node3D] = []
 var _time: float = 0.0
+var _fan_spin_speed: float = 18.0
 var _phone_ringing: bool = false
+var _phone_off_hook: bool = false
 var _dp1_on: bool = true
 var _dp2_on: bool = true
 var _led1_mat: StandardMaterial3D = null
@@ -27,14 +39,40 @@ var _drink_anim: float = 0.0
 
 
 func _ready() -> void:
-	for i in range(1, 4):
-		var cig := get_node_or_null("Cig%d" % i) as Node3D
-		if cig != null:
-			_cigs.append(cig)
+	if _fan_node != null:
+		_fan_head = _fan_node.find_child("FanHead", true, false) as Node3D
+		_fan_blades = _fan_node.find_child("FanBlades", true, false) as Node3D
+	if _phone_node != null:
+		_phone_handset = _phone_node.find_child("PhoneHandset", true, false) as Node3D
+		if _phone_handset != null:
+			_handset_base_pos = _phone_handset.position
 	if _tea_mug != null:
 		_mug_base_pos = _tea_mug.position
+		_tea_liquid = _tea_mug.find_child("TeaLiquid", true, false) as Node3D
+	if _tea_liquid == null:
+		_tea_liquid = get_node_or_null("TeaLiquid")
+	if _alarm_node != null:
+		_led_dp1 = _alarm_node.find_child("Led_DP1", true, false) as MeshInstance3D
+		_led_dp2 = _alarm_node.find_child("Led_DP2", true, false) as MeshInstance3D
+	if _led_dp1 == null:
+		_led_dp1 = get_node_or_null("LedDP1") as MeshInstance3D
+	if _led_dp2 == null:
+		_led_dp2 = get_node_or_null("LedDP2") as MeshInstance3D
+	if _cig_root != null:
+		for i in range(1, 4):
+			var c := _cig_root.find_child("Cig_%d" % i, true, false) as Node3D
+			if c != null:
+				_cigs.append(c)
+	if _cigs.is_empty():
+		for i in range(1, 4):
+			var c_old := get_node_or_null("Cig%d" % i) as Node3D
+			if c_old != null:
+				_cigs.append(c_old)
 	if _blood_stain != null:
 		_blood_stain.visible = false
+	if _coffee_bonus != null:
+		_coffee_bonus.visible = false
+
 	set_dp_led(1, true)
 	set_dp_led(2, true)
 	set_tea_cups(1, 2)
@@ -42,10 +80,11 @@ func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
-			set_dp_led(1 if dp_id == &"dp1" else 2, is_on)
-		)
-		eb.radar_tuned.connect(func(_c: int, _f: float, cl: float, _n: bool) -> void:
-			set_radar_clarity(cl)
+			if dp_id == &"dp1":
+				power_available = is_on
+				set_dp_led(1, is_on)
+			else:
+				set_dp_led(2, is_on)
 		)
 		eb.tea_changed.connect(func(c: int, m: int) -> void: set_tea_cups(c, m))
 		eb.cigarette_changed.connect(func(left: int) -> void: set_cigarettes_left(left))
@@ -55,20 +94,31 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _fan_pivot != null:
-		_fan_pivot.rotation.y = sin(_time * 1.4) * 0.55
-	if _phone_ringing and _phone_node != null:
-		_phone_node.rotation.z = sin(_time * 42.0) * 0.05
-	elif _phone_node != null:
-		_phone_node.rotation.z = 0.0
+	var target_spin: float = 22.0 if (fan_on and power_available) else 0.0
+	_fan_spin_speed = move_toward(_fan_spin_speed, target_spin, delta * 18.0)
+	if _fan_blades != null and _fan_spin_speed > 0.01:
+		_fan_blades.rotation.z += delta * _fan_spin_speed
+	if _fan_head != null and _fan_spin_speed > 2.0:
+		_fan_head.rotation.y = sin(_time * 1.15) * 0.42
+	elif _fan_node != null and _fan_head == null and _fan_spin_speed > 2.0:
+		_fan_node.rotation.y = sin(_time * 1.15) * 0.42
+
+	if _phone_handset != null:
+		if _phone_off_hook:
+			_phone_handset.position = _handset_base_pos + Vector3(0.0, 0.08, 0.05)
+			_phone_handset.rotation.z = 0.28
+		elif _phone_ringing:
+			_phone_handset.position = _handset_base_pos + Vector3(0.0, absf(sin(_time * 38.0)) * 0.012, 0.0)
+			_phone_handset.rotation.z = sin(_time * 44.0) * 0.08
+		else:
+			_phone_handset.position = _handset_base_pos
+			_phone_handset.rotation.z = 0.0
+
 	if _phone_glow != null:
 		_phone_glow.visible = _phone_ringing
 		if _phone_ringing:
 			_phone_glow.light_energy = 1.2 + 0.9 * sin(_time * 8.0)
-	if _phone_callout != null:
-		_phone_callout.visible = _phone_ringing
-		if _phone_ringing:
-			_phone_callout.position.y = 1.00 + 0.02 * sin(_time * 6.0)
+
 	var pulse_on := sin(_time * 9.0) > 0.0
 	if _led1_mat != null and not _dp1_on:
 		_led1_mat.albedo_color = Color(1.0, 0.12, 0.10) if pulse_on else Color(0.28, 0.04, 0.04)
@@ -78,15 +128,40 @@ func _process(delta: float) -> void:
 		var any_off := (not _dp1_on) or (not _dp2_on)
 		_alarm_glow.visible = any_off
 		if any_off:
-			_alarm_glow.light_energy = 1.55 if pulse_on else 0.15
+			_alarm_glow.light_energy = 1.45 if pulse_on else 0.15
+
 	if _drink_anim > 0.0 and _tea_mug != null:
 		_drink_anim = maxf(0.0, _drink_anim - delta * 1.6)
 		var lift := sin(_drink_anim * PI)
-		_tea_mug.position = _mug_base_pos + Vector3(0.0, lift * 0.16, lift * 0.12)
-		_tea_mug.rotation.x = lift * 0.45
+		_tea_mug.position = _mug_base_pos + Vector3(0.0, lift * 0.15, lift * 0.10)
+		_tea_mug.rotation.x = lift * 0.42
 	elif _tea_mug != null:
 		_tea_mug.position = _mug_base_pos
 		_tea_mug.rotation.x = 0.0
+
+
+func toggle_fan() -> bool:
+	fan_on = not fan_on
+	return fan_on
+
+
+func set_phone_off_hook(off_hook: bool) -> void:
+	_phone_off_hook = off_hook
+
+
+func set_flashlight_on_desk(on_desk: bool) -> void:
+	if _flashlight_prop != null:
+		_flashlight_prop.visible = on_desk
+
+
+func set_thermos_on_desk(on_desk: bool) -> void:
+	if _thermos != null:
+		_thermos.visible = on_desk
+
+
+func set_bonus_coffee_visible(vis: bool) -> void:
+	if _coffee_bonus != null:
+		_coffee_bonus.visible = vis
 
 
 func play_drink_anim() -> void:
@@ -104,28 +179,23 @@ func set_dp_led(dp_idx: int, is_on: bool) -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = Color(0.18, 0.92, 0.36) if is_on else Color(1.0, 0.14, 0.12)
-	mesh_node.material_override = mat
+	mesh_node.set_surface_override_material(0, mat)
 	if dp_idx == 1:
 		_led1_mat = mat
 	else:
 		_led2_mat = mat
 
 
-func set_radar_clarity(clarity: float) -> void:
-	if _radar_needle != null:
-		_radar_needle.rotation.z = lerpf(0.85, -0.85, clampf(clarity, 0.0, 1.0))
-
-
 func set_tea_cups(cups: int, max_cups: int) -> void:
 	if _tea_liquid != null:
 		_tea_liquid.visible = cups > 0
 		if cups > 0:
-			_tea_liquid.position.y = 0.805 + (0.025 if cups >= 2 else 0.012)
+			_tea_liquid.scale.y = 1.0 if cups >= 2 else 0.55
 	if _tea_interact != null:
 		if cups > 0:
-			_tea_interact.prompt_text = "[Click / Q] Uống Trà Đá (%d/%d) (+28)" % [cups, max_cups]
+			_tea_interact.prompt_text = "[E] Uống Trà Đá (%d/%d)" % [cups, max_cups]
 		else:
-			_tea_interact.prompt_text = "Hết Trà Đá! Ra Máy Nước Sảnh Chờ rót thêm"
+			_tea_interact.prompt_text = "[E] Xách Phích Rạng Đông Đi Hứng Nước"
 
 
 func set_cigarettes_left(left: int) -> void:
@@ -133,9 +203,9 @@ func set_cigarettes_left(left: int) -> void:
 		_cigs[i].visible = i < left
 	if _cig_interact != null:
 		if left > 0:
-			_cig_interact.prompt_text = "[Click / C] Hút Thuốc Con Ngựa (%d/3) (+45)" % left
+			_cig_interact.prompt_text = "[E] Đốt Điếu Thuốc Con Ngựa (%d/3)" % left
 		else:
-			_cig_interact.prompt_text = "Đã hết thuốc Con Ngựa (0/3)"
+			_cig_interact.prompt_text = "[E] Bao Thuốc Đã Cạn (0/3)"
 
 
 func set_blood_stain_visible(vis: bool) -> void:

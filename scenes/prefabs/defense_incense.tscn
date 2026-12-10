@@ -1,59 +1,39 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/shrine/stone_altar.glb" id="1_altar"]
-[ext_resource type="PackedScene" path="res://assets/models/shrine/candle_cluster_a.glb" id="2_candle"]
-[ext_resource type="PackedScene" path="res://assets/models/props/matchbox.glb" id="3_match"]
-[ext_resource type="Script" path="res://scripts/interactable.gd" id="4_inter"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_incense"]
-top_radius = 0.01
-bottom_radius = 0.01
-height = 0.24
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D01_ShrineAltar_DP2.gltf" id="1_altar"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
 direction = Vector3(0, 1, 0)
-spread = 15.0
-initial_velocity_min = 0.3
-initial_velocity_max = 0.6
-gravity = Vector3(0, 0.4, 0)
+spread = 14.0
+initial_velocity_min = 0.28
+initial_velocity_max = 0.55
+gravity = Vector3(0, 0.38, 0)
 
 [sub_resource type="BoxMesh" id="BoxMesh_smoke"]
-size = Vector3(0.035, 0.035, 0.035)
+size = Vector3(0.032, 0.032, 0.032)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
-size = Vector3(1.4, 1.5, 1.25)
+size = Vector3(1.4, 1.6, 1.25)
 
 [node name="DefenseIncense" type="Node3D"]
 
 [node name="AltarMesh" parent="." instance=ExtResource("1_altar")]
-transform = Transform3D(0.75, 0, 0, 0, 0.78, 0, 0, 0, 0.75, 0, 0, 0)
-
-[node name="CandleMesh" parent="." instance=ExtResource("2_candle")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.32, 0.91, 0.04)
-
-[node name="MatchboxMesh" parent="." instance=ExtResource("3_match")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.92, 0.14)
-
-[node name="Incense1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 1.02, 0)
-mesh = SubResource("CylinderMesh_incense")
-
-[node name="Incense2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.04, 0)
-mesh = SubResource("CylinderMesh_incense")
-
-[node name="Incense3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.04, 1.02, 0)
-mesh = SubResource("CylinderMesh_incense")
 
 [node name="IncenseGlow" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.24, 0.18)
 light_color = Color(1, 0.44, 0.16, 1)
-light_energy = 1.05
-omni_range = 3.6
+light_energy = 1.15
+omni_range = 3.8
+
+[node name="ResidualOilLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 1.08, 0.18)
+light_color = Color(0.85, 0.24, 0.1, 1)
+light_energy = 0.28
+omni_range = 2.5
 
 [node name="SmokeParticles" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.22, 0.15)
 emitting = true
 amount = 10
 lifetime = 1.2
@@ -61,9 +41,9 @@ process_material = SubResource("ParticleProcessMaterial_smoke")
 draw_pass_1 = SubResource("BoxMesh_smoke")
 
 [node name="Interact" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.45)
-script = ExtResource("4_inter")
-prompt_text = "[Giữ E 2.5s] Thắp Nhang DP2"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.45)
+script = ExtResource("2_inter")
+prompt_text = "[Giữ E] Quẹt Lửa Thắp Nhang DP2"
 hold_duration = 2.5
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]

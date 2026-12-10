@@ -1,13 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Shader" path="res://shaders/convex_mirror.gdshader" id="1_shader"]
-
-[sub_resource type="TorusMesh" id="TorusMesh_rim"]
-inner_radius = 0.42
-outer_radius = 0.48
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D06_ConvexMirror_VN.gltf" id="2_mirror"]
+[ext_resource type="Script" path="res://scripts/interactable.gd" id="3_inter"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_face"]
-size = Vector2(0.84, 0.84)
+size = Vector2(0.56, 0.56)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_mirror"]
 viewport_path = NodePath("MirrorViewport")
@@ -17,16 +15,17 @@ resource_local_to_scene = true
 shader = ExtResource("1_shader")
 shader_parameter/mirror_tex = SubResource("ViewportTexture_mirror")
 shader_parameter/curve_k = 0.22
-shader_parameter/grime_strength = 0.25
+shader_parameter/grime_strength = 0.22
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_int"]
+size = Vector3(0.7, 0.7, 0.4)
 
 [node name="ConvexMirror" type="Node3D"]
 
-[node name="RimMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("TorusMesh_rim")
+[node name="V4MirrorMesh" parent="." instance=ExtResource("2_mirror")]
 
 [node name="MirrorFace" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+transform = Transform3D(0.711, 0.128, -0.691, 0.0, 0.983, 0.184, 0.703, -0.131, 0.699, -0.02, 0.0, 0.08)
 mesh = SubResource("QuadMesh_face")
 surface_material_override/0 = SubResource("ShaderMaterial_mirror")
 
@@ -35,6 +34,13 @@ size = Vector2i(256, 256)
 render_target_update_mode = 0
 
 [node name="MirrorCam" type="Camera3D" parent="MirrorViewport"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.35, -7.5)
+transform = Transform3D(-0.848, 0.075, -0.525, 0, 0.99, 0.141, 0.53, 0.12, -0.84, -2.35, 1.95, -9.35)
 cull_mask = 3
-fov = 68.0
+fov = 84.0
+
+[node name="Interact" type="Area3D" parent="."]
+script = ExtResource("3_inter")
+prompt_text = "[E] Quan Sát Gương Cầu Lồi"
+
+[node name="Shape" type="CollisionShape3D" parent="Interact"]
+shape = SubResource("BoxShape3D_int")

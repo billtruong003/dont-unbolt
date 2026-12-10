@@ -33,6 +33,8 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 	var mesh: Mesh = mi.mesh
 	if mesh == null:
 		return 0
+	if mi.material_override is ShaderMaterial:
+		return 0
 	var mesh_aabb := mesh.get_aabb()
 	var max_extent := maxf(mesh_aabb.size.x, maxf(mesh_aabb.size.y, mesh_aabb.size.z))
 	var converted: int = 0
@@ -42,6 +44,14 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 			src_mat = mesh.surface_get_material(i)
 		if src_mat is ShaderMaterial:
 			continue
+		if src_mat is StandardMaterial3D:
+			var check_std := src_mat as StandardMaterial3D
+			# Keep unshaded/emissive indicator LEDs & glowing pupils intact
+			if check_std.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED:
+				continue
+			if check_std.emission_enabled and check_std.albedo_texture == null:
+				continue
+
 		var sm := ShaderMaterial.new()
 		sm.shader = psx_shader
 		var tex_w := 32
@@ -58,11 +68,16 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 					sm.set_shader_parameter("emission_tex", std.emission_texture)
 				elif std.albedo_texture != null:
 					sm.set_shader_parameter("emission_tex", std.albedo_texture)
-			if std.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
-				sm.set_shader_parameter("alpha_scissor_threshold", std.alpha_scissor_threshold)
+			if std.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				var cut := std.alpha_scissor_threshold if std.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR else 0.35
+				sm.set_shader_parameter("alpha_scissor_threshold", cut)
 
-		# Cohesive texel density normalization across 64px..512px assets
-		if tex_w <= 64 and max_extent >= 3.0 and (mi.name.contains("Floor") or mi.get_parent().name.contains("Floor")):
+		# V4 1024x1024 pre-dithered pixel atlases use 1:1 nearest texels (0.0 snap);
+		# mid-res single-object textures (384..899px) snap to 192; tiny 64px tiles repeat 2x2.
+		if tex_w >= 900:
+			sm.set_shader_parameter("texel_snap_size", 0.0)
+			sm.set_shader_parameter("filter_nearest_mipmap", true)
+		elif tex_w <= 64 and max_extent >= 3.0 and (mi.name.contains("Floor") or mi.get_parent().name.contains("Floor")):
 			sm.set_shader_parameter("uv_scale", Vector2(2.0, 2.0))
 		elif tex_w >= 384:
 			sm.set_shader_parameter("texel_snap_size", 192.0)

@@ -1,10 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/props/breaker_panel.glb" id="1_panel"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D04_DP1_BreakerBox.gltf" id="1_panel"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
-
-[sub_resource type="BoxMesh" id="BoxMesh_lever"]
-size = Vector3(0.06, 0.22, 0.06)
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_spark"]
 direction = Vector3(0, 1, 1)
@@ -17,22 +14,14 @@ gravity = Vector3(0, -6, 0)
 size = Vector3(0.03, 0.03, 0.03)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
-size = Vector3(1.15, 1.5, 0.95)
+size = Vector3(1.15, 1.6, 0.95)
 
 [node name="DefenseBreaker" type="Node3D"]
 
 [node name="BreakerMesh" parent="." instance=ExtResource("1_panel")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-
-[node name="LeverPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 1.05, 0.15)
-
-[node name="LeverMesh" type="MeshInstance3D" parent="LeverPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-mesh = SubResource("BoxMesh_lever")
 
 [node name="SparkParticles" type="GPUParticles3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 0.18)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.32, 0.22)
 emitting = false
 amount = 16
 lifetime = 0.45
@@ -40,16 +29,16 @@ process_material = SubResource("ParticleProcessMaterial_spark")
 draw_pass_1 = SubResource("BoxMesh_spark")
 
 [node name="StatusLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0.35)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0.35)
 light_color = Color(0.2, 0.92, 0.38, 1)
-light_energy = 1.0
-omni_range = 3.5
+light_energy = 1.1
+omni_range = 3.6
 
 [node name="Interact" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.36)
 script = ExtResource("2_inter")
-prompt_text = "[Giữ E 2.5s] Gạt Cầu Dao DP1"
-hold_duration = 2.5
+prompt_text = "[Giữ E] Gạt Cầu Dao Tổng DP1"
+hold_duration = 2.2
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]
 shape = SubResource("BoxShape3D_zone")

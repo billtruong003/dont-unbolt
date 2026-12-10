@@ -1,4 +1,4 @@
-[gd_scene load_steps=47 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hallway_lighting.gd" id="2_hlight"]
@@ -7,24 +7,14 @@
 [ext_resource type="Shader" path="res://shaders/blood_threshold.gdshader" id="5_blood"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/security_desk.tscn" id="6_desk"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/iron_door.tscn" id="7_door"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/floor_terrazzo_4m.glb" id="8_floor"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/ceiling_tile_4m.glb" id="9_ceil"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/wall_beige_green_4m.glb" id="10_wall"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/corridor_straight_4m.glb" id="11_corr"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/corridor_t_junction_4m.glb" id="12_tjun"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/fluorescent_hanging.glb" id="13_fluo"]
-[ext_resource type="PackedScene" path="res://assets/models/props/couch.glb" id="14_couch"]
-[ext_resource type="PackedScene" path="res://assets/models/props/mailbox_wall_4m.glb" id="15_mail"]
-[ext_resource type="PackedScene" path="res://assets/models/props/elevator_wall_closed_4m.glb" id="16_elev"]
-[ext_resource type="PackedScene" path="res://assets/models/props/electrical_cabinet.glb" id="17_ecab"]
-[ext_resource type="PackedScene" path="res://assets/models/props/sign_high_voltage.glb" id="18_hv"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/stair_module_u_4m.glb" id="19_stair"]
-[ext_resource type="PackedScene" path="res://assets/models/shrine/SM_JV_Horror_OfudaWall_A.glb" id="20_ofuda"]
-[ext_resource type="PackedScene" path="res://assets/models/props/motorcycle.glb" id="21_moto"]
-[ext_resource type="PackedScene" path="res://assets/models/props/clothes_drying_rack.glb" id="22_rack"]
-[ext_resource type="PackedScene" path="res://assets/models/props/bottles_cluster.glb" id="23_bot"]
-[ext_resource type="PackedScene" path="res://assets/models/props/lamp_bare_bulb.glb" id="24_bulb"]
-[ext_resource type="PackedScene" path="res://assets/models/shrine/stone_altar.glb" id="25_altar"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/maps/ToaDoAm_Master_GroundFloor.gltf" id="8_v4ground"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/maps/ToaDoAm_Master_CCTV.gltf" id="9_v4cctv"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/M06_LobbyCouch_VN.gltf" id="14_couch"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/M05_Mailboxes_VN.gltf" id="15_mail"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/M05_ElevatorDoor_VN.gltf" id="16_elev"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/M05_ElecCabinet_Garage.gltf" id="17_ecab"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D05_SignHV_VN.gltf" id="18_hv"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D03_TalismanWall_VN.gltf" id="20_ofuda"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/crt_rig.tscn" id="26_crt"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/defense_breaker.tscn" id="27_dp1"]
 [ext_resource type="PackedScene" path="res://scenes/prefabs/defense_incense.tscn" id="28_dp2"]
@@ -39,25 +29,24 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/note_overlay.tscn" id="37_note"]
 [ext_resource type="Script" path="res://scripts/social_deduction.gd" id="38_social"]
 [ext_resource type="Script" path="res://scripts/jumpscare_director.gd" id="39_js"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/crawler.glb" id="40_crawler"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/monsters_rigged/MON_02_CrawlerAnomaly_Rigged.glb" id="40_crawler"]
 [ext_resource type="Script" path="res://scripts/ftue_phone.gd" id="41_ftue"]
 [ext_resource type="Script" path="res://scripts/event_director.gd" id="42_ed"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="43_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="44_end"]
-[ext_resource type="PackedScene" path="res://assets/models/desk/corkboard.glb" id="45_cork"]
-[ext_resource type="PackedScene" path="res://assets/models/desk/calendar.glb" id="46_cal"]
-[ext_resource type="PackedScene" path="res://assets/models/desk/wall_clock.glb" id="47_clock"]
-[ext_resource type="PackedScene" path="res://assets/models/desk/poster_rules.glb" id="48_poster"]
-[ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_water.glb" id="49_stain"]
-[ext_resource type="PackedScene" path="res://assets/models/props/cardboard_box_small.glb" id="50_box"]
-[ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_soot.glb" id="51_soot"]
-[ext_resource type="PackedScene" path="res://assets/models/shrine/hanging_charm.glb" id="52_charm"]
-[ext_resource type="PackedScene" path="res://assets/models/characters/hooded_figure.glb" id="53_hooded"]
-[ext_resource type="PackedScene" path="res://assets/models/shrine/candle_cluster_a.glb" id="54_candles"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb" id="53_dinam"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb" id="54_shadow"]
 [ext_resource type="FontFile" path="res://assets/fonts/segoeuib.ttf" id="55_vnfont"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
+
+const STRIP_V4_PREFIXES := [
+	\"H01_\", \"H02_\", \"H03_\", \"H04_\", \"H05_\", \"H06_\", \"H07_\", \"H08_\", \"H09_\", \"H10_\", \"H11_\", \"H12_\", \"H13_Logbook\",
+	\"D01_\", \"D03_\", \"D04_\", \"D05_\", \"D06_\", \"D07_\",
+	\"M05_ElecCabinet\", \"M05_Elevator\", \"M05_Mailboxes\", \"M06_LobbyCouch\",
+	\"HLight_\", \"Spawn_\"
+]
 
 var _radar: RadarController = null
 var _stage: DioramaStage = null
@@ -74,6 +63,7 @@ var _fx_time: float = 0.0
 var _dp1_off: bool = false
 var _dp2_off: bool = false
 var _power_dip_timer: float = 0.0
+var _room_switch_on: bool = true
 var _saferoom_light: OmniLight3D = null
 var _lobby_light: OmniLight3D = null
 var _garage_light: OmniLight3D = null
@@ -83,12 +73,36 @@ var _door_knock_light: OmniLight3D = null
 var _dp1_status_light: OmniLight3D = null
 var _dp1_lever: Node3D = null
 var _dp1_sparks: GPUParticles3D = null
-var _dp1_sign: Label3D = null
 var _dp2_glow: OmniLight3D = null
 var _dp2_smoke: GPUParticles3D = null
-var _dp2_sign: Label3D = null
+
+func _strip_duplicate_v4_nodes(shell: Node) -> void:
+	if shell == null:
+		return
+	for ch in shell.get_children():
+		for pref in STRIP_V4_PREFIXES:
+			if ch.name.begins_with(pref):
+				shell.remove_child(ch)
+				ch.free()
+				break
 
 func _ready() -> void:
+	var sv := get_node(\"SubViewportContainer/SubViewport\")
+	_strip_duplicate_v4_nodes(sv.get_node_or_null(\"V4GroundShell\"))
+	_strip_duplicate_v4_nodes(sv.get_node_or_null(\"Dioramas/V4CctvShell\"))
+	var v4_crt_sq := sv.find_child(\"V4CrtMesh\", true, false)
+	if v4_crt_sq != null:
+		var inner_sq := v4_crt_sq.find_child(\"ScreenQuad\", true, false) as Node3D
+		if inner_sq != null:
+			inner_sq.visible = false
+	var mirror_node := sv.get_node_or_null(\"LobbyLeft/ConvexMirror\")
+	if mirror_node != null:
+		var m_face := mirror_node.get_node_or_null(\"MirrorFace\") as MeshInstance3D
+		var m_surf := mirror_node.find_child(\"MirrorSurface\", true, false) as MeshInstance3D
+		if m_face != null and m_surf != null:
+			m_surf.set_surface_override_material(0, m_face.get_surface_override_material(0))
+			m_face.visible = false
+
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
 	vc.grab_focus()
 	var drowsy := get_node(\"FxOverlay/DrowsyOverlay\") as ColorRect
@@ -96,12 +110,8 @@ func _ready() -> void:
 	var sd := get_node_or_null(\"/root/ShaderDirector\")
 	if sd != null:
 		sd.register_stage(vc, drowsy, blood)
-		sd.apply_psx_to_tree(get_node(\"SubViewportContainer/SubViewport\"))
-		for led_name in [\"LedDP1\", \"LedDP2\"]:
-			var led := get_node_or_null(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/\" + led_name) as MeshInstance3D
-			if led != null:
-				led.set_surface_override_material(0, null)
-		var dr_node := get_node_or_null(\"SubViewportContainer/SubViewport/DrownedEntity\")
+		sd.apply_psx_to_tree(sv)
+		var dr_node := sv.get_node_or_null(\"DrownedEntity\")
 		if dr_node != null:
 			var dr_stk: Array[Node] = [dr_node]
 			while not dr_stk.is_empty():
@@ -112,16 +122,17 @@ func _ready() -> void:
 						mi_d.set_surface_override_material(si, null)
 				for ch_n in cur_n.get_children():
 					dr_stk.append(ch_n)
-	var player := get_node(\"SubViewportContainer/SubViewport/Player\") as PlayerController
-	var seat := get_node(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
-	var peep := get_node(\"SubViewportContainer/SubViewport/SafeRoom/IronDoor/PeepholeAnchor\") as Node3D
-	var crt_focus := get_node_or_null(\"SubViewportContainer/SubViewport/SafeRoom/CrtRig/CrtFocusAnchor\") as Node3D
+
+	var player := sv.get_node(\"Player\") as PlayerController
+	var seat := sv.get_node(\"SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
+	var peep := sv.get_node(\"SafeRoom/IronDoor/PeepholeAnchor\") as Node3D
+	var crt_focus := sv.get_node_or_null(\"SafeRoom/CrtRig/CrtFocusAnchor\") as Node3D
 	player.bind_world_anchors(seat, peep, crt_focus)
-	player.pitch = deg_to_rad(-14.0)
+	player.pitch = deg_to_rad(-10.0)
 	_hud = get_node_or_null(\"FxOverlay/HUD\") as HudController
 	if _hud != null:
 		player.interact_prompt_changed.connect(_hud.set_interact_prompt)
-	var chair := get_node_or_null(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/ChairInteract\") as Interactable
+	var chair := sv.get_node_or_null(\"SafeRoom/SecurityDesk/ChairInteract\") as Interactable
 	if chair != null:
 		chair.interacted.connect(func(_a: Node) -> void:
 			player.set_mode(&\"WALKING\" if player.mode == &\"SEATED\" else &\"SEATED\")
@@ -221,15 +232,15 @@ func _wire_systems() -> void:
 	_lobby_light = sv.get_node_or_null(\"LobbyLeft/LobbyLight\") as OmniLight3D
 	_garage_light = sv.get_node_or_null(\"GarageDP1/GarageLight\") as OmniLight3D
 	_shrine_light = sv.get_node_or_null(\"StairwellDP2/ShrineLight\") as OmniLight3D
-	_ch4_light = sv.get_node_or_null(\"Dioramas/DioramaCH4/Light4\") as OmniLight3D
+	_ch4_light = sv.get_node_or_null(\"Dioramas/Light4\") as OmniLight3D
 	_door_knock_light = sv.get_node_or_null(\"SafeRoom/DoorKnockLight\") as OmniLight3D
 	_dp1_status_light = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/StatusLight\") as OmniLight3D
-	_dp1_lever = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/LeverPivot\") as Node3D
+	var dp1_node := sv.get_node_or_null(\"GarageDP1/DefenseBreaker\")
+	if dp1_node != null:
+		_dp1_lever = dp1_node.find_child(\"LeverPivot\", true, false) as Node3D
 	_dp1_sparks = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/SparkParticles\") as GPUParticles3D
-	_dp1_sign = sv.get_node_or_null(\"GarageDP1/DefenseBreaker/SignLabel\") as Label3D
 	_dp2_glow = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/IncenseGlow\") as OmniLight3D
 	_dp2_smoke = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/SmokeParticles\") as GPUParticles3D
-	_dp2_sign = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/SignLabel\") as Label3D
 	_note = get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
 	var peep_rect := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
 	var gs := get_node_or_null(\"/root/GameState\")
@@ -286,18 +297,20 @@ func _process(delta: float) -> void:
 	if _power_dip_timer > 0.0:
 		_power_dip_timer = maxf(0.0, _power_dip_timer - delta)
 		if _saferoom_light != null:
-			var flick := 0.12 if int(_fx_time * 24.0) % 2 == 0 else 0.72
-			_saferoom_light.light_energy = flick
+			_saferoom_light.light_energy = (0.12 if int(_fx_time * 24.0) % 2 == 0 else 0.72) if _room_switch_on else 0.0
 	elif _saferoom_light != null:
-		_saferoom_light.light_energy = 0.42 if _dp1_off else 1.8
-		_saferoom_light.light_color = Color(0.92, 0.36, 0.24) if _dp1_off else Color(1.0, 0.72, 0.42)
+		if not _room_switch_on:
+			_saferoom_light.light_energy = 0.0
+		else:
+			_saferoom_light.light_energy = 0.36 if _dp1_off else 1.75
+			_saferoom_light.light_color = Color(0.92, 0.36, 0.24) if _dp1_off else Color(1.0, 0.74, 0.44)
 	if _dp1_status_light != null and _dp1_off:
-		_dp1_status_light.light_energy = 2.6 if sin(_fx_time * 9.0) > 0.0 else 0.35
+		_dp1_status_light.light_energy = 2.4 if sin(_fx_time * 9.0) > 0.0 else 0.35
 	if _door_knock_light != null:
 		var knocking := _door != null and not _door.active_case.is_empty()
 		_door_knock_light.visible = knocking
 		if knocking:
-			_door_knock_light.light_energy = 1.6 + 1.0 * sin(_fx_time * 7.5)
+			_door_knock_light.light_energy = 1.4 + 0.8 * sin(_fx_time * 7.5)
 
 func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void:
 	if dp_id == &\"dp1\":
@@ -305,41 +318,30 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 		_dp1_off = not is_on
 		if _dp1_off and not was_off:
 			_power_dip_timer = 1.1
-			if _hud != null:
-				_hud.show_toast(\"MẤT ĐIỆN! Cầu dao DP1 ở Nhà Xe vừa nhảy tắt!\", 4.0)
 		if _lobby_light != null:
-			_lobby_light.light_energy = 1.3 if is_on else 0.22
-			_lobby_light.light_color = Color(0.68, 0.8, 0.92) if is_on else Color(0.55, 0.35, 0.35)
+			_lobby_light.light_energy = 1.25 if is_on else 0.18
+			_lobby_light.light_color = Color(0.68, 0.82, 0.90) if is_on else Color(0.55, 0.32, 0.32)
 		if _garage_light != null:
-			_garage_light.light_energy = 1.2 if is_on else 0.16
+			_garage_light.light_energy = 1.25 if is_on else 0.14
 		if _dp1_lever != null:
-			_dp1_lever.rotation.x = 0.0 if is_on else deg_to_rad(58.0)
+			_dp1_lever.rotation.x = 0.0 if is_on else deg_to_rad(52.0)
 		if _dp1_sparks != null:
 			_dp1_sparks.emitting = not is_on
 		if _dp1_status_light != null:
 			_dp1_status_light.light_color = Color(0.2, 0.92, 0.38) if is_on else Color(1.0, 0.15, 0.12)
-			_dp1_status_light.light_energy = 1.0 if is_on else 2.4
-		if _dp1_sign != null:
-			_dp1_sign.text = \"TU DIEN DP1 [BAT]\" if is_on else \"TU DIEN DP1 [TAT! - GIU E]\"
-			_dp1_sign.modulate = Color(0.35, 0.96, 0.48) if is_on else Color(1.0, 0.24, 0.2)
+			_dp1_status_light.light_energy = 1.0 if is_on else 2.2
 	elif dp_id == &\"dp2\":
-		var was_dp2_off := _dp2_off
 		_dp2_off = not is_on
-		if _dp2_off and not was_dp2_off and _hud != null:
-			_hud.show_toast(\"BÁT HƯƠNG DP2 ĐÃ TẮT! Ra Gầm Cầu Thang (quẹo phải) thắp lại!\", 4.0)
 		if _dp2_glow != null:
-			_dp2_glow.light_energy = 1.05 if is_on else 0.0
+			_dp2_glow.light_energy = 1.15 if is_on else 0.0
 		if _dp2_smoke != null:
 			_dp2_smoke.emitting = is_on
 		if _shrine_light != null:
-			_shrine_light.light_energy = 0.85 if is_on else 0.18
-			_shrine_light.light_color = Color(1.0, 0.55, 0.35) if is_on else Color(0.35, 0.45, 0.65)
+			_shrine_light.light_energy = 0.9 if is_on else 0.16
+			_shrine_light.light_color = Color(1.0, 0.52, 0.30) if is_on else Color(0.32, 0.42, 0.62)
 		if _ch4_light != null:
-			_ch4_light.light_energy = 1.65 if is_on else 0.22
-			_ch4_light.light_color = Color(1.0, 0.5, 0.3) if is_on else Color(0.35, 0.42, 0.65)
-		if _dp2_sign != null:
-			_dp2_sign.text = \"BAT HUONG DP2 [DANG CHAY]\" if is_on else \"BAT HUONG DP2 [TAT! - GIU E]\"
-			_dp2_sign.modulate = Color(1.0, 0.72, 0.38) if is_on else Color(1.0, 0.24, 0.2)
+			_ch4_light.light_energy = 1.65 if is_on else 0.25
+			_ch4_light.light_color = Color(1.0, 0.52, 0.30) if is_on else Color(0.35, 0.42, 0.65)
 
 func _try_drink_tea() -> void:
 	if _tc == null:
@@ -347,32 +349,19 @@ func _try_drink_tea() -> void:
 	if _tc.drink_tea():
 		if _desk != null:
 			_desk.play_drink_anim()
-		if _hud != null:
-			_hud.show_toast(\"Uống Trà Đá (+28 Tỉnh Táo trong 6s)\", 3.0)
-	elif _hud != null:
-		_hud.show_toast(\"Hết Trà Đá! Ra Máy Nước ở Sảnh Chờ để rót thêm\", 3.0)
 
 func _try_smoke_cig() -> void:
 	if _tc == null:
 		return
-	if not _tc.smoke_cigarette() and _hud != null:
-		_hud.show_toast(\"Hết thuốc Con Ngựa (0/3)\", 2.5)
+	_tc.smoke_cigarette()
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).physical_keycode
-		if kc == KEY_Q:
-			_try_drink_tea()
-		elif kc == KEY_C:
-			_try_smoke_cig()
-		elif kc == KEY_N and _note != null:
-			_note.toggle_note()
-		elif kc == KEY_R and _door != null and not _door.active_case.is_empty():
+		if kc == KEY_R and _door != null and not _door.active_case.is_empty():
 			_door.reject_active_case()
-			if _hud != null:
-				_hud.show_toast(\"Đã từ chối / không mở cửa\", 2.5)
 		elif kc == KEY_E and _ftue != null and _ftue.step == FtuePhone.Step.RINGING:
 			_ftue.answer_phone()
 	if _radar == null:
@@ -381,10 +370,10 @@ func _input(event: InputEvent) -> void:
 	if pl_cur != null and pl_cur.mode == &\"CRT_FOCUS\" and event is InputEventKey and (event as InputEventKey).pressed:
 		var kc2 := (event as InputEventKey).physical_keycode
 		if kc2 == KEY_A or kc2 == KEY_LEFT:
-			_radar.tune_frequency(-1.5)
+			_radar.tune_frequency(-1.8)
 			return
 		elif kc2 == KEY_D or kc2 == KEY_RIGHT:
-			_radar.tune_frequency(1.5)
+			_radar.tune_frequency(1.8)
 			return
 	for ch in range(1, 5):
 		if event.is_action_pressed(\"channel_%d\" % ch):
@@ -393,9 +382,9 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			_radar.tune_frequency(2.0)
+			_radar.tune_frequency(1.8)
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			_radar.tune_frequency(-2.0)
+			_radar.tune_frequency(-1.8)
 "
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_post"]
@@ -413,67 +402,23 @@ background_mode = 1
 background_color = Color(0.02, 0.024, 0.032, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.09, 0.11, 0.16, 1)
-ambient_light_energy = 0.3
+ambient_light_energy = 0.32
 tonemap_mode = 3
 fog_enabled = true
 fog_light_color = Color(0.025, 0.03, 0.04, 1)
-fog_density = 0.045
-
-[sub_resource type="StandardMaterial3D" id="Mat_jamb"]
-albedo_color = Color(0.58, 0.54, 0.44, 1)
-
-[sub_resource type="StandardMaterial3D" id="Mat_doorframe"]
-albedo_color = Color(0.16, 0.14, 0.13, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jamb_side"]
-material = SubResource("Mat_jamb")
-size = Vector3(1.44, 3.0, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jamb_top"]
-material = SubResource("Mat_jamb")
-size = Vector3(1.2, 0.82, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_frame_pillar"]
-material = SubResource("Mat_doorframe")
-size = Vector3(0.08, 2.24, 0.26)
-
-[sub_resource type="BoxMesh" id="BoxMesh_frame_lintel"]
-material = SubResource("Mat_doorframe")
-size = Vector3(1.26, 0.09, 0.26)
-
-[sub_resource type="StandardMaterial3D" id="Mat_foodbox"]
-albedo_color = Color(0.96, 0.96, 0.92, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_foodbox"]
-material = SubResource("Mat_foodbox")
-size = Vector3(0.38, 0.16, 0.28)
-
-[sub_resource type="StandardMaterial3D" id="Mat_bluejug"]
-albedo_color = Color(0.18, 0.68, 0.96, 1)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_bluejug"]
-material = SubResource("Mat_bluejug")
-top_radius = 0.09
-bottom_radius = 0.11
-height = 0.38
+fog_density = 0.042
 
 [sub_resource type="StandardMaterial3D" id="Mat_ember"]
 shading_mode = 0
-albedo_color = Color(1, 0.35, 0.12, 1)
+albedo_color = Color(1, 0.32, 0.1, 1)
 
 [sub_resource type="SphereMesh" id="SphereMesh_ember"]
 material = SubResource("Mat_ember")
-radius = 0.035
-height = 0.07
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall4"]
-size = Vector3(4.0, 3.0, 0.3)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_jamb"]
-size = Vector3(1.44, 3.0, 0.3)
+radius = 0.04
+height = 0.08
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
-size = Vector3(24, 0.4, 24)
+size = Vector3(28, 0.4, 28)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
 radius = 0.35
@@ -528,90 +473,15 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/FloorCollision"]
 shape = SubResource("BoxShape3D_floor")
 
+[node name="V4GroundShell" parent="SubViewportContainer/SubViewport" instance=ExtResource("8_v4ground")]
+
 [node name="SafeRoom" type="Node3D" parent="SubViewportContainer/SubViewport"]
 
-[node name="FloorSafe" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("8_floor")]
-
-[node name="CeilingSafe" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
-
-[node name="WallBack" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
-
-[node name="WallLeft" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
-
-[node name="WallRight" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
-
 [node name="SecurityDesk" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("6_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, -0.56)
 
 [node name="CrtRig" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("26_crt")]
-transform = Transform3D(0.98, 0, 0.17, 0, 1, 0, -0.17, 0, 0.98, -0.18, 0.76, -0.58)
-
-[node name="FrontJambLeft" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.5, -2.0)
-mesh = SubResource("BoxMesh_jamb_side")
-
-[node name="FrontJambRight" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.5, -2.0)
-mesh = SubResource("BoxMesh_jamb_side")
-
-[node name="FrontJambTop" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.0)
-mesh = SubResource("BoxMesh_jamb_top")
-
-[node name="DoorTrimL" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.12, -2.0)
-mesh = SubResource("BoxMesh_frame_pillar")
-
-[node name="DoorTrimR" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1.12, -2.0)
-mesh = SubResource("BoxMesh_frame_pillar")
-
-[node name="DoorTrimTop" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, -2.0)
-mesh = SubResource("BoxMesh_frame_lintel")
-
-[node name="CorkboardWall" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("45_cork")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.92, 1.48, -0.5)
-
-[node name="CalendarWall" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("46_cal")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.92, 1.55, 0.65)
-
-[node name="WallClock" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("47_clock")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.18, 2.05, -1.86)
-
-[node name="PosterRules" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("48_poster")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.92, 1.52, -0.55)
-
-[node name="SafeRoomStain" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("49_stain")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.4, -1.86)
-
-[node name="SafeRoomColliders" type="StaticBody3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-collision_layer = 1
-collision_mask = 0
-
-[node name="ColBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 2.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="ColLeft" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, 0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="ColRight" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.0, 1.5, 0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="ColFrontL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 1.5, -2.0)
-shape = SubResource("BoxShape3D_jamb")
-
-[node name="ColFrontR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/SafeRoom/SafeRoomColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.28, 1.5, -2.0)
-shape = SubResource("BoxShape3D_jamb")
+transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, -0.02, 0.76, -0.64)
 
 [node name="IronDoor" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("7_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
@@ -619,29 +489,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
 [node name="NpcActor" parent="SubViewportContainer/SubViewport/SafeRoom/IronDoor/NpcSpot" instance=ExtResource("34_npc")]
 
 [node name="SafeRoomLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-light_color = Color(1, 0.72, 0.42, 1)
-light_energy = 1.8
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
+light_color = Color(1, 0.74, 0.44, 1)
+light_energy = 1.75
 omni_range = 6.5
 
 [node name="DoorKnockLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34, -1.78)
 visible = false
 light_color = Color(1, 0.48, 0.16, 1)
-light_energy = 2.2
+light_energy = 1.8
 omni_range = 3.2
 
 [node name="Hallway" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
 
-[node name="Corridor1" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("11_corr")]
-
-[node name="CorridorTJunction" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("12_tjun")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
 [node name="TJunctionSign" type="Label3D" parent="SubViewportContainer/SubViewport/Hallway"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.12, -5.52)
-pixel_size = 0.0028
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.18, -5.82)
+pixel_size = 0.0026
 double_sided = true
 modulate = Color(0.95, 0.88, 0.64, 1)
 text = "← NHÀ XE (DP1) / SẢNH     |     CẦU THANG (DP2) →"
@@ -649,350 +514,158 @@ font = ExtResource("55_vnfont")
 font_size = 24
 outline_size = 6
 
-[node name="Fluorescent" parent="SubViewportContainer/SubViewport/Hallway" instance=ExtResource("13_fluo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.8, 0)
+[node name="EmergencyExitGlow" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -5.65)
+light_color = Color(0.24, 0.86, 0.48, 1)
+light_energy = 0.28
+omni_range = 3.6
 
 [node name="HallwayLighting" type="Node3D" parent="SubViewportContainer/SubViewport/Hallway"]
 script = ExtResource("2_hlight")
 
 [node name="TubeLight1" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway/HallwayLighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
-light_color = Color(0.78, 0.89, 1, 1)
-light_energy = 1.6
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
+light_color = Color(0.74, 0.9, 0.86, 1)
+light_energy = 1.55
 omni_range = 7.5
 
 [node name="TubeLight2" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway/HallwayLighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -4.0)
-light_color = Color(0.78, 0.89, 1, 1)
-light_energy = 1.4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -4.0)
+light_color = Color(0.74, 0.9, 0.86, 1)
+light_energy = 1.45
 omni_range = 7.5
 
 [node name="LobbyLeft" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -8.0)
 
-[node name="FloorLobby" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("8_floor")]
-
-[node name="CeilingLobby" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
-
-[node name="WallLobbyBack" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
-
-[node name="WallLobbyLeft" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
-
 [node name="Couch" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("14_couch")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 1.08)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 0, 1.5)
 
 [node name="Mailboxes" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("15_mail")]
-transform = Transform3D(-0.82, 0, 0, 0, 1, 0, 0, 0, -1, 0.25, 0, 1.82)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.85, 1.54, 1.77)
 
 [node name="Elevator" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("16_elev")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.86, 0, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.78, 0, -0.2)
 
 [node name="WaterCooler" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("29_water")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, 0, -1.58)
+transform = Transform3D(0.819, 0, -0.574, 0, 1, 0, 0.574, 0, 0.819, 1.58, 0, -1.54)
 
 [node name="ConvexMirror" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("35_mirror")]
-transform = Transform3D(0.92, 0, -0.39, 0, 0.96, 0.26, 0.39, -0.24, 0.89, 1.48, 2.25, -1.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.46, 2.26, -1.46)
 
 [node name="LobbyLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/LobbyLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
-light_color = Color(0.68, 0.8, 0.92, 1)
-light_energy = 1.3
+light_color = Color(0.66, 0.82, 0.9, 1)
+light_energy = 1.25
 omni_range = 6.5
 
 [node name="GarageDP1" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -12.0)
 
-[node name="FloorGarage" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("8_floor")]
-
-[node name="CeilingGarage" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
-
-[node name="WallGarageFront" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
-
-[node name="WallGarageLeft" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, 0)
-
-[node name="WallGarageRight" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
-
 [node name="ElecCabinet" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("17_ecab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, -1.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, -1.52)
 
 [node name="SignHV" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("18_hv")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.22, -1.82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 2.04, -1.88)
 
 [node name="DefenseBreaker" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("27_dp1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, -1.72)
-
-[node name="GarageMoto" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("21_moto")]
-transform = Transform3D(0.94, 0, -0.34, 0, 1, 0, 0.34, 0, 0.94, 1.12, 0, 0.35)
-
-[node name="GarageBox" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("50_box")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.48, 0, -1.35)
-
-[node name="GarageSoot" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("51_soot")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.35, -1.86)
-
-[node name="GarageBulb" parent="SubViewportContainer/SubViewport/GarageDP1" instance=ExtResource("24_bulb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, -0.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, -1.78)
 
 [node name="GarageLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/GarageDP1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
-light_color = Color(1, 0.88, 0.65, 1)
-light_energy = 1.2
-omni_range = 6.0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.48, 0)
+light_color = Color(1, 0.78, 0.45, 1)
+light_energy = 1.25
+omni_range = 6.5
 
 [node name="StairwellDP2" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 0, -8.0)
 
-[node name="FloorStairLanding" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("8_floor")]
-
-[node name="FloorStairBay" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("8_floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
-[node name="StairModule" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("19_stair")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
-[node name="CeilingStair" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
-
-[node name="CeilingStairBay" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -4.0)
-
-[node name="WallStairBack" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.0)
-
-[node name="WallStairBayNorth" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -6.0)
-
-[node name="WallStairBayLeft" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, -4.0)
-
-[node name="WallStairBayRight" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, -4.0)
-
-[node name="WallStairRight" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, 0)
-
-[node name="WorldOuterColliders" type="StaticBody3D" parent="SubViewportContainer/SubViewport"]
-collision_layer = 1
-collision_mask = 0
-
-[node name="HallL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, -4.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="HallR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.0, 1.5, -4.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="TJuncFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="LobbyL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 1.5, -8.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="LobbyBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 1.5, -6.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="GarageFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 1.5, -14.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="GarageL" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -6.0, 1.5, -12.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="GarageR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 1.5, -12.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="StairR" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.0, 1.5, -8.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="StairFront" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, -10.0)
-shape = SubResource("BoxShape3D_wall4")
-
-[node name="StairBack" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/WorldOuterColliders"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.0, 1.5, -6.0)
-shape = SubResource("BoxShape3D_wall4")
-
 [node name="OfudaWall" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("20_ofuda")]
-transform = Transform3D(0, 0, -2.6, 0, 2.6, 0, 2.6, 0, 0, 1.88, 1.48, 0.25)
-
-[node name="HangingCharm" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("52_charm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 2.45, 0.25)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.9, 2.02, 0.15)
 
 [node name="DefenseIncense" parent="SubViewportContainer/SubViewport/StairwellDP2" instance=ExtResource("28_dp2")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.38, 0, 0.25)
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.46, 0, 0.15)
 
 [node name="ShrineLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/StairwellDP2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.25, 0.25)
-light_color = Color(1, 0.58, 0.36, 1)
-light_energy = 0.85
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 2.25, 0.15)
+light_color = Color(1, 0.52, 0.3, 1)
+light_energy = 0.9
 omni_range = 6.5
 
 [node name="Dioramas" type="Node3D" parent="SubViewportContainer/SubViewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -20, 0)
 
-[node name="DioramaCH1" type="Node3D" parent="SubViewportContainer/SubViewport/Dioramas"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 0)
+[node name="V4CctvShell" parent="SubViewportContainer/SubViewport/Dioramas" instance=ExtResource("9_v4cctv")]
 
-[node name="FloorCH1" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("8_floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
-
-[node name="CeilCH1" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -2.0)
-
-[node name="WallCH1Back" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
-[node name="WallCH1Left" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, -2.0)
-
-[node name="WallCH1Right" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, -2.0)
-
-[node name="GateCabCH1" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("17_ecab")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0, -3.55)
-
-[node name="Moto" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("21_moto")]
-transform = Transform3D(0.76, 0, 0.65, 0, 1, 0, -0.65, 0, 0.76, 0.1, 0, -2.2)
-
-[node name="FoodBox" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1"]
-transform = Transform3D(0.76, 0, 0.65, 0, 1, 0, -0.65, 0, 0.76, 0.05, 0.96, -2.2)
-mesh = SubResource("BoxMesh_foodbox")
-
-[node name="DoppelShadow" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("53_hooded")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.05, 0, -2.6)
+[node name="DoppelShadowCH1" parent="SubViewportContainer/SubViewport/Dioramas" instance=ExtResource("54_shadow")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.95, -10.0, -2.55)
 visible = false
 
-[node name="Bulb1" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1" instance=ExtResource("24_bulb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.65, -2.2)
+[node name="CrawlerAnomalyCH3" parent="SubViewportContainer/SubViewport/Dioramas" instance=ExtResource("40_crawler")]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0.0, -7.12, -2.25)
+visible = false
 
-[node name="Light1" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -1.8)
-light_color = Color(1, 0.92, 0.75, 1)
+[node name="DiNamDoppelCH4" parent="SubViewportContainer/SubViewport/Dioramas" instance=ExtResource("53_dinam")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 10.0, -10.0, -2.1)
+visible = false
+
+[node name="EmberCH4" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, -8.82, -3.08)
+mesh = SubResource("SphereMesh_ember")
+
+[node name="Light1" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, -7.65, -1.65)
+light_color = Color(1, 0.88, 0.65, 1)
+light_energy = 2.35
+omni_range = 9.5
+
+[node name="Light1Fill" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, -8.4, -3.3)
+light_color = Color(0.65, 0.76, 0.9, 1)
+light_energy = 0.95
+omni_range = 8.0
+
+[node name="Light3" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -7.65, -1.75)
+light_color = Color(0.78, 0.96, 0.86, 1)
 light_energy = 1.65
 omni_range = 8.5
 
-[node name="DioramaCH3" type="Node3D" parent="SubViewportContainer/SubViewport/Dioramas"]
-
-[node name="FloorCH3" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("8_floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
-
-[node name="CeilCH3" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -2.0)
-
-[node name="WallCH3Back" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
-[node name="WallCH3Left" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, -2.0)
-
-[node name="WallCH3Right" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, -2.0)
-
-[node name="Rack" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("22_rack")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0, -2.6)
-
-[node name="Bottles" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("23_bot")]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, -0.55, 0, -2.1)
-
-[node name="BlueJug" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3/Bottles"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.19, 0.12)
-mesh = SubResource("CylinderMesh_bluejug")
-
-[node name="CrawlerAnomaly" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("40_crawler")]
-transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 2.55, -2.2)
-visible = false
-
-[node name="Light3" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, -1.8)
-light_color = Color(0.82, 0.96, 0.88, 1)
-light_energy = 1.55
-omni_range = 8.5
-
-[node name="DioramaCH4" type="Node3D" parent="SubViewportContainer/SubViewport/Dioramas"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 0)
-
-[node name="FloorCH4" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("8_floor")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
-
-[node name="CeilCH4" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("9_ceil")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -2.0)
-
-[node name="WallCH4Back" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("10_wall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
-
-[node name="WallCH4Left" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.0, 0, -2.0)
-
-[node name="WallCH4Right" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("10_wall")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.0, 0, -2.0)
-
-[node name="OfudaCH4" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("20_ofuda")]
-transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, 0, 0, 2.6, 0, 1.55, -3.82)
-
-[node name="Altar" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("25_altar")]
-transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, -2.85)
-
-[node name="CandlesCH4" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("54_candles")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.94, -2.8)
-
-[node name="EmberCH4" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, -2.8)
-mesh = SubResource("SphereMesh_ember")
-
-[node name="DiNamDoppel" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4" instance=ExtResource("53_hooded")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.75)
-visible = false
-
-[node name="Light4" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -1.8)
-light_color = Color(1, 0.62, 0.38, 1)
+[node name="Light4" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, -8.25, -1.85)
+light_color = Color(1, 0.6, 0.36, 1)
 light_energy = 1.65
 omni_range = 8.0
 
-[node name="Light4Fill" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, -0.8)
+[node name="Light4Fill" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.0, -7.6, -0.9)
 light_color = Color(0.55, 0.65, 0.78, 1)
-light_energy = 0.55
+light_energy = 0.6
 omni_range = 7.0
 
 [node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 0, 0.34)
 script = ExtResource("1_player")
-
-[node name="DrownedEntity" parent="SubViewportContainer/SubViewport" instance=ExtResource("36_drowned")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
 
 [node name="BodyShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
 shape = SubResource("CapsuleShape3D_player")
 
+[node name="DrownedEntity" parent="SubViewportContainer/SubViewport" instance=ExtResource("36_drowned")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
+
 [node name="CamMarkers" type="Node3D" parent="SubViewportContainer/SubViewport"]
 
 [node name="CamCH1" type="Marker3D" parent="SubViewportContainer/SubViewport/CamMarkers"]
-transform = Transform3D(1, 0, 0, 0, 0.95, 0.31, 0, -0.31, 0.95, -10, -17.95, -0.15)
+transform = Transform3D(1, 0, 0, 0, 0.95, 0.31, 0, -0.31, 0.95, -10.0, -7.85, -0.25)
 
 [node name="CamCH2" type="Marker3D" parent="SubViewportContainer/SubViewport/CamMarkers"]
 transform = Transform3D(1, 0, 0, 0, 0.96, 0.28, 0, -0.28, 0.96, 0, 2.22, -4.45)
 
 [node name="CamCH3" type="Marker3D" parent="SubViewportContainer/SubViewport/CamMarkers"]
-transform = Transform3D(1, 0, 0, 0, 0.95, 0.31, 0, -0.31, 0.95, 0, -17.9, -0.15)
+transform = Transform3D(1, 0, 0, 0, 0.95, 0.31, 0, -0.31, 0.95, 0.0, -7.85, -0.25)
 
 [node name="CamCH4" type="Marker3D" parent="SubViewportContainer/SubViewport/CamMarkers"]
-transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 10, -17.9, -0.2)
+transform = Transform3D(1, 0, 0, 0, 0.94, 0.34, 0, -0.34, 0.94, 10.0, -7.85, -0.25)
 
 [node name="Systems" type="Node" parent="."]
 

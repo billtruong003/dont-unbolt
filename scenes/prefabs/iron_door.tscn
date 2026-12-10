@@ -2,25 +2,24 @@
 
 [ext_resource type="Script" path="res://scripts/door_controller.gd" id="1_door"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
-[ext_resource type="PackedScene" path="res://assets/models/arch/front_door_peephole.glb" id="3_glb"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H06_IronDoor_VN.gltf" id="3_v4door"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_door"]
-size = Vector3(1.1, 2.2, 0.12)
+size = Vector3(1.12, 2.22, 0.16)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
-size = Vector3(0.45, 0.45, 0.35)
+size = Vector3(0.48, 0.46, 0.38)
 
 [node name="IronDoor" type="Node3D"]
 script = ExtResource("1_door")
 
-[node name="DoorPivot" type="Node3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0, 0)
+[node name="V4DoorMesh" parent="." instance=ExtResource("3_v4door")]
 
-[node name="DoorMesh" parent="DoorPivot" instance=ExtResource("3_glb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 0, 0)
+[node name="DoorPivot" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.54, 0, 0)
 
 [node name="DoorBody" type="StaticBody3D" parent="DoorPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.11, 0)
 collision_layer = 1
 collision_mask = 0
 
@@ -28,7 +27,7 @@ collision_mask = 0
 shape = SubResource("BoxShape3D_door")
 
 [node name="PeepholeInteract" type="Area3D" parent="DoorPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.55, 1.52, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.54, 0.1)
 script = ExtResource("2_inter")
 prompt_text = "[E] Soi Lỗ Nhìn Trộm"
 
@@ -36,21 +35,35 @@ prompt_text = "[E] Soi Lỗ Nhìn Trộm"
 shape = SubResource("BoxShape3D_zone")
 
 [node name="DoorHandleInteract" type="Area3D" parent="DoorPivot"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 1.02, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 1.16, 0.1)
 script = ExtResource("2_inter")
-prompt_text = "[E] Mở Cửa Sắt"
+prompt_text = "[E] Bước Ra Hành Lang"
 
 [node name="Shape" type="CollisionShape3D" parent="DoorPivot/DoorHandleInteract"]
 shape = SubResource("BoxShape3D_zone")
 
+[node name="ExteriorReturnInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.22)
+script = ExtResource("2_inter")
+prompt_text = "[E] Chui Vào Phòng Trực!"
+
+[node name="Shape" type="CollisionShape3D" parent="ExteriorReturnInteract"]
+shape = SubResource("BoxShape3D_door")
+
 [node name="PeepholeAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.54, -0.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.22)
 
 [node name="PeepholeFaceLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.08, -1.05)
-light_color = Color(0.92, 0.94, 0.98, 1)
-light_energy = 0.72
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.98, -0.58)
+light_color = Color(0.95, 0.9, 0.82, 1)
+light_energy = 1.05
 omni_range = 3.2
 
+[node name="UnderDoorWayfindLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, -0.18)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 0.52
+omni_range = 2.4
+
 [node name="NpcSpot" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.62)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.82)

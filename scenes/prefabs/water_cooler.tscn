@@ -1,10 +1,10 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/models/props/water_cooler.glb" id="1_cooler"]
+[ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D07_WaterCooler_VN.gltf" id="1_cooler"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_zone"]
-size = Vector3(0.7, 1.4, 0.7)
+size = Vector3(0.75, 1.45, 0.75)
 
 [node name="WaterCooler" type="Node3D"]
 
@@ -13,7 +13,7 @@ size = Vector3(0.7, 1.4, 0.7)
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.25)
 script = ExtResource("2_inter")
-prompt_text = "[Giữ E 4s] Rót Trà Đá (2s = 1 ly)"
+prompt_text = "[Giữ E] Hứng Nước Trà Đá"
 hold_duration = 4.0
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]
