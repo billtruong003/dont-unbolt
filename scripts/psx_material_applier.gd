@@ -1,15 +1,21 @@
 class_name PsxMaterialApplier
 extends RefCounted
 
-static var _default_white_tex: ImageTexture = null
+static var _default_grain_tex: ImageTexture = null
 
 
-static func _get_white_tex() -> ImageTexture:
-	if _default_white_tex == null:
-		var img: Image = Image.create(2, 2, false, Image.FORMAT_RGBA8)
-		img.fill(Color.WHITE)
-		_default_white_tex = ImageTexture.create_from_image(img)
-	return _default_white_tex
+static func _get_grain_tex() -> ImageTexture:
+	if _default_grain_tex == null:
+		var img: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = 40499
+		for y in range(32):
+			for x in range(32):
+				var v := rng.randf_range(0.88, 1.0)
+				img.set_pixel(x, y, Color(v, v, v, 1.0))
+		img.generate_mipmaps()
+		_default_grain_tex = ImageTexture.create_from_image(img)
+	return _default_grain_tex
 
 
 static func apply_recursive(root: Node, psx_shader: Shader) -> int:
@@ -27,6 +33,8 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 	var mesh: Mesh = mi.mesh
 	if mesh == null:
 		return 0
+	var mesh_aabb := mesh.get_aabb()
+	var max_extent := maxf(mesh_aabb.size.x, maxf(mesh_aabb.size.y, mesh_aabb.size.z))
 	var converted: int = 0
 	for i in range(mesh.get_surface_count()):
 		var src_mat: Material = mi.get_surface_override_material(i)
@@ -36,11 +44,13 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 			continue
 		var sm := ShaderMaterial.new()
 		sm.shader = psx_shader
-		sm.set_shader_parameter("albedo_tex", _get_white_tex())
+		var tex_w := 32
+		sm.set_shader_parameter("albedo_tex", _get_grain_tex())
 		if src_mat is StandardMaterial3D:
 			var std := src_mat as StandardMaterial3D
 			if std.albedo_texture != null:
 				sm.set_shader_parameter("albedo_tex", std.albedo_texture)
+				tex_w = std.albedo_texture.get_width()
 			sm.set_shader_parameter("albedo_color", std.albedo_color)
 			if std.emission_enabled:
 				sm.set_shader_parameter("emission_energy", std.emission_energy_multiplier)
@@ -50,6 +60,13 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 					sm.set_shader_parameter("emission_tex", std.albedo_texture)
 			if std.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR:
 				sm.set_shader_parameter("alpha_scissor_threshold", std.alpha_scissor_threshold)
+
+		# Cohesive texel density normalization across 64px..512px assets
+		if tex_w <= 64 and max_extent >= 3.0 and (mi.name.contains("Floor") or mi.get_parent().name.contains("Floor")):
+			sm.set_shader_parameter("uv_scale", Vector2(2.0, 2.0))
+		elif tex_w >= 384:
+			sm.set_shader_parameter("texel_snap_size", 192.0)
+
 		mi.set_surface_override_material(i, sm)
 		converted += 1
 	return converted

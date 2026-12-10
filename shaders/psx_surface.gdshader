@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_lambert, specular_disabled;
+render_mode blend_mix, depth_draw_opaque, cull_back;
 
 global uniform bool psx_snap_enabled;
 global uniform vec2 psx_snap_resolution;
@@ -8,11 +8,14 @@ global uniform vec4 psx_fog_color;
 global uniform float psx_fog_start;
 global uniform float psx_fog_end;
 
-uniform sampler2D albedo_tex : source_color, filter_nearest, repeat_enable;
+uniform sampler2D albedo_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform vec4 albedo_color : source_color = vec4(1.0);
-uniform sampler2D emission_tex : source_color, filter_nearest, repeat_enable;
+uniform sampler2D emission_tex : source_color, filter_nearest_mipmap, repeat_enable;
 uniform float emission_energy : hint_range(0.0, 4.0) = 0.0;
 uniform float alpha_scissor_threshold : hint_range(0.0, 1.0) = 0.0;
+uniform vec2 uv_scale = vec2(1.0, 1.0);
+uniform float texel_snap_size : hint_range(0.0, 512.0) = 0.0;
+uniform float light_quantize : hint_range(0.0, 1.0) = 0.28;
 
 varying vec2 v_uv_affine;
 varying vec2 v_uv_persp;
@@ -28,16 +31,20 @@ void vertex() {
 		clip_pos.xy = snapped * clip_pos.w;
 	}
 	v_w = clip_pos.w;
-	v_uv_persp = UV;
-	v_uv_affine = UV * clip_pos.w;
+	vec2 scaled_uv = UV * uv_scale;
+	v_uv_persp = scaled_uv;
+	v_uv_affine = scaled_uv * clip_pos.w;
 	v_dist = max(0.0, -view_pos.z);
 	POSITION = clip_pos;
 }
 
 void fragment() {
 	vec2 uv_aff = v_uv_affine / (abs(v_w) > 0.0001 ? v_w : 0.0001);
-	float aff_weight = clamp(psx_affine_blend, 0.0, 1.0) * smoothstep(0.6, 2.0, v_dist);
+	float aff_weight = clamp(psx_affine_blend, 0.0, 1.0) * smoothstep(0.8, 2.6, v_dist);
 	vec2 uv = mix(v_uv_persp, uv_aff, aff_weight);
+	if (texel_snap_size > 1.0) {
+		uv = (floor(uv * texel_snap_size) + 0.5) / texel_snap_size;
+	}
 	vec4 tex = texture(albedo_tex, uv) * albedo_color;
 	if (alpha_scissor_threshold > 0.0 && tex.a < alpha_scissor_threshold) {
 		discard;
@@ -48,7 +55,22 @@ void fragment() {
 		fog_t = lin * lin * (3.0 - 2.0 * lin);
 	}
 	ALBEDO = mix(tex.rgb, psx_fog_color.rgb, fog_t * psx_fog_color.a);
+	ROUGHNESS = 0.88;
+	SPECULAR = 0.08;
 	if (emission_energy > 0.0) {
 		EMISSION = texture(emission_tex, uv).rgb * emission_energy * (1.0 - fog_t * 0.65);
 	}
+}
+
+void light() {
+	float raw_ndotl = clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	float wrapped = clamp((dot(NORMAL, LIGHT) + 0.16) / 1.16, 0.0, 1.0);
+	float stepped = floor(wrapped * 8.0 + 0.5) / 8.0;
+	float shade = mix(wrapped, stepped, light_quantize);
+	// Softly compress extreme close-range flashlight blowout
+	float atten = ATTENUATION / (1.0 + 0.25 * ATTENUATION);
+	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * shade * atten * 0.92;
+	vec3 h_vec = normalize(LIGHT + VIEW);
+	float spec = pow(max(dot(NORMAL, h_vec), 0.0), 18.0) * raw_ndotl * 0.08;
+	SPECULAR_LIGHT += LIGHT_COLOR * spec * atten;
 }
