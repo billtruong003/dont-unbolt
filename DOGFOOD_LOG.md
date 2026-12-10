@@ -12,3 +12,6 @@ Ghi lại mọi lỗi, bất tiện hoặc điểm mạnh khi vận hành **Tọ
 
 ### Phase P2 (GameState, Radar + Tọa Độ Âm, 2 DP & Trà/Thuốc)
 5. **`global_script_class_cache.cfg` khi chạy `--script`:** Khi thêm script mới có `class_name` (như `RadarController`, `DefenseManager`), cần chạy `--editor --quit` 1 lần để Godot cập nhật cache trước khi `--headless --script` có thể resolve tên class mới.
+
+### Phase P3 (Social Deduction, Peephole & Gương Cầu Lồi `MirrorOnly`)
+6. **Render Layer `cull_mask` cho `SubViewport`:** `Camera3D.cull_mask = 3` (Layer 1 + Layer 2 `MirrorOnly`) trên `ConvexMirror/MirrorViewport` kết hợp `Camera3D.cull_mask = 1` trên Player Camera hoạt động chính xác 100% ở Forward+ Vulkan — *The Drowned* tàng hình hoàn toàn với mắt thường nhưng hiện rõ nét trong Gương Cầu Lồi.
