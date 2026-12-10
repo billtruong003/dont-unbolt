@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/desk/crt_monitor.glb" id="1_crt"]
 [ext_resource type="Shader" path="res://shaders/crt_monitor.gdshader" id="2_shader"]
@@ -16,23 +16,117 @@ viewport_path = NodePath("DioramaStage/SubViewport")
 resource_local_to_scene = true
 shader = ExtResource("2_shader")
 shader_parameter/screen_tex = SubResource("ViewportTexture_crt")
-shader_parameter/static_amount = 0.2
+shader_parameter/static_amount = 0.15
 shader_parameter/red_tint = 0.0
 shader_parameter/glitch_burst = 0.0
-shader_parameter/scanline_strength = 0.28
-shader_parameter/barrel_k = 0.14
+shader_parameter/scanline_strength = 0.14
+shader_parameter/barrel_k = 0.07
+
+[sub_resource type="StandardMaterial3D" id="Mat_chassis"]
+albedo_color = Color(0.14, 0.15, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_deck"]
+material = SubResource("Mat_chassis")
+size = Vector3(0.5, 0.1, 0.42)
+
+[sub_resource type="StandardMaterial3D" id="Mat_dial_bg"]
+shading_mode = 0
+albedo_color = Color(0.12, 0.1, 0.07, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dial_bg"]
+material = SubResource("Mat_dial_bg")
+size = Vector3(0.22, 0.032, 0.01)
+
+[sub_resource type="StandardMaterial3D" id="Mat_needle"]
+shading_mode = 0
+albedo_color = Color(1, 0.24, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_needle"]
+material = SubResource("Mat_needle")
+size = Vector3(0.008, 0.038, 0.014)
+
+[sub_resource type="StandardMaterial3D" id="Mat_knob"]
+albedo_color = Color(0.24, 0.25, 0.27, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knob"]
+material = SubResource("Mat_knob")
+top_radius = 0.034
+bottom_radius = 0.038
+height = 0.028
+
+[sub_resource type="StandardMaterial3D" id="Mat_stripe"]
+shading_mode = 0
+albedo_color = Color(0.98, 0.94, 0.82, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+material = SubResource("Mat_stripe")
+size = Vector3(0.006, 0.024, 0.01)
+
+[sub_resource type="BoxMesh" id="BoxMesh_chbtn"]
+size = Vector3(0.024, 0.02, 0.018)
+
+[sub_resource type="SphereMesh" id="SphereMesh_lock"]
+radius = 0.011
+height = 0.022
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_btn"]
-size = Vector3(0.18, 0.14, 0.18)
+size = Vector3(0.5, 0.48, 0.35)
 
 [node name="CrtRig" type="Node3D"]
 
+[node name="TunerDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.02)
+mesh = SubResource("BoxMesh_deck")
+
+[node name="DialBack" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.005, 0.212)
+mesh = SubResource("BoxMesh_dial_bg")
+
+[node name="DialNeedle" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, 0.005, 0.218)
+mesh = SubResource("BoxMesh_needle")
+
+[node name="LockLed" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0.005, 0.216)
+mesh = SubResource("SphereMesh_lock")
+
+[node name="TuningKnob" type="Node3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.205, 0.002, 0.218)
+
+[node name="KnobBody" type="MeshInstance3D" parent="TunerDeck/TuningKnob"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.012)
+mesh = SubResource("CylinderMesh_knob")
+
+[node name="KnobStripe" type="MeshInstance3D" parent="TunerDeck/TuningKnob"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 0.026)
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="ChBtn1" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.215, 0.005, 0.215)
+mesh = SubResource("BoxMesh_chbtn")
+
+[node name="ChBtn2" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.182, 0.005, 0.215)
+mesh = SubResource("BoxMesh_chbtn")
+
+[node name="ChBtn3" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.149, 0.005, 0.215)
+mesh = SubResource("BoxMesh_chbtn")
+
+[node name="ChBtn4" type="MeshInstance3D" parent="TunerDeck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.116, 0.005, 0.215)
+mesh = SubResource("BoxMesh_chbtn")
+
 [node name="CrtMesh" parent="." instance=ExtResource("1_crt")]
+transform = Transform3D(1.06, 0, 0, 0, 1.06, 0, 0, 0, 1.06, 0, 0.1, 0)
 
 [node name="ScreenQuad" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0.21)
+transform = Transform3D(1.06, 0, 0, 0, 1.06, 0, 0, 0, 1.06, 0, 0.354, 0.224)
 mesh = SubResource("QuadMesh_screen")
 surface_material_override/0 = SubResource("ShaderMaterial_crt")
+
+[node name="CrtFocusAnchor" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.996, 0.087, 0, -0.087, 0.996, 0, 0.3, 0.68)
 
 [node name="RadarController" type="Node" parent="."]
 script = ExtResource("3_radar")
@@ -41,16 +135,16 @@ script = ExtResource("3_radar")
 script = ExtResource("4_stage")
 
 [node name="SubViewport" type="SubViewport" parent="DioramaStage"]
-size = Vector2i(320, 240)
+size = Vector2i(480, 360)
 render_target_update_mode = 4
 
 [node name="Cam" type="Camera3D" parent="DioramaStage/SubViewport"]
-fov = 62.0
+fov = 58.0
 
 [node name="TuneInteract" type="Area3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0.24)
 script = ExtResource("5_inter")
-prompt_text = "[E / Scroll] Do Song Radar (1-4)"
+prompt_text = "[Click / TAB] Soi Sat Man CRT & Van Num Do Song"
 
 [node name="Shape" type="CollisionShape3D" parent="TuneInteract"]
 shape = SubResource("BoxShape3D_btn")

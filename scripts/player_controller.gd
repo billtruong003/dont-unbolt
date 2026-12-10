@@ -24,6 +24,7 @@ var camera_rig: CameraRig = null
 var seat_anchor: Node3D = null
 var walk_head: Node3D = null
 var peephole_anchor: Node3D = null
+var crt_anchor: Node3D = null
 var flashlight_spot: SpotLight3D = null
 var flashlight_ray: RayCast3D = null
 var interact_ray: RayCast3D = null
@@ -90,13 +91,14 @@ func _ensure_nodes() -> void:
 	camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor)
 
 
-func bind_world_anchors(seat: Node3D, peephole: Node3D) -> void:
+func bind_world_anchors(seat: Node3D, peephole: Node3D, crt: Node3D = null) -> void:
 	seat_anchor = seat
 	peephole_anchor = peephole
+	crt_anchor = crt
 	if seat_anchor != null:
 		_seat_base_yaw = seat_anchor.rotation.y
 	if camera_rig != null:
-		camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor)
+		camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor, crt_anchor)
 		camera_rig.set_anchor_mode(mode)
 
 
@@ -107,7 +109,7 @@ func set_mode(new_mode: StringName) -> void:
 	mode = new_mode
 	if camera_rig != null:
 		camera_rig.set_anchor_mode(mode)
-	if mode == &"SEATED":
+	if mode == &"SEATED" or mode == &"CRT_FOCUS":
 		if is_inside_tree() and DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 		yaw = clampf(yaw, _seat_base_yaw - SEATED_YAW_LIMIT, _seat_base_yaw + SEATED_YAW_LIMIT)
@@ -137,10 +139,19 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
-		if mode == &"WALKING" or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+		if mode == &"WALKING" or (mode == &"SEATED" and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT)):
 			apply_look_delta(-mm.relative.x * mouse_sensitivity, -mm.relative.y * mouse_sensitivity)
-	elif event.is_action_pressed("stand_toggle"):
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and mode == &"CRT_FOCUS":
+		set_mode(&"SEATED")
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).physical_keycode == KEY_TAB:
 		if mode == &"SEATED":
+			set_mode(&"CRT_FOCUS")
+		elif mode == &"CRT_FOCUS":
+			set_mode(&"SEATED")
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("stand_toggle"):
+		if mode == &"SEATED" or mode == &"CRT_FOCUS":
 			set_mode(&"WALKING")
 		elif mode == &"WALKING" or mode == &"PEEPHOLE":
 			set_mode(&"SEATED")

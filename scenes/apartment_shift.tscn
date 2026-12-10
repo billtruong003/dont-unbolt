@@ -101,7 +101,8 @@ func _ready() -> void:
 	var player := get_node(\"SubViewportContainer/SubViewport/Player\") as PlayerController
 	var seat := get_node(\"SubViewportContainer/SubViewport/SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
 	var peep := get_node(\"SubViewportContainer/SubViewport/SafeRoom/IronDoor/PeepholeAnchor\") as Node3D
-	player.bind_world_anchors(seat, peep)
+	var crt_focus := get_node_or_null(\"SubViewportContainer/SubViewport/SafeRoom/CrtRig/CrtFocusAnchor\") as Node3D
+	player.bind_world_anchors(seat, peep, crt_focus)
 	player.pitch = deg_to_rad(-14.0)
 	_hud = get_node_or_null(\"FxOverlay/HUD\") as HudController
 	if _hud != null:
@@ -131,9 +132,19 @@ func _wire_systems() -> void:
 				_stage.register_channel_marker(ch, mk)
 		var eb := get_node_or_null(\"/root/EventBus\")
 		if eb != null and _stage != null and _radar != null:
-			eb.radar_tuned.connect(func(ch: int, _f: float, cl: float, in_neg: bool) -> void:
+			eb.radar_tuned.connect(func(ch: int, freq: float, cl: float, in_neg: bool) -> void:
 				_stage.set_active_channel(ch)
 				_stage.update_crt_fx(cl, in_neg, _radar.glitch_timer)
+				_stage.update_tuner_hardware(ch, freq, cl, in_neg)
+			)
+		var tune_int := crt_rig.get_node_or_null(\"TuneInteract\") as Interactable
+		if tune_int != null:
+			var pl := sv.get_node(\"Player\") as PlayerController
+			tune_int.interacted.connect(func(_a: Node) -> void:
+				if pl.mode == &\"SEATED\":
+					pl.set_mode(&\"CRT_FOCUS\")
+				elif pl.mode == &\"CRT_FOCUS\":
+					pl.set_mode(&\"SEATED\")
 			)
 	var tea_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/TeaInteract\") as Interactable
 	if tea_int != null and _tc != null:
@@ -352,6 +363,15 @@ func _input(event: InputEvent) -> void:
 			_ftue.answer_phone()
 	if _radar == null:
 		return
+	var pl_cur := get_node_or_null(\"SubViewportContainer/SubViewport/Player\") as PlayerController
+	if pl_cur != null and pl_cur.mode == &\"CRT_FOCUS\" and event is InputEventKey and (event as InputEventKey).pressed:
+		var kc2 := (event as InputEventKey).physical_keycode
+		if kc2 == KEY_A or kc2 == KEY_LEFT:
+			_radar.tune_frequency(-1.5)
+			return
+		elif kc2 == KEY_D or kc2 == KEY_RIGHT:
+			_radar.tune_frequency(1.5)
+			return
 	for ch in range(1, 5):
 		if event.is_action_pressed(\"channel_%d\" % ch):
 			_radar.set_channel(ch)

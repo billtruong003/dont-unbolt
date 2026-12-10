@@ -293,7 +293,9 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_controls_label.text = "[Click] Ban  |  [Chuot phai] Xoay  |  [1-4/Cuon] Radar  |  [SPACE] Dung day"
+			_controls_label.text = "[TAB/Click CRT] Zoom CRT  |  [1-4/Cuon] Van Num  |  [Chuot phai] Xoay  |  [SPACE] Dung day"
+		&"CRT_FOCUS":
+			_controls_label.text = "[1-4] Doi Kenh  |  [Cuon / A-D] Van Num Do Song  |  [TAB / Chuot phai] Thoat Zoom"
 		&"WALKING":
 			_controls_label.text = "[WASD] Di  |  [Shift] Chay  |  [F] Den pin  |  [E] Tuong tac  |  [R] Duoi  |  [SPACE] Ngoi"
 		&"PEEPHOLE":

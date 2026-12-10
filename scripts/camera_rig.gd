@@ -9,6 +9,7 @@ var camera: Camera3D = null
 var seat_anchor: Node3D = null
 var walk_head: Node3D = null
 var peephole_anchor: Node3D = null
+var crt_anchor: Node3D = null
 
 var _target_anchor: Node3D = null
 var _bob_time: float = 0.0
@@ -27,10 +28,11 @@ func _ready() -> void:
 	camera.cull_mask = 1
 
 
-func setup_anchors(seat: Node3D, walk: Node3D, peephole: Node3D) -> void:
+func setup_anchors(seat: Node3D, walk: Node3D, peephole: Node3D, crt: Node3D = null) -> void:
 	seat_anchor = seat
 	walk_head = walk
 	peephole_anchor = peephole
+	crt_anchor = crt
 	_target_anchor = seat_anchor
 
 
@@ -38,6 +40,8 @@ func set_anchor_mode(mode: StringName) -> void:
 	match mode:
 		&"SEATED":
 			_target_anchor = seat_anchor
+		&"CRT_FOCUS":
+			_target_anchor = crt_anchor if crt_anchor != null else seat_anchor
 		&"WALKING":
 			_target_anchor = walk_head
 		&"PEEPHOLE":
@@ -55,7 +59,7 @@ func update_rig(delta: float, move_speed_ratio: float, look_pitch: float, look_y
 		return
 	if _target_anchor != null:
 		global_position = global_position.lerp(_target_anchor.global_position, minf(1.0, delta * lerp_speed))
-		if _target_anchor == peephole_anchor:
+		if _target_anchor == peephole_anchor or _target_anchor == crt_anchor:
 			global_basis = global_basis.slerp(_target_anchor.global_basis, minf(1.0, delta * lerp_speed))
 
 	var bob_offset := Vector3.ZERO
@@ -74,5 +78,5 @@ func update_rig(delta: float, move_speed_ratio: float, look_pitch: float, look_y
 		0.0
 	)
 	camera.position = bob_offset + shake_offset
-	if _target_anchor != peephole_anchor:
+	if _target_anchor != peephole_anchor and _target_anchor != crt_anchor:
 		rotation = Vector3(look_pitch, look_yaw, _rng.randf_range(-0.06, 0.06) * shake)
