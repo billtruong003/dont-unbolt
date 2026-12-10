@@ -601,10 +601,22 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).physical_keycode
-		if kc == KEY_R and _door != null and not _door.active_case.is_empty():
-			_door.reject_active_case()
-		elif kc == KEY_E and _ftue != null and _ftue.step == FtuePhone.Step.RINGING:
-			_ftue.answer_phone()
+		if kc == KEY_R:
+			if _door != null and not _door.active_case.is_empty():
+				_door.reject_active_case()
+			elif _ftue != null and not _ftue.completed and _ftue.step == FtuePhone.Step.STEP_TUNE_CH1:
+				_ftue.skip_ftue(_tc, _desk)
+		elif kc == KEY_E:
+			if _ftue != null and _ftue.step == FtuePhone.Step.RINGING:
+				if _desk != null:
+					_desk.set_phone_off_hook(true)
+				_ftue.answer_phone()
+			else:
+				var pl_e := get_node_or_null(\"SubViewportContainer/SubViewport/Player\") as PlayerController
+				if pl_e != null and pl_e.mode == &\"PEEPHOLE\" and _door != null and not _door.active_case.is_empty():
+					_door.accept_active_case(pl_e)
+					get_viewport().set_input_as_handled()
+					return
 	if _radar == null:
 		return
 	var pl_cur := get_node_or_null(\"SubViewportContainer/SubViewport/Player\") as PlayerController

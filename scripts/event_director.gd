@@ -4,9 +4,10 @@ extends Node
 const MAX_SIMULTANEOUS_EVENTS: int = 2
 const JUMPSCARE_LOCK_SEC: float = 10.0
 
-var knock_cooldown: float = 18.0
+var knock_cooldown: float = 16.0
 var max_observed_events: int = 0
 var drift_4am_applied: bool = false
+var pending_visitor: bool = false
 
 var _ftue: FtuePhone = null
 var _radar: RadarController = null
@@ -14,6 +15,9 @@ var _door: DoorController = null
 var _social: SocialDeduction = null
 var _dm: DefenseManager = null
 var _jumpscare_cooldown: float = 0.0
+var _breathing_timer: float = 0.0
+var _return_ambush_timer: float = -1.0
+var _player_in_hallway: bool = false
 var _last_endless_drift_hour: int = 4
 
 
@@ -37,12 +41,21 @@ func _ready() -> void:
 				_ftue.notify_radar(ch, cl)
 		)
 		eb.door_decision_made.connect(func(opened: bool, was_real: bool, _id: StringName) -> void:
+			_breathing_timer = 9.0
 			if _ftue != null:
 				_ftue.notify_door_opened(opened, was_real)
 		)
 		eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
-			if is_on and _ftue != null:
-				_ftue.notify_dp_repaired(dp_id)
+			if is_on:
+				_breathing_timer = maxf(_breathing_timer, 7.5)
+				if _ftue != null:
+					_ftue.notify_dp_repaired(dp_id)
+		)
+		eb.hallway_entered.connect(func(in_hall: bool) -> void:
+			var was_out := _player_in_hallway
+			_player_in_hallway = in_hall
+			if was_out and not in_hall and pending_visitor:
+				_return_ambush_timer = 2.5
 		)
 
 
@@ -68,6 +81,8 @@ func step(delta: float) -> void:
 
 	if _jumpscare_cooldown > 0.0:
 		_jumpscare_cooldown = maxf(0.0, _jumpscare_cooldown - delta)
+	if _breathing_timer > 0.0:
+		_breathing_timer = maxf(0.0, _breathing_timer - delta)
 
 	if _dm != null and _door != null:
 		_dm.door_knock_active = not _door.active_case.is_empty()
@@ -91,11 +106,29 @@ func step(delta: float) -> void:
 		if _radar != null:
 			_radar.apply_4am_drift()
 
-	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0:
+	# Final 8-second pre-dawn calm window (5:55 AM -> 6:00 AM)
+	if gs.shift_mode != &"endless" and gs.in_game_hours >= 5.91:
+		return
+
+	if pending_visitor and not _player_in_hallway and _return_ambush_timer >= 0.0:
+		_return_ambush_timer -= delta
+		if _return_ambush_timer <= 0.0:
+			_return_ambush_timer = -1.0
+			pending_visitor = false
+			if _door != null and _door.active_case.is_empty() and count_active_events() < MAX_SIMULTANEOUS_EVENTS:
+				_spawn_door_knock(gs)
+				knock_cooldown = 38.0 if gs.in_game_hours < 4.0 else 28.0
+		return
+
+	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
 		knock_cooldown -= delta
 		if knock_cooldown <= 0.0 and count_active_events() < MAX_SIMULTANEOUS_EVENTS:
-			_spawn_door_knock(gs)
-			knock_cooldown = 42.0 if gs.in_game_hours < 4.0 else 30.0
+			if _player_in_hallway:
+				pending_visitor = true
+				knock_cooldown = 4.0
+			else:
+				_spawn_door_knock(gs)
+				knock_cooldown = 40.0 if gs.in_game_hours < 4.0 else 29.0
 
 
 func _spawn_door_knock(gs: Node) -> void:
