@@ -59,6 +59,10 @@ func _initialize() -> void:
 		_save_frame(f)
 
 	print("RECORD_FINAL_DONE")
+	gs.shift_active = false
+	scene.queue_free()
+	await process_frame
+	await process_frame
 	quit(0)
 
 

@@ -38,22 +38,22 @@ func _initialize() -> void:
 	await _wait_frames(8)
 	_save("res://qa_artifacts/raw_frames/final_views/02_saferoom_crt.png")
 
-	# 3. NegCoord Red Glitch + Wispy Cigarette Smoke
-	var tc := scene.get_node("Systems/TeaCigaretteController") as TeaCigaretteController
-	gs.in_game_hours = 1.5
-	radar.set_frequency(float(radar.neg_zones[1][0]))
-	radar.step(1.6)
-	tc.smoke_cigarette()
-	await _wait_frames(6)
-	_save("res://qa_artifacts/raw_frames/final_views/03_neg_coord_red.png")
-	tc.smoke_timer = 0.0
-	tc.step(0.1)
+	# 3. CRT_FOCUS Zoomed-In View (Tactile Knob + Dial + Clear CH-1)
+	player.set_mode(&"CRT_FOCUS")
+	if player.camera_rig != null and player.crt_anchor != null:
+		player.camera_rig.global_transform = player.crt_anchor.global_transform
+	radar.set_channel(1)
+	radar.set_frequency(float(radar.target_freqs[1]))
+	await _wait_frames(8)
+	_save("res://qa_artifacts/raw_frames/final_views/03_crt_focus_knob.png")
 
-	# 4. Peephole Anh Hau
+	# 4. Peephole Anh Hau (front-facing shipper with parcel)
 	radar.glitch_timer = 0.0
 	door.present_case({"npc": social.npcs[3], "is_real": true, "evidence_ok": true, "doppelganger": false, "rule_violated": false})
 	player.set_mode(&"PEEPHOLE")
-	await _wait_frames(32)
+	if player.camera_rig != null and player.peephole_anchor != null:
+		player.camera_rig.global_transform = player.peephole_anchor.global_transform
+	await _wait_frames(12)
 	_save("res://qa_artifacts/raw_frames/final_views/04_peephole_npc.png")
 
 	# 5. Convex Mirror SEES Drowned
@@ -68,8 +68,8 @@ func _initialize() -> void:
 	await _wait_frames(6)
 	_save("res://qa_artifacts/raw_frames/final_views/05_mirror_drowned.png")
 
-	# 6. DP2 Incense Shrine
-	player.global_position = Vector3(2.8, 0.0, -7.1)
+	# 6. DP2 Incense Shrine (Open Alcove)
+	player.global_position = Vector3(3.3, 0.0, -7.75)
 	player.yaw = deg_to_rad(-90.0)
 	player.pitch = deg_to_rad(-10.0)
 	await _wait_frames(5)
@@ -89,6 +89,9 @@ func _initialize() -> void:
 	_save("res://qa_artifacts/raw_frames/final_views/09_ending_caught.png")
 
 	print("CAPTURE_FINAL_DONE")
+	gs.shift_active = false
+	scene.queue_free()
+	await _wait_frames(2)
 	quit(0)
 
 

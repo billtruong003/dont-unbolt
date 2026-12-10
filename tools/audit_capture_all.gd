@@ -60,16 +60,16 @@ func _initialize() -> void:
 	_save("res://qa_artifacts/raw_frames/audit_rooms/04_garage_dp1.png")
 
 	# 05: StairwellDP2 overview from T-junction looking right (+X)
-	player.global_position = Vector3(1.4, 0.0, -8.0)
+	player.global_position = Vector3(1.6, 0.0, -8.0)
 	player.yaw = deg_to_rad(-90.0)
-	player.pitch = deg_to_rad(-6.0)
+	player.pitch = deg_to_rad(-4.0)
 	await _wait_frames(5)
 	_save("res://qa_artifacts/raw_frames/audit_rooms/05_stairwell_dp2.png")
 
-	# 06: StairwellDP2 close-up right at DefenseIncense
-	player.global_position = Vector3(3.6, 0.0, -7.1)
+	# 06: StairwellDP2 close-up facing DefenseIncense unobstructed
+	player.global_position = Vector3(3.4, 0.0, -7.75)
 	player.yaw = deg_to_rad(-90.0)
-	player.pitch = deg_to_rad(-18.0)
+	player.pitch = deg_to_rad(-10.0)
 	await _wait_frames(5)
 	_save("res://qa_artifacts/raw_frames/audit_rooms/06_stairwell_closeup.png")
 
@@ -83,13 +83,16 @@ func _initialize() -> void:
 
 	# --- 4. All 4 NPCs through Peephole ---
 	door.set_door_open(false)
+	player.global_position = Vector3(0.0, 0.0, -1.2)
+	player.set_mode(&"PEEPHOLE")
+	if player.camera_rig != null and player.peephole_anchor != null:
+		player.camera_rig.global_transform = player.peephole_anchor.global_transform
 	hud.visible = false
 	for idx in range(4):
 		var npc: NpcProfile = social.npcs[idx]
 		door.present_case({"npc": npc, "is_real": true, "evidence_ok": true, "doppelganger": false, "rule_violated": false})
-		player.set_mode(&"PEEPHOLE")
 		peep_ov.visible = true
-		await _wait_frames(22)
+		await _wait_frames(12)
 		_save("res://qa_artifacts/raw_frames/audit_crt_npcs/0%d_npc_%s.png" % [idx + 5, String(npc.npc_id)])
 
 	print("AUDIT_CAPTURE_ALL_DONE")

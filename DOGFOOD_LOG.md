@@ -11,6 +11,11 @@ Ghi lại mọi lỗi, bất tiện hoặc điểm mạnh khi vận hành **Tọ
 4. **`global_script_class_cache.cfg` khi chạy `--script`:** Khi thêm script mới có `class_name`, cần chạy `--editor --quit` 1 lần để Godot cập nhật cache trước khi `--headless --script` resolve được tên class mới.
 5. **Render Layer `cull_mask` & 4-Layer PSX Shaders:** `Camera3D.cull_mask = 3` (Layer 1 + Layer 2 `MirrorOnly`) trên `ConvexMirror/MirrorViewport` + 66 `.glb` + 7 `.gdshader` + 15 clip `AudioStreamWAV` chạy ổn định trên Forward+ Vulkan RTX 3060 với 0 memory leak.
 
+### Phase P5 (Redesign & Quality Gate)
+6. **Shader array trailing comma (`psx_post.gdshader`):** Godot 4.8 GLSL parser từ chối dấu phẩy cuối trong `const float BAYER[16] = { ..., };` khi scene chứa shader load live (cần live-scene gate để phát hiện ngay).
+7. **`Basis.slerp` với Transform3D làm tròn từ `.tscn`:** Khi một `Node3D` cha có rotation lưu trong `.tscn` bị làm tròn (`0.98, 0.17`), `global_basis.slerp(...)` báo lỗi chưa normalize -> luôn gọi `.orthonormalized()` trước khi `slerp`.
+8. **`SubViewport` `640×360` (`stretch_shrink = 2`, `Nearest`) + `480×360` CCTV:** Chạy ổn định 60fps trên Vulkan Forward+ và giúp thống nhất mật độ texel toàn scene.
+
 ---
 
 ## Top 5 Đề Xuất Cho Milestone 1 Của Bill The Dev Engine
