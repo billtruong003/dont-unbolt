@@ -32,6 +32,12 @@ var _active_interactable: Interactable = null
 var _hold_elapsed: float = 0.0
 var _holding: bool = false
 var _seat_base_yaw: float = 0.0
+var _in_hallway: bool = false
+var _drowned_ref: DrownedStalker = null
+
+
+func bind_drowned(drowned: DrownedStalker) -> void:
+	_drowned_ref = drowned
 
 
 func _ready() -> void:
@@ -174,6 +180,23 @@ func _physics_process(delta: float) -> void:
 		speed_ratio = clampf(Vector2(velocity.x, velocity.z).length() / SPRINT_SPEED, 0.0, 1.0)
 	else:
 		step_stamina(delta, false, false)
+
+	var now_hallway := global_position.z < -2.1
+	if now_hallway != _in_hallway:
+		_in_hallway = now_hallway
+		var eb := get_node_or_null("/root/EventBus")
+		if eb != null:
+			eb.hallway_entered.emit(_in_hallway)
+
+	if _drowned_ref != null:
+		var hit_drowned := false
+		if flashlight_on and flashlight_ray != null:
+			flashlight_ray.force_raycast_update()
+			if flashlight_ray.is_colliding():
+				var col := flashlight_ray.get_collider()
+				if col != null and col.get_parent() == _drowned_ref:
+					hit_drowned = true
+		_drowned_ref.accumulate_flashlight(delta, hit_drowned)
 
 	_process_interaction(delta)
 	if camera_rig != null:

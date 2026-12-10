@@ -607,6 +607,35 @@
    "posts": 1,
    "started_at": "2026-12-10T07:50:45",
    "status": "integrated"
+  },
+  "T-P3-04": {
+   "attempts": 0,
+   "base": "d20f024bfdb54d0130ea0c503adf2ad09343d478",
+   "extra_attempts": 0,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-10T07:52:44",
+     "base": "d20f024bfdb54d0130ea0c503adf2ad09343d478",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-10T07:54:09",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-10T07:54:09",
+    "dir": "harness/logs/T-P3-04/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "92a19f345a6a908339dc03ecb3ec4d307da2307e"
+   },
+   "posts": 1,
+   "started_at": "2026-12-10T07:52:44",
+   "status": "green"
   }
  },
  "version": 2

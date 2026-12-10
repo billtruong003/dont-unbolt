@@ -1,4 +1,4 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=43 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hallway_lighting.gd" id="2_hlight"]
@@ -32,6 +32,14 @@
 [ext_resource type="Script" path="res://scripts/defense_manager.gd" id="30_dm"]
 [ext_resource type="Script" path="res://scripts/tea_cigarette_controller.gd" id="31_tc"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="32_hud"]
+[ext_resource type="Shader" path="res://shaders/peephole_fisheye.gdshader" id="33_peep"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/npc_actor.tscn" id="34_npc"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/convex_mirror.tscn" id="35_mirror"]
+[ext_resource type="PackedScene" path="res://scenes/prefabs/drowned_entity.tscn" id="36_drowned"]
+[ext_resource type="PackedScene" path="res://scenes/ui/note_overlay.tscn" id="37_note"]
+[ext_resource type="Script" path="res://scripts/social_deduction.gd" id="38_social"]
+[ext_resource type="Script" path="res://scripts/jumpscare_director.gd" id="39_js"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/crawler.glb" id="40_crawler"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -103,9 +111,41 @@ func _wire_systems() -> void:
 	var dp2_int := sv.get_node_or_null(\"StairwellDP2/DefenseIncense/Interact\") as Interactable
 	if dp2_int != null and _dm != null:
 		dp2_int.interacted.connect(func(_a: Node) -> void: _dm.repair_dp(&\"dp2\"))
+	var social := get_node_or_null(\"Systems/SocialDeduction\") as SocialDeduction
+	var js := get_node_or_null(\"Systems/JumpscareDirector\") as JumpscareDirector
+	var player := sv.get_node(\"Player\") as PlayerController
+	var door := sv.get_node(\"SafeRoom/IronDoor\") as DoorController
+	var npc_actor := sv.get_node_or_null(\"SafeRoom/IronDoor/NpcSpot/NpcActor\") as NpcActor
+	var drowned := sv.get_node_or_null(\"DrownedEntity\") as DrownedStalker
+	var mirror_vp := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/MirrorViewport\") as SubViewport
+	var note := get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
+	var peep_rect := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
 	var gs := get_node_or_null(\"/root/GameState\")
 	if gs != null and not gs.shift_active:
 		gs.start_shift(&\"standard\")
+	if social != null and gs != null:
+		social.init_night(gs.shift_mode, gs.seed_val)
+		if note != null:
+			note.set_rules(social.active_rules)
+	if door != null and npc_actor != null and social != null:
+		door.bind_deduction(npc_actor, social, _dm)
+	if js != null:
+		js.bind_refs(player, social, _dm)
+	if drowned != null:
+		drowned.bind_mirror_and_tea(mirror_vp, _tc)
+		player.bind_drowned(drowned)
+	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
+	if note_int != null and note != null:
+		note_int.interacted.connect(func(_a: Node) -> void: note.toggle_note())
+	var eb2 := get_node_or_null(\"/root/EventBus\")
+	if eb2 != null:
+		if peep_rect != null:
+			eb2.player_mode_changed.connect(func(m: StringName) -> void: peep_rect.visible = (m == &\"PEEPHOLE\"))
+		if note != null and social != null:
+			eb2.sleeper_reality_shifted.connect(func(_r: String) -> void: note.set_rules(social.active_rules))
+		if _stage != null:
+			var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
+			eb2.door_knock_started.connect(func(c: Dictionary) -> void: _stage.apply_case_evidence(c, dios))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _radar == null:
@@ -153,6 +193,13 @@ shader_parameter/smoke_obscure = 0.0
 shader = ExtResource("5_blood")
 shader_parameter/blood_progress = 0.0
 shader_parameter/chroma_burst = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_peep"]
+shader = ExtResource("33_peep")
+shader_parameter/fisheye_power = 0.42
+shader_parameter/hole_radius = 0.44
+shader_parameter/edge_softness = 0.08
+shader_parameter/smoke_alpha = 0.0
 
 [node name="ApartmentShift" type="Node3D"]
 script = SubResource("GDScript_root")
@@ -208,6 +255,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.15, 0.78, -0.58)
 [node name="IronDoor" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("7_door")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
 
+[node name="NpcActor" parent="SubViewportContainer/SubViewport/SafeRoom/IronDoor/NpcSpot" instance=ExtResource("34_npc")]
+
 [node name="SafeRoomLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
 light_color = Color(1, 0.72, 0.42, 1)
@@ -256,6 +305,9 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.8, 0, -0.8)
 
 [node name="WaterCooler" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("29_water")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.3, 0, -1.2)
+
+[node name="ConvexMirror" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("35_mirror")]
+transform = Transform3D(0.92, 0, -0.39, 0, 0.96, 0.26, 0.39, -0.24, 0.89, 1.6, 2.2, -1.8)
 
 [node name="LobbyLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/LobbyLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
@@ -329,6 +381,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0, -2.2)
 [node name="Bottles" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("23_bot")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, -1.8)
 
+[node name="CrawlerAnomaly" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3" instance=ExtResource("40_crawler")]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 2.6, -2.0)
+visible = false
+
 [node name="Light3" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas/DioramaCH3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, -2.0)
 light_color = Color(0.75, 0.95, 0.85, 1)
@@ -350,6 +406,9 @@ omni_range = 6.0
 [node name="Player" type="CharacterBody3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
 script = ExtResource("1_player")
+
+[node name="DrownedEntity" parent="SubViewportContainer/SubViewport" instance=ExtResource("36_drowned")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -3.5)
 
 [node name="BodyShape" type="CollisionShape3D" parent="SubViewportContainer/SubViewport/Player"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
@@ -377,10 +436,28 @@ script = ExtResource("30_dm")
 [node name="TeaCigaretteController" type="Node" parent="Systems"]
 script = ExtResource("31_tc")
 
+[node name="SocialDeduction" type="Node" parent="Systems"]
+script = ExtResource("38_social")
+
+[node name="JumpscareDirector" type="Node3D" parent="Systems"]
+script = ExtResource("39_js")
+
 [node name="FxOverlay" type="CanvasLayer" parent="."]
 layer = 10
 
+[node name="PeepholeOverlay" type="ColorRect" parent="FxOverlay"]
+visible = false
+material = SubResource("ShaderMaterial_peep")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="HUD" parent="FxOverlay" instance=ExtResource("32_hud")]
+
+[node name="NoteOverlay" parent="FxOverlay" instance=ExtResource("37_note")]
 
 [node name="DrowsyOverlay" type="ColorRect" parent="FxOverlay"]
 material = SubResource("ShaderMaterial_drowsy")

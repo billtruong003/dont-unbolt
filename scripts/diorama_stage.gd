@@ -54,6 +54,25 @@ func mark_weeping_swapped(swapped: bool) -> void:
 	_weeping_swapped = swapped
 
 
+func apply_case_evidence(case_data: Dictionary, dioramas_root: Node3D) -> void:
+	if dioramas_root == null or case_data.is_empty():
+		return
+	var npc := case_data.get("npc") as NpcProfile
+	if npc == null:
+		return
+	var ev_ok := bool(case_data.get("evidence_ok", true))
+	var doppel := bool(case_data.get("doppelganger", false))
+	var moto := dioramas_root.get_node_or_null("DioramaCH1/Moto") as Node3D
+	var bottles := dioramas_root.get_node_or_null("DioramaCH3/Bottles") as Node3D
+	var crawler := dioramas_root.get_node_or_null("DioramaCH3/CrawlerAnomaly") as Node3D
+	if moto != null:
+		moto.visible = ev_ok if npc.npc_id == &"anh_hau" else true
+	if bottles != null:
+		bottles.visible = ev_ok if npc.npc_id == &"hoang_gymer" else true
+	if crawler != null:
+		crawler.visible = doppel and npc.npc_id == &"chi_lan"
+
+
 func _sync_camera() -> void:
 	if _cam == null:
 		return

@@ -11,9 +11,44 @@ signal peephole_requested()
 @onready var _npc_spot: Node3D = get_node_or_null("NpcSpot")
 
 var is_open: bool = false
+var active_case: Dictionary = {}
 var _target_angle: float = 0.0
 var _knocking: bool = false
 var _knock_timer: float = 0.0
+var _npc_actor: NpcActor = null
+var _social: SocialDeduction = null
+var _dm: DefenseManager = null
+
+
+func bind_deduction(npc_actor: NpcActor, social: SocialDeduction, dm: DefenseManager) -> void:
+	_npc_actor = npc_actor
+	_social = social
+	_dm = dm
+
+
+func present_case(case_data: Dictionary) -> void:
+	active_case = case_data
+	set_knocking(true)
+	var npc := case_data.get("npc") as NpcProfile
+	if npc != null:
+		if _npc_actor != null:
+			_npc_actor.show_npc(npc.model_path)
+		var eb := get_node_or_null("/root/EventBus")
+		if eb != null:
+			eb.door_knock_started.emit(case_data)
+			eb.subtitle_requested.emit(npc.display_name, npc.dialogue, 6.0)
+
+
+func reject_active_case() -> void:
+	if active_case.is_empty():
+		return
+	var data := active_case
+	active_case = {}
+	set_knocking(false)
+	if _npc_actor != null:
+		_npc_actor.hide_npc()
+	if _social != null:
+		_social.resolve_decision(data, false, _dm)
 
 
 func _ready() -> void:
@@ -56,6 +91,14 @@ func set_door_open(open_state: bool) -> void:
 	if _handle_interact != null:
 		_handle_interact.prompt_text = "[E] Dong Cua Sat" if is_open else "[E] Mo Cua Sat"
 	door_opened_changed.emit(is_open)
+	if is_open and not active_case.is_empty():
+		var data := active_case
+		active_case = {}
+		set_knocking(false)
+		if _npc_actor != null:
+			_npc_actor.hide_npc()
+		if _social != null:
+			_social.resolve_decision(data, true, _dm)
 
 
 func set_knocking(active: bool) -> void:
