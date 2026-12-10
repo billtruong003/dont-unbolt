@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/drowned_stalker.gd" id="1_drowned"]
+[ext_resource type="PackedScene" path="res://assets/models/characters/hooded_figure.glb" id="2_hood"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_danger"]
+radius = 0.45
+height = 1.8
+
+[node name="DrownedEntity" type="Node3D"]
+script = ExtResource("1_drowned")
+
+[node name="HoodedMesh" parent="." instance=ExtResource("2_hood")]
+
+[node name="DangerArea" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="DangerArea"]
+shape = SubResource("CapsuleShape3D_danger")

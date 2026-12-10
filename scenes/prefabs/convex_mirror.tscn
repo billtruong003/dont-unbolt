@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Shader" path="res://shaders/convex_mirror.gdshader" id="1_shader"]
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.42
+outer_radius = 0.48
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_face"]
+top_radius = 0.44
+bottom_radius = 0.44
+height = 0.04
+
+[sub_resource type="ViewportTexture" id="ViewportTexture_mirror"]
+viewport_path = NodePath("MirrorViewport")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_mirror"]
+resource_local_to_scene = true
+shader = ExtResource("1_shader")
+shader_parameter/mirror_tex = SubResource("ViewportTexture_mirror")
+shader_parameter/curve_k = 0.22
+shader_parameter/grime_strength = 0.25
+
+[node name="ConvexMirror" type="Node3D"]
+
+[node name="RimMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("TorusMesh_rim")
+
+[node name="MirrorFace" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+mesh = SubResource("CylinderMesh_face")
+surface_material_override/0 = SubResource("ShaderMaterial_mirror")
+
+[node name="MirrorViewport" type="SubViewport" parent="."]
+size = Vector2i(256, 256)
+render_target_update_mode = 0
+
+[node name="MirrorCam" type="Camera3D" parent="MirrorViewport"]
+transform = Transform3D(-1, 0, 0, 0, 0.96, 0.26, 0, 0.26, -0.96, 0, 2.0, -7.8)
+cull_mask = 3
+fov = 82.0
