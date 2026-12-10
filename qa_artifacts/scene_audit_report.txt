@@ -1,0 +1,35 @@
+=== SCENE GEOMETRY, OVERLAP & TEXEL AUDIT ===
+
+--- 1. WORLD AABB & GROUNDING ---
+SafeRoom/SecurityDesk          min=(-1.47, 0.00, -0.93) max=(0.76, 1.80, 0.86) size=(2.23, 1.80, 1.78)
+SafeRoom/CrtRig                min=(-0.42, 0.76, -0.81) max=(0.06, 1.15, -0.34) size=(0.48, 0.39, 0.47)
+SafeRoom/IronDoor              min=(-0.59, 0.00, -2.13) max=(0.59, 2.21, -1.87) size=(1.17, 2.21, 0.25)
+LobbyLeft/Couch                min=(-5.63, 0.00, -8.43) max=(-4.77, 0.86, -6.37) size=(0.86, 0.86, 2.06)
+LobbyLeft/Mailboxes            min=(-5.90, 0.00, -9.00) max=(-5.56, 2.80, -5.00) size=(0.34, 2.80, 4.00)
+LobbyLeft/Elevator             min=(-5.94, 0.00, -10.80) max=(-5.66, 2.80, -6.80) size=(0.28, 2.80, 4.00)
+LobbyLeft/WaterCooler          min=(-2.86, 0.00, -9.36) max=(-2.54, 1.38, -8.98) size=(0.32, 1.38, 0.38)
+LobbyLeft/ConvexMirror         min=(-2.85, 1.73, -10.13) max=(-1.95, 2.67, -9.47) size=(0.91, 0.94, 0.66)
+GarageDP1/ElecCabinet          min=(-5.80, 0.00, -13.80) max=(-4.60, 2.10, -13.16) size=(1.20, 2.10, 0.64)
+GarageDP1/SignHV               min=(-4.20, 3.38, -13.80) max=(-3.81, 3.68, -13.77) size=(0.39, 0.30, 0.03)
+GarageDP1/DefenseBreaker       min=(-4.05, 0.20, -13.50) max=(-3.55, 1.92, -13.32) size=(0.50, 1.72, 0.18) [FLOATING +0.20m!]
+StairwellDP2/StairModule       min=(2.00, 0.00, -10.00) max=(6.00, 4.00, -5.97) size=(4.00, 4.00, 4.03)
+StairwellDP2/OfudaWall         min=(5.60, 0.00, -8.04) max=(5.60, 0.33, -7.96) size=(0.00, 0.33, 0.08)
+StairwellDP2/DefenseIncense    min=(4.20, 0.00, -8.10) max=(5.20, 1.31, -6.10) size=(1.00, 1.31, 2.00)
+Dioramas/DioramaCH1/Moto       min=(-10.83, -20.00, -3.57) max=(-9.23, -18.88, -1.53) size=(1.60, 1.12, 2.04) [SUNKEN -20.00m!]
+Dioramas/DioramaCH3/Rack       min=(0.10, -20.00, -2.51) max=(1.10, -18.97, -1.89) size=(1.00, 1.03, 0.63) [SUNKEN -20.00m!]
+Dioramas/DioramaCH3/Bottles    min=(-0.81, -20.00, -2.15) max=(0.01, -19.70, -1.45) size=(0.82, 0.30, 0.70) [SUNKEN -20.00m!]
+Dioramas/DioramaCH4/Altar      min=(9.00, -20.00, -2.50) max=(11.00, -18.83, -1.50) size=(2.00, 1.17, 1.00) [SUNKEN -20.00m!]
+
+--- 2. PAIRWISE PROP OVERLAPS ---
+OVERLAP: SafeRoom/SecurityDesk  <-->  SafeRoom/CrtRig  (vol=0.090 m3, box=0.48x0.39x0.47)
+OVERLAP: LobbyLeft/Couch  <-->  LobbyLeft/Mailboxes  (vol=0.116 m3, box=0.07x0.86x2.06)
+OVERLAP: LobbyLeft/Mailboxes  <-->  LobbyLeft/Elevator  (vol=1.478 m3, box=0.24x2.80x2.20)
+OVERLAP: StairwellDP2/StairModule  <-->  StairwellDP2/DefenseIncense  (vol=2.620 m3, box=1.00x1.31x2.00)
+
+--- 3. TEXTURE RESOLUTION / TEXEL DENSITY SPREAD ---
+  PSX_128x128          : 18 meshes
+  PSX_64x64            : 7 meshes
+  PSX_2x2              : 16 meshes
+  PSX_512x512          : 30 meshes
+  SHADER_CUSTOM        : 2 meshes
+  NO_MAT               : 2 meshes
