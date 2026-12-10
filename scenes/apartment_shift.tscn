@@ -44,6 +44,11 @@
 [ext_resource type="Script" path="res://scripts/event_director.gd" id="42_ed"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="43_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ending_screen.tscn" id="44_end"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/corkboard.glb" id="45_cork"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/calendar.glb" id="46_cal"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/wall_clock.glb" id="47_clock"]
+[ext_resource type="PackedScene" path="res://assets/models/desk/poster_rules.glb" id="48_poster"]
+[ext_resource type="PackedScene" path="res://assets/models/props/wall_stain_water.glb" id="49_stain"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -378,7 +383,10 @@ fog_light_color = Color(0.025, 0.03, 0.04, 1)
 fog_density = 0.045
 
 [sub_resource type="StandardMaterial3D" id="Mat_jamb"]
-albedo_color = Color(0.45, 0.44, 0.36, 1)
+albedo_color = Color(0.58, 0.54, 0.44, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_doorframe"]
+albedo_color = Color(0.16, 0.14, 0.13, 1)
 
 [sub_resource type="BoxMesh" id="BoxMesh_jamb_side"]
 material = SubResource("Mat_jamb")
@@ -387,6 +395,14 @@ size = Vector3(1.44, 3.0, 0.22)
 [sub_resource type="BoxMesh" id="BoxMesh_jamb_top"]
 material = SubResource("Mat_jamb")
 size = Vector3(1.2, 0.82, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_pillar"]
+material = SubResource("Mat_doorframe")
+size = Vector3(0.08, 2.24, 0.26)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame_lintel"]
+material = SubResource("Mat_doorframe")
+size = Vector3(1.26, 0.09, 0.26)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall4"]
 size = Vector3(4.0, 3.0, 0.3)
@@ -484,6 +500,33 @@ mesh = SubResource("BoxMesh_jamb_side")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, -2.0)
 mesh = SubResource("BoxMesh_jamb_top")
 
+[node name="DoorTrimL" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.58, 1.12, -2.0)
+mesh = SubResource("BoxMesh_frame_pillar")
+
+[node name="DoorTrimR" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.58, 1.12, -2.0)
+mesh = SubResource("BoxMesh_frame_pillar")
+
+[node name="DoorTrimTop" type="MeshInstance3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, -2.0)
+mesh = SubResource("BoxMesh_frame_lintel")
+
+[node name="CorkboardWall" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("45_cork")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.92, 1.48, -0.5)
+
+[node name="CalendarWall" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("46_cal")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 1.92, 1.55, 0.65)
+
+[node name="WallClock" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("47_clock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.18, 2.05, -1.86)
+
+[node name="PosterRules" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("48_poster")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.92, 1.52, -0.55)
+
+[node name="SafeRoomStain" parent="SubViewportContainer/SubViewport/SafeRoom" instance=ExtResource("49_stain")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 1.4, -1.86)
+
 [node name="SafeRoomColliders" type="StaticBody3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 collision_layer = 1
 collision_mask = 0
@@ -520,19 +563,11 @@ light_energy = 1.8
 omni_range = 6.5
 
 [node name="DoorKnockLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.25, -1.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34, -1.78)
 visible = false
 light_color = Color(1, 0.48, 0.16, 1)
-light_energy = 2.0
+light_energy = 2.2
 omni_range = 3.2
-
-[node name="DoorExitSign" type="Label3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.38, -1.86)
-pixel_size = 0.0038
-modulate = Color(0.95, 0.85, 0.55, 1)
-text = "LOI RA HANH LANG (CUA SAT)"
-font_size = 28
-outline_size = 7
 
 [node name="Hallway" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)

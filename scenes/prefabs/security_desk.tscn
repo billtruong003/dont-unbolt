@@ -14,8 +14,15 @@
 [ext_resource type="PackedScene" path="res://assets/models/desk/vcr_rack.glb" id="14_vcr"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_led"]
-radius = 0.024
-height = 0.048
+radius = 0.018
+height = 0.036
+
+[sub_resource type="StandardMaterial3D" id="Mat_dpbox"]
+albedo_color = Color(0.14, 0.15, 0.17, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dpbox"]
+material = SubResource("Mat_dpbox")
+size = Vector3(0.24, 0.11, 0.08)
 
 [sub_resource type="BoxMesh" id="BoxMesh_needle"]
 size = Vector3(0.01, 0.06, 0.008)
@@ -117,53 +124,31 @@ mesh = SubResource("BoxMesh_cigpack")
 [node name="NotePaper" parent="." instance=ExtResource("13_note")]
 transform = Transform3D(1.8, 0, 0.15, 0, 1.8, 0, -0.15, 0, 1.8, -0.22, 0.764, 0.22)
 
+[node name="DpPanelBox" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.96, 0, 0.28, 0, 1, 0, -0.28, 0, 0.96, -0.57, 0.815, -0.02)
+mesh = SubResource("BoxMesh_dpbox")
+
 [node name="LedDP1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64, 0.88, -0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.835, 0.025)
 mesh = SubResource("SphereMesh_led")
 
 [node name="LedDP2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.88, -0.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.52, 0.835, 0.00)
 mesh = SubResource("SphereMesh_led")
 
-[node name="LedLabelDP1" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64, 0.825, -0.01)
-pixel_size = 0.0018
-modulate = Color(0.92, 0.95, 0.98, 1)
-text = "DP1"
-font_size = 20
-outline_size = 5
-
-[node name="LedLabelDP2" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 0.825, -0.01)
-pixel_size = 0.0018
-modulate = Color(0.92, 0.95, 0.98, 1)
-text = "DP2"
-font_size = 20
-outline_size = 5
-
 [node name="AlarmGlow" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.98, 0.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.57, 0.96, 0.1)
 visible = false
 light_color = Color(1, 0.14, 0.1, 1)
-light_energy = 1.5
+light_energy = 1.6
 omni_range = 2.4
 
 [node name="PhoneGlow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.98, -0.08)
 visible = false
 light_color = Color(1, 0.72, 0.18, 1)
-light_energy = 1.6
-omni_range = 1.4
-
-[node name="PhoneCallout" type="Label3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 1.0, -0.1)
-visible = false
-pixel_size = 0.002
-no_depth_test = true
-modulate = Color(1, 0.9, 0.32, 1)
-text = "NGHE MAY [E]"
-font_size = 22
-outline_size = 6
+light_energy = 1.8
+omni_range = 1.5
 
 [node name="RadarNeedle" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.84, 0.08)

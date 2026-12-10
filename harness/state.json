@@ -1032,6 +1032,56 @@
    "posts": 1,
    "started_at": "2026-12-10T16:54:48",
    "status": "integrated"
+  },
+  "T-P5-03": {
+   "attempts": 3,
+   "base": "da8b96a87a5696158c885adb865b319f01271f0f",
+   "extra_attempts": 1,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-10T16:56:27",
+     "base": "754a610e4ee3ee26fa4630150ddbc3ed97fe26fe",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-10T17:00:41",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-10T17:00:43",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-10T17:00:44",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-10T17:00:45",
+     "base": "da8b96a87a5696158c885adb865b319f01271f0f",
+     "event": "reopen",
+     "reason": "Rebase T-P5-03 onto psx_post BAYER syntax hotfix da8b96a"
+    },
+    {
+     "at": "2026-12-10T17:01:20",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-10T17:01:20",
+    "dir": "harness/logs/T-P5-03/4",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "ec02c44d60d69c9e070c71424625197fbc6a7225"
+   },
+   "posts": 4,
+   "started_at": "2026-12-10T16:56:27",
+   "status": "green"
   }
  },
  "version": 2
