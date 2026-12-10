@@ -19,9 +19,9 @@ func set_rules(rules: Array[NightRule]) -> void:
 		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		lbl.text = "%d. %s" % [idx + 1, r.text]
 		if r.is_sleeper_curse:
-			lbl.add_theme_color_override("font_color", Color(0.92, 0.14, 0.14))
+			lbl.add_theme_color_override("font_color", Color(0.98, 0.22, 0.22))
 		else:
-			lbl.add_theme_color_override("font_color", Color(0.15, 0.12, 0.10))
+			lbl.add_theme_color_override("font_color", Color(0.94, 0.90, 0.80))
 		_rules_box.add_child(lbl)
 
 

@@ -6,10 +6,8 @@
 inner_radius = 0.42
 outer_radius = 0.48
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_face"]
-top_radius = 0.44
-bottom_radius = 0.44
-height = 0.04
+[sub_resource type="QuadMesh" id="QuadMesh_face"]
+size = Vector2(0.84, 0.84)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_mirror"]
 viewport_path = NodePath("MirrorViewport")
@@ -28,8 +26,8 @@ transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
 mesh = SubResource("TorusMesh_rim")
 
 [node name="MirrorFace" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-mesh = SubResource("CylinderMesh_face")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.02)
+mesh = SubResource("QuadMesh_face")
 surface_material_override/0 = SubResource("ShaderMaterial_mirror")
 
 [node name="MirrorViewport" type="SubViewport" parent="."]
@@ -37,6 +35,6 @@ size = Vector2i(256, 256)
 render_target_update_mode = 0
 
 [node name="MirrorCam" type="Camera3D" parent="MirrorViewport"]
-transform = Transform3D(-1, 0, 0, 0, 0.96, 0.26, 0, 0.26, -0.96, 0, 2.0, -7.8)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.35, -7.5)
 cull_mask = 3
-fov = 82.0
+fov = 68.0

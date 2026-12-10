@@ -44,7 +44,7 @@ prompt_text = "[E] Mo Cua Sat"
 shape = SubResource("BoxShape3D_zone")
 
 [node name="PeepholeAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, -0.55)
 
 [node name="NpcSpot" type="Marker3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -1.35)
