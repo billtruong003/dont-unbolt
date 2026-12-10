@@ -226,6 +226,8 @@
   "T-P1-07": {
    "attempts": 0,
    "base": "52d7d77f2bf1c3bdf53cc55969016ea206593d82",
+   "commit": "ad489f8d3d10dcd3b6f3d9f6da37ba207118a799",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -238,8 +240,14 @@
      "at": "2026-12-10T07:38:55",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-10T07:38:56",
+     "commit": "ad489f8d3d10dcd3b6f3d9f6da37ba207118a799",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-10T07:38:56",
    "last_check": {
     "at": "2026-12-10T07:38:55",
     "dir": "harness/logs/T-P1-07/1",
@@ -250,7 +258,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-10T07:33:21",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
