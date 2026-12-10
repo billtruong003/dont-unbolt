@@ -5,12 +5,14 @@ const TEA_MAX_CUPS: int = 2
 const TEA_START_CUPS: int = 1
 const TEA_HEAL_AMOUNT: float = 28.0
 const TEA_HEAL_DURATION: float = 6.0
+const COFFEE_HEAL_AMOUNT: float = 35.0
 const CIG_START_COUNT: int = 3
 const CIG_HEAL_AMOUNT: float = 45.0
 const CIG_SMOKE_DURATION: float = 8.0
 
 var tea_cups: int = TEA_START_CUPS
 var cigs_left: int = CIG_START_COUNT
+var has_bonus_coffee: bool = false
 var smoke_timer: float = 0.0
 
 var _tea_hot_remaining: float = 0.0
@@ -25,6 +27,7 @@ func _process(delta: float) -> void:
 func reset_shift() -> void:
 	tea_cups = TEA_START_CUPS
 	cigs_left = CIG_START_COUNT
+	has_bonus_coffee = false
 	smoke_timer = 0.0
 	_tea_hot_remaining = 0.0
 	_heartbeat_timer = 0.0
@@ -39,8 +42,26 @@ func drink_tea() -> bool:
 	_tea_hot_remaining = TEA_HEAL_DURATION
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
-		audio.play_sfx(&"water_pour", -4.0)
+		audio.play_sfx(&"cup_gulp" if audio.clips.has(&"cup_gulp") else &"water_pour", -4.0)
 	_emit_tea()
+	return true
+
+
+func grant_bonus_coffee() -> void:
+	has_bonus_coffee = true
+
+
+func drink_bonus_coffee() -> bool:
+	if not has_bonus_coffee:
+		return false
+	has_bonus_coffee = false
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		gs.modify_wakefulness(COFFEE_HEAL_AMOUNT, &"iced_coffee")
+		gs.modify_complain(-15.0)
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx(&"cup_gulp" if audio.clips.has(&"cup_gulp") else &"water_pour", -3.0)
 	return true
 
 
@@ -53,9 +74,14 @@ func refill_from_hold(held_sec: float) -> int:
 	return tea_cups
 
 
-func lose_tea() -> void:
-	tea_cups = 0
+func spill_half_tea() -> int:
+	tea_cups = maxi(0, tea_cups - 1)
 	_emit_tea()
+	return tea_cups
+
+
+func lose_tea() -> void:
+	spill_half_tea()
 
 
 func smoke_cigarette() -> bool:
@@ -68,6 +94,8 @@ func smoke_cigarette() -> bool:
 		gs.modify_wakefulness(CIG_HEAL_AMOUNT, &"cigarette")
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
+		if audio.clips.has(&"lighter_flick"):
+			audio.play_sfx(&"lighter_flick", -4.0)
 		audio.play_sfx(&"cig_inhale")
 	_emit_cig()
 	var eb := get_node_or_null("/root/EventBus")

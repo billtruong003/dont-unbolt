@@ -72,6 +72,9 @@ func _ready() -> void:
 		_blood_stain.visible = false
 	if _coffee_bonus != null:
 		_coffee_bonus.visible = false
+	var ci0 := get_node_or_null("CoffeeInteract") as Interactable
+	if ci0 != null:
+		ci0.enabled = false
 
 	set_dp_led(1, true)
 	set_dp_led(2, true)
@@ -162,6 +165,9 @@ func set_thermos_on_desk(on_desk: bool) -> void:
 func set_bonus_coffee_visible(vis: bool) -> void:
 	if _coffee_bonus != null:
 		_coffee_bonus.visible = vis
+	var ci := get_node_or_null("CoffeeInteract") as Interactable
+	if ci != null:
+		ci.enabled = vis
 
 
 func play_drink_anim() -> void:

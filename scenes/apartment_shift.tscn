@@ -129,15 +129,24 @@ func _ready() -> void:
 	var crt_focus := sv.get_node_or_null(\"SafeRoom/CrtRig/CrtFocusAnchor\") as Node3D
 	player.bind_world_anchors(seat, peep, crt_focus)
 	player.pitch = deg_to_rad(-10.0)
+	player.enable_tactile_flashlight_pickup(false)
+	player.flashlight_missing_hint.connect(func() -> void:
+		_say(\"Đèn pin bảo vệ vẫn còn để trên bàn trực kìa, phải cầm lên tay đã.\")
+	)
 	_hud = get_node_or_null(\"FxOverlay/HUD\") as HudController
 	if _hud != null:
 		player.interact_prompt_changed.connect(_hud.set_interact_prompt)
 	var chair := sv.get_node_or_null(\"SafeRoom/SecurityDesk/ChairInteract\") as Interactable
 	if chair != null:
 		chair.interacted.connect(func(_a: Node) -> void:
+			if player.carrying_thermos:
+				player.set_carrying_thermos(false)
+				if _desk != null:
+					_desk.set_thermos_on_desk(true)
 			player.set_mode(&\"WALKING\" if player.mode == &\"SEATED\" else &\"SEATED\")
 		)
 	_wire_systems()
+	_setup_extra_tactile_props(sv, player)
 
 func _wire_systems() -> void:
 	var sv := get_node(\"SubViewportContainer/SubViewport\")
@@ -174,11 +183,24 @@ func _wire_systems() -> void:
 	var tea_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/TeaInteract\") as Interactable
 	if tea_int != null and _tc != null:
 		tea_int.interacted.connect(func(_a: Node) -> void: _try_drink_tea())
+	var coffee_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/CoffeeInteract\") as Interactable
+	if coffee_int != null and _tc != null:
+		coffee_int.interacted.connect(func(_a: Node) -> void: _try_drink_bonus_coffee())
 	var cig_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/CigInteract\") as Interactable
 	if cig_int != null and _tc != null:
 		cig_int.interacted.connect(func(_a: Node) -> void: _try_smoke_cig())
 	var water_int := sv.get_node_or_null(\"LobbyLeft/WaterCooler/Interact\") as Interactable
 	if water_int != null and _tc != null:
+		water_int.set_hold_precheck(func(actor: Node) -> bool:
+			var pc := actor as PlayerController
+			if pc != null and not pc.carrying_thermos:
+				_say(\"Quên xách cái phích Rạng Đông trên bàn trực ra rồi! Tay không sao hứng nước được!\")
+				return false
+			if _tc.tea_cups >= 2:
+				_say(\"Phích nước trên tay đã đầy ắp rồi, mang về bàn trực thôi.\")
+				return false
+			return true
+		)
 		water_int.interact_started.connect(func(_a: Node) -> void:
 			_water_hold_ratio = 0.0
 			var audio := get_node_or_null(\"/root/AudioSynth\")
@@ -189,36 +211,52 @@ func _wire_systems() -> void:
 		water_int.interacted.connect(func(_a: Node) -> void:
 			_tc.refill_from_hold(4.0)
 			_water_hold_ratio = 0.0
-			if _hud != null:
-				_hud.show_toast(\"Đã rót đầy 2 ly Trà Đá!\", 2.5)
+			_say(\"Đầy phích nước lạnh rồi, quay lẹ về phòng trực khóa chốt thôi!\")
 		)
 		water_int.interact_canceled.connect(func() -> void:
 			var held_sec := _water_hold_ratio * 4.0
 			_water_hold_ratio = 0.0
 			if held_sec >= 2.0:
 				_tc.refill_from_hold(held_sec)
-				if _hud != null:
-					_hud.show_toast(\"Rót vội được 1 ly Trà Đá!\", 2.5)
+				_say(\"Hứng vội được nửa phích nước rồi, chạy lẹ về phòng!\")
 		)
 	var dp1_int := sv.get_node_or_null(\"GarageDP1/DefenseBreaker/Interact\") as Interactable
 	if dp1_int != null and _dm != null:
+		dp1_int.decay_on_cancel = true
+		dp1_int.decay_rate = 0.30
+		dp1_int.set_hold_precheck(func(_a: Node) -> bool:
+			if _dm.dp1_on:
+				_say(\"Cầu dao tổng vẫn đang đóng chặt ở mức ON, chưa cần đụng vô.\")
+				return false
+			return true
+		)
+		dp1_int.interact_progressed.connect(func(r: float) -> void:
+			if _dp1_lever != null and not _dm.dp1_on:
+				_dp1_lever.rotation.x = lerpf(deg_to_rad(52.0), 0.0, r)
+		)
 		dp1_int.interacted.connect(func(_a: Node) -> void:
 			_dm.repair_dp(&\"dp1\")
 			var audio := get_node_or_null(\"/root/AudioSynth\")
 			if audio != null:
 				audio.play_sfx(&\"breaker_clunk\")
-			if _hud != null:
-				_hud.show_toast(\"Đã gạt lại Cầu Dao DP1 (100%)\", 2.5)
+			_say(\"Điện lên lại rồi! Giờ rút nhanh về phòng trực!\")
 		)
 	var dp2_int := sv.get_node_or_null(\"StairwellDP2/DefenseIncense/Interact\") as Interactable
 	if dp2_int != null and _dm != null:
+		dp2_int.decay_on_cancel = true
+		dp2_int.decay_rate = 0.30
+		dp2_int.set_hold_precheck(func(_a: Node) -> bool:
+			if _dm.dp2_on:
+				_say(\"Ba nén nhang vẫn còn cháy đỏ đượm khói, chưa cần thắp thêm.\")
+				return false
+			return true
+		)
 		dp2_int.interacted.connect(func(_a: Node) -> void:
 			_dm.repair_dp(&\"dp2\")
 			var audio := get_node_or_null(\"/root/AudioSynth\")
 			if audio != null:
 				audio.play_sfx(&\"match_strike\")
-			if _hud != null:
-				_hud.show_toast(\"Đã thắp lại Bát Hương DP2 (100%)\", 2.5)
+			_say(\"Nhang cháy ấm lại rồi... Đừng nán lại chỗ gầm cầu thang này lâu.\")
 		)
 	var social := get_node_or_null(\"Systems/SocialDeduction\") as SocialDeduction
 	var js := get_node_or_null(\"Systems/JumpscareDirector\") as JumpscareDirector
@@ -284,6 +322,12 @@ func _wire_systems() -> void:
 		if _stage != null:
 			var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
 			eb2.door_knock_started.connect(func(c: Dictionary) -> void: _stage.apply_case_evidence(c, dios))
+		eb2.door_decision_made.connect(func(opened: bool, was_real: bool, npc_id: StringName) -> void:
+			if opened and was_real and npc_id == &\"anh_hau\" and _tc != null:
+				_tc.grant_bonus_coffee()
+				if _desk != null:
+					_desk.set_bonus_coffee_visible(true)
+		)
 		eb2.dp_state_changed.connect(_on_dp_visuals_changed)
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
 	_ftue = ftue
@@ -292,7 +336,14 @@ func _wire_systems() -> void:
 		ftue.bind_refs(_radar, _door, social, _dm)
 		var phone_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/PhoneInteract\") as Interactable
 		if phone_int != null:
-			phone_int.interacted.connect(func(_a: Node) -> void: ftue.answer_phone())
+			phone_int.interacted.connect(func(_a: Node) -> void:
+				if ftue.step == FtuePhone.Step.RINGING:
+					if _desk != null:
+						_desk.set_phone_off_hook(true)
+					ftue.answer_phone()
+				elif ftue.completed:
+					_say(\"Đường dây điện thoại chết ngắt từ 1 giờ sáng rồi, chỉ toàn tiếng rè tĩnh điện...\")
+			)
 		if gs != null and gs.play_cold_open:
 			gs.play_cold_open = false
 			_run_cold_open(ftue, gs)
@@ -359,17 +410,156 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 			_ch4_light.light_energy = 1.65 if is_on else 0.25
 			_ch4_light.light_color = Color(1.0, 0.52, 0.30) if is_on else Color(0.35, 0.42, 0.65)
 
+func _say(msg: String, prio: int = 0) -> void:
+	var eb := get_node_or_null(\"/root/EventBus\")
+	if eb != null:
+		eb.voice_requested.emit(\"Bảo Vệ\", msg, prio, &\"blip_guard\", 3.2)
+
+func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
+	var fl_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/FlashlightInteract\") as Interactable
+	if fl_int != null:
+		fl_int.interacted.connect(func(_a: Node) -> void:
+			player.pickup_flashlight()
+			if _desk != null:
+				_desk.set_flashlight_on_desk(false)
+			fl_int.enabled = false
+			_say(\"Cầm cây đèn pin sắt theo bên người luôn, ngoài hành lang tối như hũ nút.\")
+		)
+	var fan_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/FanInteract\") as Interactable
+	if fan_int != null and _desk != null:
+		fan_int.interacted.connect(func(_a: Node) -> void:
+			if _dp1_off:
+				_say(\"Mất điện rồi, quạt bàn cũng đứng im luôn.\")
+				return
+			var on_now := _desk.toggle_fan()
+			_say(\"Mở quạt lại cho thoáng phòng trực.\" if on_now else \"Tắt quạt một lát cho im ắng, dễ căng tai nghe tiếng động ngoài hành lang...\")
+		)
+	var alarm_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/AlarmInteract\") as Interactable
+	if alarm_int != null:
+		alarm_int.interacted.connect(func(_a: Node) -> void:
+			var gs := get_node_or_null(\"/root/GameState\")
+			var clk: String = gs.get_formatted_clock() if gs != null else \"12:00 AM\"
+			if _dp1_off or _dp2_off:
+				_say(\"Đồng hồ chỉ %s... Đèn báo động trên hộp đang nháy đỏ rồi, phải ra ngoài kiểm tra ngay!\" % clk)
+			else:
+				_say(\"Đồng hồ chỉ %s... Cả đèn báo Tủ Điện lẫn Hương Miếu Thờ vẫn đang xanh ổn định.\" % clk)
+		)
+	var mirror_int := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/Interact\") as Interactable
+	if mirror_int != null:
+		mirror_int.interacted.connect(func(_a: Node) -> void:
+			_say(\"Tấm gương cầu lồi cũ đục ngầu... Có cảm giác thứ đi rình sau lưng mình chỉ lộ diện trong gương này.\")
+		)
+	# Wall Room Light Switch (SafeRoom left of door)
+	var safe_room := sv.get_node_or_null(\"SafeRoom\") as Node3D
+	if safe_room != null:
+		var sw_root := Node3D.new()
+		sw_root.name = \"RoomLightSwitch\"
+		sw_root.position = Vector3(-0.82, 1.32, -1.91)
+		var plate := MeshInstance3D.new()
+		var p_box := BoxMesh.new()
+		p_box.size = Vector3(0.08, 0.12, 0.025)
+		plate.mesh = p_box
+		sw_root.add_child(plate)
+		var rocker := MeshInstance3D.new()
+		rocker.name = \"SwitchRocker\"
+		var r_box := BoxMesh.new()
+		r_box.size = Vector3(0.032, 0.055, 0.022)
+		rocker.mesh = r_box
+		rocker.position = Vector3(0.0, 0.0, 0.012)
+		rocker.rotation_degrees.x = -14.0
+		sw_root.add_child(rocker)
+		var sw_int := Interactable.new()
+		sw_int.name = \"Interact\"
+		sw_int.prompt_text = \"[E] Công Tắc Đèn Trần Phòng Trực\"
+		var sw_col := CollisionShape3D.new()
+		var sw_shape := BoxShape3D.new()
+		sw_shape.size = Vector3(0.26, 0.28, 0.24)
+		sw_col.shape = sw_shape
+		sw_int.add_child(sw_col)
+		sw_root.add_child(sw_int)
+		safe_room.add_child(sw_root)
+		sw_int.interacted.connect(func(_a: Node) -> void:
+			_room_switch_on = not _room_switch_on
+			rocker.rotation_degrees.x = -14.0 if _room_switch_on else 14.0
+			var audio := get_node_or_null(\"/root/AudioSynth\")
+			if audio != null:
+				audio.play_sfx(&\"switch_click\" if audio.clips.has(&\"switch_click\") else &\"tube_flicker\", -6.0)
+			if _dp1_off:
+				_say(\"Cầu dao tổng dưới nhà xe sập rồi, bật công tắc tường cũng đâu có điện.\")
+			else:
+				_say(\"Bật đèn trần sáng lại cho ấm phòng.\" if _room_switch_on else \"Tắt bớt đèn trần nhìn màn hình CRT với soi lỗ cửa đỡ bị chói mắt.\")
+		)
+	# Environmental Flavor Interactables in LobbyLeft
+	var lobby := sv.get_node_or_null(\"LobbyLeft\") as Node3D
+	if lobby != null:
+		for pair in [
+			[\"ElevatorInteract\", Vector3(-1.62, 1.18, -0.2), \"[E] Bấm Nút Thang Máy\", \"Thang máy chung cư khóa điện bảo trì sau 11 giờ đêm rồi, chỉ còn cầu thang bộ bên kia thôi.\"],
+			[\"MailboxesInteract\", Vector3(0.85, 1.48, 1.65), \"[E] Kiểm Tra Hòm Thư Cư Dân\", \"Ổ khóa hòm thư gỉ sét hết cả, bên trong nhét toàn giấy báo tiền điện cũ chưa ai lấy.\"],
+		]:
+			var fi := Interactable.new()
+			fi.name = str(pair[0])
+			fi.position = pair[1] as Vector3
+			fi.prompt_text = str(pair[2])
+			var cs := CollisionShape3D.new()
+			var bs := BoxShape3D.new()
+			bs.size = Vector3(0.75, 0.9, 0.45)
+			cs.shape = bs
+			fi.add_child(cs)
+			lobby.add_child(fi)
+			var line_txt := str(pair[3])
+			fi.interacted.connect(func(_a: Node) -> void: _say(line_txt))
+
 func _try_drink_tea() -> void:
 	if _tc == null:
 		return
-	if _tc.drink_tea():
+	var sv := get_node(\"SubViewportContainer/SubViewport\")
+	var pl := sv.get_node(\"Player\") as PlayerController
+	var gs := get_node_or_null(\"/root/GameState\")
+	if pl != null and pl.carrying_thermos and _tc.tea_cups > 0:
+		pl.set_carrying_thermos(false)
 		if _desk != null:
-			_desk.play_drink_anim()
+			_desk.set_thermos_on_desk(true)
+		_say(\"Đặt phích nước mới hứng lên bàn rồi, giờ uống lúc nào cũng tiện.\")
+		return
+	if _tc.tea_cups > 0:
+		if gs != null and float(gs.wakefulness) > 94.0:
+			_say(\"Mới uống no nước rồi, để dành lát buồn ngủ hãy uống.\")
+			return
+		if _tc.drink_tea():
+			if _desk != null:
+				_desk.play_drink_anim()
+			if pl != null and pl.hands != null:
+				pl.hands.play_consume_gesture(&\"tea\")
+			_say(\"Ngụm trà đá mát lạnh... Tỉnh táo lại được một chút.\")
+	else:
+		if pl != null and not pl.carrying_thermos:
+			pl.set_carrying_thermos(true)
+			if _desk != null:
+				_desk.set_thermos_on_desk(false)
+			_say(\"Phích trà cạn sạch rồi. Xách phích Rạng Đông ra cây nước ngoài sảnh chờ hứng thêm thôi.\")
+		else:
+			_say(\"Đang cầm phích rỗng trên tay rồi, mang ra bình nước ngoài sảnh chờ hứng thôi!\")
+
+func _try_drink_bonus_coffee() -> void:
+	if _tc == null or not _tc.has_bonus_coffee:
+		return
+	var pl := get_node(\"SubViewportContainer/SubViewport/Player\") as PlayerController
+	if _tc.drink_bonus_coffee():
+		if _desk != null:
+			_desk.set_bonus_coffee_visible(false)
+		if pl != null and pl.hands != null:
+			pl.hands.play_consume_gesture(&\"coffee\")
+		_say(\"Cà phê sữa đá cậu Hậu biếu đậm đặc thiệt! Tỉnh ngủ hẳn luôn!\")
 
 func _try_smoke_cig() -> void:
 	if _tc == null:
 		return
-	_tc.smoke_cigarette()
+	var pl := get_node(\"SubViewportContainer/SubViewport/Player\") as PlayerController
+	if _tc.smoke_cigarette():
+		if pl != null and pl.hands != null:
+			pl.hands.play_consume_gesture(&\"cig\")
+	else:
+		_say(\"Cháy túi rồi, điếu Con Ngựa cuối cùng cũng hút xong. Ráng uống trà cầm cự tới sáng.\")
 
 func _run_cold_open(ftue: FtuePhone, gs: Node) -> void:
 	var fx := get_node_or_null(\"FxOverlay\")
