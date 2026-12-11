@@ -2471,6 +2471,8 @@
   "T-P8-08": {
    "attempts": 0,
    "base": "ce9655982848624392865d9b1a07b0c741d72bb1",
+   "commit": "728aa5c1eacd1f70dba1d7adf6a0ec16f85cc5a5",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2483,8 +2485,14 @@
      "at": "2026-12-11T17:42:56",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T17:42:58",
+     "commit": "728aa5c1eacd1f70dba1d7adf6a0ec16f85cc5a5",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T17:42:58",
    "last_check": {
     "at": "2026-12-11T17:42:56",
     "dir": "harness/logs/T-P8-08/1",
@@ -2495,7 +2503,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T17:28:56",
-   "status": "green"
+   "status": "integrated"
   }
  },
  "version": 2
