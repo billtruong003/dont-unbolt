@@ -1,19 +1,23 @@
 extends SceneTree
 
+const GameStateScript = preload("res://autoload/GameState.gd")
+const EventBusScript = preload("res://autoload/EventBus.gd")
+
 func _initialize() -> void:
 	await process_frame
 	var t := GdTestRunner.new()
-	var gs := root.get_node("GameState")
-	var eb := root.get_node("EventBus")
+	var gs := root.get_node("GameState") as GameStateScript
+	var eb := root.get_node("EventBus") as EventBusScript
 
 	var endings: Array[StringName] = []
 	eb.shift_ended.connect(func(eid: StringName, _s: Dictionary) -> void: endings.append(eid))
 
-	# 1. Standard 10-min decay check: 400s @ -8/min + 190s @ -12/min = -91.33 -> ~8.67
+	# 1. Standard decay still reaches critical before the 24-minute dawn.
+	gs.difficulty = &"normal"
 	gs.start_shift(&"standard", 12345)
-	for _i in range(59):
+	for _i in range(69):
 		gs.advance_time(10.0)
-	t.assert_true(gs.wakefulness > 5.0 and gs.wakefulness < 15.0, "10-min decay leaves wakefulness critical (~8.67)")
+	t.assert_true(is_equal_approx(gs.wakefulness, 8.0), "690 seconds of base decay leaves 8 wakefulness")
 	t.assert_eq(gs.wake_state, &"CRITICAL", "State is CRITICAL below 25")
 
 	# 2. Sleeper skip 30 mins (+0.5h) when wakefulness hits 0
@@ -24,7 +28,11 @@ func _initialize() -> void:
 	t.assert_eq(gs.wake_state, &"DROWSY", "State is DROWSY at 35")
 
 	# 3. 6:00 AM Dawn ending
-	gs.advance_time(20.0)
+	gs.start_shift(&"standard", 12345)
+	gs.ftue_safety_lock = true
+	gs.advance_time(1439.0)
+	t.assert_true(gs.shift_active, "The shift remains active before dawn")
+	gs.advance_time(1.0)
 	t.assert_true(endings.has(&"dawn_6am"), "6AM triggers dawn_6am ending")
 
 	# 4. Complain 100 -> madman ending

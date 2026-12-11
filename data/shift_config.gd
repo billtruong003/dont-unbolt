@@ -1,9 +1,20 @@
 class_name ShiftConfig
 extends Resource
 
-@export var shift_duration_sec: float = 600.0
+const HOUR_DURATIONS: Array[float] = [300.0, 240.0, 240.0, 240.0, 210.0, 210.0]
+const STANDARD_DURATION_SEC: float = 1440.0
+
+@export var shift_duration_sec: float = STANDARD_DURATION_SEC
 @export var fast_test_duration_sec: float = 120.0
 @export var total_hours: int = 6
+
+
+func seconds_for_hour(hour: int, fast: bool) -> float:
+	if fast:
+		return fast_test_duration_sec / float(total_hours)
+	if hour < HOUR_DURATIONS.size() and total_hours == HOUR_DURATIONS.size():
+		return HOUR_DURATIONS[hour] * shift_duration_sec / STANDARD_DURATION_SEC
+	return shift_duration_sec / float(total_hours)
 
 @export var wake_max: float = 100.0
 @export var wake_decay_per_min: float = 8.0

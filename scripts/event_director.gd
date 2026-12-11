@@ -4,9 +4,10 @@ extends Node
 const MAX_SIMULTANEOUS_EVENTS: int = 2
 const JUMPSCARE_LOCK_SEC: float = 10.0
 const MICRO_SCARE_MIN_GAP_SEC: float = 65.0
+const FIRST_VISITOR_DELAY_SEC: float = 90.0
 const SHADOW_MODEL_PATH := "res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb"
 
-var knock_cooldown: float = 16.0
+var knock_cooldown: float = FIRST_VISITOR_DELAY_SEC
 var max_observed_events: int = 0
 var drift_4am_applied: bool = false
 var pending_visitor: bool = false
@@ -60,6 +61,9 @@ func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
+			knock_cooldown = FIRST_VISITOR_DELAY_SEC
+			pending_visitor = false
+			_return_ambush_timer = -1.0
 			triggered_micro_scares.clear()
 			triggered_near_misses.clear()
 			triggered_act_peaks.clear()
@@ -168,6 +172,7 @@ func step(delta: float) -> void:
 		max_observed_events = cur_events
 
 	if gs.shift_mode == &"standard" and gs.in_game_hours < 1.0 and _ftue != null and not _ftue.completed:
+		knock_cooldown = maxf(0.0, knock_cooldown - eff_dt)
 		return
 	if _ftue != null and not _ftue.completed and gs.in_game_hours >= 1.0:
 		_ftue.finish_ftue()
@@ -196,27 +201,26 @@ func step(delta: float) -> void:
 	if gs.shift_mode != &"endless" and gs.in_game_hours >= 5.91:
 		return
 
+	knock_cooldown = maxf(0.0, knock_cooldown - eff_dt)
+	if gs.in_game_hours >= 3.15 and gs.in_game_hours <= 3.42:
+		return
+
 	if pending_visitor and not _player_in_hallway and _return_ambush_timer >= 0.0:
-		_return_ambush_timer -= delta
+		_return_ambush_timer -= eff_dt
 		if _return_ambush_timer <= 0.0:
 			_return_ambush_timer = -1.0
 			pending_visitor = false
-			if _door != null and _door.active_case.is_empty() and count_active_events() < _get_max_simultaneous():
-				_spawn_door_knock(gs)
-				var t_mult: float = float(gs.get_hourly_tension_mult()) if gs.has_method("get_hourly_tension_mult") else 1.0
-				knock_cooldown = (48.0 if gs.in_game_hours < 4.0 else 36.0) / maxf(t_mult, 0.45)
-		return
+		else:
+			return
 
 	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
-		knock_cooldown -= eff_dt
 		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
 			if _player_in_hallway:
 				pending_visitor = true
-				knock_cooldown = 4.0
 			else:
 				_spawn_door_knock(gs)
-				var t_mult2: float = float(gs.get_hourly_tension_mult()) if gs.has_method("get_hourly_tension_mult") else 1.0
-				knock_cooldown = (40.0 if gs.in_game_hours < 4.0 else 29.0) / maxf(t_mult2, 0.45)
+				var tension: float = clampf(float(gs.get_hourly_tension_mult()), 0.90, 1.18)
+				knock_cooldown = (110.0 if gs.in_game_hours < 4.0 else 86.0) / tension
 
 
 func _check_ambient_micro_scares(gs: Node) -> void:

@@ -157,8 +157,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 func get_seconds_per_hour() -> float:
 	var sd := get_node_or_null("/root/ShaderDirector")
 	var fast: bool = sd != null and sd.fast_test_mode
-	var total_sec: float = config.fast_test_duration_sec if fast else config.shift_duration_sec
-	return total_sec / float(config.total_hours)
+	return config.seconds_for_hour(int(floorf(in_game_hours)), fast)
 
 
 func collect_evidence(ev_id: StringName) -> bool:
@@ -210,32 +209,44 @@ func advance_time(delta: float) -> void:
 	var eff_delta := delta * get_effective_time_scale()
 	if eff_delta <= 0.0:
 		return
-	elapsed_real_sec += eff_delta
-	var sec_per_hour: float = get_seconds_per_hour()
-	in_game_hours += eff_delta / sec_per_hour
-
-	var new_hour: int = int(floorf(in_game_hours))
-	if new_hour != current_hour:
-		current_hour = new_hour
-		var eb := get_node_or_null("/root/EventBus")
-		if eb != null:
-			eb.hour_changed.emit(current_hour)
-		if shift_mode == &"endless":
-			save_best_record()
-
-	if shift_mode != &"endless" and in_game_hours >= float(config.total_hours):
-		end_shift(&"dawn_6am")
-		return
+	var remaining: float = eff_delta
+	var wake_loss: float = 0.0
+	while remaining > 0.0:
+		var hour: int = int(floorf(in_game_hours))
+		if shift_mode != &"endless" and hour >= config.total_hours:
+			end_shift(&"dawn_6am")
+			return
+		var seconds_per_hour: float = get_seconds_per_hour()
+		var seconds_to_boundary: float = (float(hour + 1) - in_game_hours) * seconds_per_hour
+		var consumed: float = minf(remaining, seconds_to_boundary)
+		var reached_hour: bool = remaining + 0.000001 >= seconds_to_boundary
+		in_game_hours = float(hour + 1) if reached_hour else in_game_hours + consumed / seconds_per_hour
+		elapsed_real_sec += consumed
+		remaining -= consumed
+		var decay_rate: float = config.wake_decay_4am_per_min if hour >= 4 else config.wake_decay_per_min
+		wake_loss += decay_rate * consumed / 60.0
+		if int(in_game_hours) != current_hour:
+			_publish_hour()
+		if shift_mode != &"endless" and in_game_hours >= float(config.total_hours):
+			end_shift(&"dawn_6am")
+			return
 
 	if ftue_safety_lock:
 		return
-	var base_rate_per_min: float = config.wake_decay_4am_per_min if in_game_hours >= 4.0 else config.wake_decay_per_min
 	if shift_mode == &"full_moon":
-		base_rate_per_min *= config.full_moon_decay_mult
-	base_rate_per_min *= float(get_diff_param("wake_mult", 1.0))
-	modify_wakefulness(-(base_rate_per_min / 60.0) * eff_delta, &"decay")
+		wake_loss *= config.full_moon_decay_mult
+	modify_wakefulness(-wake_loss * float(get_diff_param("wake_mult", 1.0)), &"decay")
 	if not in_hallway and fear > 0.0:
 		modify_fear(-1.1 * eff_delta, &"saferoom_calm")
+
+
+func _publish_hour() -> void:
+	current_hour = int(floorf(in_game_hours))
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.hour_changed.emit(current_hour)
+	if shift_mode == &"endless":
+		save_best_record()
 
 
 func modify_wakefulness(delta: float, _reason: StringName = &"") -> void:
