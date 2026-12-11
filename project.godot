@@ -162,6 +162,16 @@ environment/defaults/default_environment="res://environments/night_psx_env.tres"
 
 [shader_globals]
 
+psx_presentation={
+"type": "float",
+"value": 1.0
+}
+
+reduce_flashing={
+"type": "bool",
+"value": false
+}
+
 psx_snap_enabled={
 "type": "bool",
 "value": true

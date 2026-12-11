@@ -371,6 +371,9 @@ func _physics_process(delta: float) -> void:
 
 	_process_interaction(delta)
 	if camera_rig != null:
+		if gs != null:
+			var base_fov: float = {&"CRT_FOCUS": 54.0, &"PEEPHOLE": 62.0}.get(mode, 75.0 if _in_hallway else 72.0)
+			camera_rig._target_fov = gs.get_gameplay_fov(base_fov)
 		camera_rig.update_rig(delta, speed_ratio, pitch, yaw)
 	if hands != null:
 		hands.update_hands(delta, _look_frame_delta, speed_ratio, mode, panic)
@@ -382,6 +385,10 @@ func _update_flashlight_output(delta: float, panic: float) -> void:
 		return
 	_sputter_clock = fmod(_sputter_clock + delta, 60.0)
 	var grace_warning: bool = _drowned_ref != null and _drowned_ref.grace_warning_active
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.user_reduce_flashing:
+		flashlight_spot.light_energy = 4.8 * (1.0 - 0.24 * maxf(panic, 0.75 if grace_warning else 0.0))
+		return
 	var fear_dip: bool = panic > 0.0 and fmod(_sputter_clock * 3.0, 1.0) < 0.34 * panic
 	var warning_dip: bool = grace_warning and int(_sputter_clock * 24.0) % 2 == 0
 	flashlight_spot.light_energy = 0.35 if fear_dip or warning_dip else 4.8

@@ -61,6 +61,12 @@ var user_ambient_vol: float = 0.80
 var user_sfx_vol: float = 0.90
 var user_scare_vol: float = 0.90
 var user_gamma: float = 1.0
+var user_fov: float = 72.0
+var user_psx_intensity: float = 1.0
+var user_reduce_flashing: bool = false
+var user_fullscreen: bool = true
+var user_frame_cap: int = 0
+var user_vsync: bool = true
 var user_shake_enabled: bool = true
 var user_lang: StringName = &"vi"
 var shifts_played: int = 0
@@ -77,8 +83,7 @@ func _ready() -> void:
 			telemetry.name = "PlaytestTelemetry"
 			add_child(telemetry)
 			telemetry.bind(self, eb)
-	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless":
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	apply_video_settings(not OS.has_feature("editor"))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -88,6 +93,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			var cur := DisplayServer.window_get_mode()
 			var nxt := DisplayServer.WINDOW_MODE_WINDOWED if (cur == DisplayServer.WINDOW_MODE_FULLSCREEN or cur == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN) else DisplayServer.WINDOW_MODE_FULLSCREEN
 			DisplayServer.window_set_mode(nxt)
+			user_fullscreen = nxt == DisplayServer.WINDOW_MODE_FULLSCREEN
+			save_settings()
 			get_viewport().set_input_as_handled()
 
 
@@ -454,6 +461,23 @@ func set_gamma(val: float) -> void:
 	save_settings()
 
 
+func apply_video_settings(change_window: bool = true) -> void:
+	user_fov = clampf(user_fov, 60.0, 100.0)
+	user_psx_intensity = clampf(user_psx_intensity, 0.0, 1.0)
+	user_frame_cap = clampi(user_frame_cap, 0, 240)
+	Engine.max_fps = user_frame_cap
+	RenderingServer.global_shader_parameter_set(&"psx_presentation", user_psx_intensity)
+	RenderingServer.global_shader_parameter_set(&"reduce_flashing", user_reduce_flashing)
+	if DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if user_vsync else DisplayServer.VSYNC_DISABLED)
+		if change_window:
+			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if user_fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+func get_gameplay_fov(base: float) -> float:
+	return clampf(base + user_fov - 72.0, 42.0, 108.0)
+
+
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(SAVE_PATH)
@@ -463,6 +487,12 @@ func save_settings() -> void:
 	cfg.set_value("settings", "sfx_vol", user_sfx_vol)
 	cfg.set_value("settings", "scare_vol", user_scare_vol)
 	cfg.set_value("settings", "gamma", user_gamma)
+	cfg.set_value("video", "fov", user_fov)
+	cfg.set_value("video", "psx_intensity", user_psx_intensity)
+	cfg.set_value("video", "reduce_flashing", user_reduce_flashing)
+	cfg.set_value("video", "fullscreen", user_fullscreen)
+	cfg.set_value("video", "frame_cap", user_frame_cap)
+	cfg.set_value("video", "vsync", user_vsync)
 	cfg.set_value("settings", "shake", user_shake_enabled)
 	cfg.set_value("settings", "lang", String(user_lang))
 	cfg.set_value("settings", "difficulty", String(difficulty))
@@ -487,6 +517,12 @@ func load_settings() -> void:
 		user_sfx_vol = float(cfg.get_value("settings", "sfx_vol", 0.90))
 		user_scare_vol = float(cfg.get_value("settings", "scare_vol", 0.90))
 		user_gamma = float(cfg.get_value("settings", "gamma", 1.0))
+		user_fov = float(cfg.get_value("video", "fov", 72.0))
+		user_psx_intensity = float(cfg.get_value("video", "psx_intensity", 1.0))
+		user_reduce_flashing = bool(cfg.get_value("video", "reduce_flashing", false))
+		user_fullscreen = bool(cfg.get_value("video", "fullscreen", true))
+		user_frame_cap = int(cfg.get_value("video", "frame_cap", 0))
+		user_vsync = bool(cfg.get_value("video", "vsync", true))
 		user_shake_enabled = bool(cfg.get_value("settings", "shake", true))
 		var saved_lang := StringName(str(cfg.get_value("settings", "lang", "vi")))
 		user_lang = &"en" if saved_lang == &"en" else &"vi"

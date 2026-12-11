@@ -87,6 +87,7 @@ func _ready() -> void:
 		)
 	_build_sketch_sliders()
 	mount_controls_button(_settings_box)
+	mount_video_button(_settings_box)
 	_sketch_canvas.draw.connect(_draw_menu_sketches)
 
 	%BtnStandard.pressed.connect(func() -> void: _launch(&"standard", false))
@@ -327,22 +328,104 @@ func open_settings(open_flag: bool) -> void:
 	_sketch_canvas.queue_redraw()
 
 
+static func mount_video_button(holder: Control) -> void:
+	_mount_settings_button(holder, "VideoOptions", &"SET_VIDEO", _open_video_window)
+
+
 static func mount_controls_button(holder: Control) -> void:
+	_mount_settings_button(holder, "ControlsOptions", &"SET_CONTROLS", _open_controls_window)
+
+
+static func _mount_settings_button(holder: Control, node_name: String, label_key: StringName, open_window: Callable) -> void:
 	var loc := holder.get_node_or_null("/root/Loc")
 	if loc == null:
 		return
 	var button := Button.new()
-	button.name = "ControlsOptions"
-	button.text = loc.t(&"SET_CONTROLS")
+	button.name = node_name
+	button.text = loc.t(label_key)
 	SketchUi.style_text_button(button, 15)
 	holder.add_child(button)
-	button.pressed.connect(func() -> void: _open_controls_window(button))
+	button.pressed.connect(open_window.bind(button))
 	var bus := holder.get_node_or_null("/root/EventBus")
 	if bus != null:
 		bus.locale_changed.connect(func(_lang: StringName) -> void:
 			if is_instance_valid(button):
-				button.text = loc.t(&"SET_CONTROLS")
+				button.text = loc.t(label_key)
 		)
+
+
+static func _open_video_window(origin: Button) -> void:
+	var loc := origin.get_node_or_null("/root/Loc")
+	var gs := origin.get_node_or_null("/root/GameState")
+	if loc == null or gs == null:
+		return
+	var dialog := AcceptDialog.new()
+	dialog.name = "VideoSettings"
+	dialog.title = loc.t(&"SET_VIDEO")
+	dialog.ok_button_text = loc.t(&"MENU_CLOSE")
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	var items := VBoxContainer.new()
+	items.custom_minimum_size.x = 420.0
+	items.add_theme_constant_override("separation", 7)
+	dialog.add_child(items)
+	origin.add_child(dialog)
+	_add_range_option(items, loc.t(&"SET_FOV"), 60.0, 100.0, 1.0, gs.user_fov, func(value: float) -> void:
+		gs.user_fov = value
+		_commit_video(gs, false)
+	)
+	_add_range_option(items, loc.t(&"SET_PSX_STRENGTH"), 0.0, 1.0, 0.05, gs.user_psx_intensity, func(value: float) -> void:
+		gs.user_psx_intensity = value
+		_commit_video(gs, false)
+	)
+	_add_control_option(items, loc.t(&"SET_REDUCE_FLASH"), gs.user_reduce_flashing, func(value: bool) -> void:
+		gs.user_reduce_flashing = value
+		_commit_video(gs, false)
+	)
+	_add_control_option(items, loc.t(&"SET_FULLSCREEN"), gs.user_fullscreen, func(value: bool) -> void:
+		gs.user_fullscreen = value
+		_commit_video(gs, true)
+	)
+	_add_control_option(items, loc.t(&"SET_VSYNC"), gs.user_vsync, func(value: bool) -> void:
+		gs.user_vsync = value
+		_commit_video(gs, false)
+	)
+	var fps_label := Label.new()
+	fps_label.text = loc.t(&"SET_FPS_CAP")
+	items.add_child(fps_label)
+	var limit := OptionButton.new()
+	for fps: int in [0, 30, 60, 90, 120, 144, 240]:
+		limit.add_item(loc.t(&"SET_FPS_UNLIMITED") if fps == 0 else str(fps), fps)
+		if fps == gs.user_frame_cap:
+			limit.select(limit.item_count - 1)
+	items.add_child(limit)
+	limit.item_selected.connect(func(index: int) -> void:
+		gs.user_frame_cap = limit.get_item_id(index)
+		_commit_video(gs, false)
+	)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+static func _add_range_option(items: VBoxContainer, caption: String, low: float, high: float, step: float, initial: float, update: Callable) -> void:
+	var label := Label.new()
+	label.text = "%s   %s" % [caption, initial]
+	items.add_child(label)
+	var range_slider := HSlider.new()
+	range_slider.min_value = low
+	range_slider.max_value = high
+	range_slider.step = step
+	range_slider.value = initial
+	items.add_child(range_slider)
+	range_slider.value_changed.connect(func(value: float) -> void:
+		label.text = "%s   %s" % [caption, value]
+		update.call(value)
+	)
+
+
+static func _commit_video(gs: Node, change_window: bool) -> void:
+	gs.apply_video_settings(change_window)
+	gs.save_settings()
 
 
 static func _open_controls_window(origin: Button) -> void:

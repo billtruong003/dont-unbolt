@@ -1,5 +1,8 @@
 shader_type canvas_item;
 
+global uniform float psx_presentation;
+global uniform bool reduce_flashing;
+
 uniform bool post_enabled = true;
 uniform float color_depth : hint_range(4.0, 256.0) = 36.0;
 uniform float dither_strength : hint_range(0.0, 2.0) = 0.30;
@@ -80,8 +83,13 @@ void fragment() {
 		ivec2 px = ivec2(mod(logical_px, 4.0));
 		float bayer_val = BAYER[px.y * 4 + px.x] - 0.5;
 		float grain = (hash12(logical_px + vec2(TIME * 23.0, TIME * 13.0)) - 0.5) * grain_strength;
+		if (reduce_flashing) {
+			grain = 0.0;
+		}
 		vec3 quant = graded + (bayer_val * dither_strength) / max(color_depth, 1.0) + grain;
-		col.rgb = clamp(floor(quant * color_depth + 0.5) / color_depth, 0.0, 1.0);
+		vec3 rendered = clamp(floor(quant * color_depth + 0.5) / color_depth, 0.0, 1.0);
+		vec3 neutral = pow(max(col.rgb, vec3(0.0)), vec3(1.0 / max(gamma_val, 0.5)));
+		col.rgb = mix(neutral, rendered, psx_presentation);
 	}
 	COLOR = col;
 }

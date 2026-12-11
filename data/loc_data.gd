@@ -17,6 +17,14 @@ const LEGACY_PROMPT_KEYS := {
 }
 
 const STRINGS := {
+	&"SET_VIDEO": {&"vi": "HÌNH ẢNH VÀ MÀN HÌNH", &"en": "GRAPHICS AND DISPLAY"},
+	&"SET_FOV": {&"vi": "Góc nhìn", &"en": "Field of view"},
+	&"SET_PSX_STRENGTH": {&"vi": "Cường độ hiệu ứng PSX", &"en": "PSX effect intensity"},
+	&"SET_REDUCE_FLASH": {&"vi": "Giảm hiệu ứng nhấp nháy", &"en": "Reduce flashing effects"},
+	&"SET_FULLSCREEN": {&"vi": "Toàn màn hình", &"en": "Fullscreen"},
+	&"SET_VSYNC": {&"vi": "Đồng bộ khung hình", &"en": "Vertical sync"},
+	&"SET_FPS_CAP": {&"vi": "Giới hạn khung hình", &"en": "Frame rate limit"},
+	&"SET_FPS_UNLIMITED": {&"vi": "Không giới hạn", &"en": "Unlimited"},
 	&"SET_CONTROLS": {&"vi": "ĐIỀU KHIỂN", &"en": "CONTROLS"},
 	&"SET_INVERT_Y": {&"vi": "Đảo trục nhìn dọc", &"en": "Invert vertical look"},
 	&"SET_TOGGLE_SPRINT": {&"vi": "Bấm để bật hoặc tắt chạy nhanh", &"en": "Toggle sprint"},
