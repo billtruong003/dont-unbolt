@@ -110,5 +110,23 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p9_final", expect="ALL_QUALITY_GATES_PASS")),
       ]),
 
-    gate_task("P9", 5, "Full regression P1..P9 + 3D Spatial Audio + Slow-Burn Pacing & 3-Layer Onboarding + 12 Evidence Collection + Gaze-Triggered Jumpscares 100% PASS — Bill choi thu va duyet!"),
+    T("T-P9-05", "Interactive Haunted MainMenu: Subtle Mouse Parallax, Ceiling Crawler, Red-Flicker Eyeless Face & Doorway Peek", "P9", 5, "S",
+      deps=["T-P9-04"],
+      new=[
+          "tests/test_p9_menu_hauntings.gd",
+          "tools/capture_p9_menu_haunt.gd",
+      ],
+      owns=[
+          "scripts/main_menu.gd",
+          "scenes/main_menu.tscn",
+      ],
+      work="Nang cap MainMenu tro nen song dong & am anh tinh te (khong jumpscare/khong het): them Mouse Parallax nhe cho MenuCam; them 3 su kien ma luot qua khi o menu lau (bong Crawler du tran nha bo ngang qua bong toi; den tuyp nhay do 0.22s lo guong mat khong mat nhin thang ong kinh roi bien mat; bong Co Thuy lap lo mep cua xa); kiem chung unit test & chup Contact Sheet 4 khung qa_artifacts/sheet_P9_MENU_HAUNT.png.",
+      criteria=[
+          C("Interactive Haunted MainMenu Unit Test PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p9_menu_hauntings.gd"], name="test_p9_05_menu", expect="PASS:")),
+          C("Regression P8 Retro UI PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p8_retro_ui.gd"], name="test_p9_05_p8ui", expect="PASS:")),
+      ]),
+
+    gate_task("P9", 6, "Full regression P1..P9 + 3D Spatial Audio + Slow-Burn Pacing & 3-Layer Onboarding + 12 Evidence Collection + Gaze-Triggered Jumpscares + Haunted Menu 100% PASS — Bill choi thu va duyet!"),
 ]
