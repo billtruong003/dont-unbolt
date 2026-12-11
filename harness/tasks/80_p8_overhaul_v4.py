@@ -197,5 +197,26 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p8_final", expect="ALL_QUALITY_GATES_PASS")),
       ]),
 
-    gate_task("P8", 9, "Full regression P1..P8 + Retro Sketch UI/Intro/Endings + Real Horror Audio + Incense Puddle + 6-Hr Story 100% PASS — Bill choi thu va duyet!"),
+    T("T-P8-09", "Distinct Slab-Serif Horror Title Font on MainMenu & Self-Explanatory Discipline Logbook on NoteOverlay", "P8", 9, "S",
+      deps=["T-P8-08"],
+      new=[
+          "assets/fonts/horror_title_typewriter.ttf",
+      ],
+      owns=[
+          "scripts/sketch_ui.gd",
+          "scripts/main_menu.gd",
+          "scenes/main_menu.tscn",
+          "scripts/note_overlay.gd",
+          "tests/test_p8_retro_ui.gd",
+          "tools/capture_p8_overhaul.gd",
+      ],
+      work="Tach rieng font tieu de TỌA ĐỘ ÂM / NEGATIVE COORDINATE tren MainMenu sang font slab-serif may danh chu ho so dieu tra co dien (AmericanTypewriter-Semibold full dau Tieng Viet) kem bong do VHS & gach doi but do rieng biet; viet lai phan Ky Luat Ca Truc tren NoteOverlay ro nghia 100% (bo chu [ SẠCH ] kho hieu, ghi ro Muc Ky Luat Ca Truc 0/3 lan bi cu dan phan anh — du 3 loi bi sa thai, kem o danh dau ro rang va thanh ngan Nhat Ky Ham B1).",
+      criteria=[
+          C("Distinct MainMenu Title Font & Clarified NoteOverlay Discipline Logbook Test PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p8_retro_ui.gd"], name="test_p8_09_ui", expect="PASS:")),
+          C("Regression P6 UI & NoteOverlay PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p6_ui_voice.gd"], name="test_p8_09_p6ui", expect="PASS:")),
+      ]),
+
+    gate_task("P8", 10, "Full regression P1..P8 + Retro Sketch UI/Intro/Endings + Real Horror Audio + Incense Puddle + 6-Hr Story 100% PASS — Bill choi thu va duyet!"),
 ]

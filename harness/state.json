@@ -2518,6 +2518,20 @@
    "posts": 1,
    "started_at": "2026-12-11T17:28:56",
    "status": "integrated"
+  },
+  "T-P8-09": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P8-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
   }
  },
  "version": 2
