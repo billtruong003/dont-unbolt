@@ -104,10 +104,13 @@ func present_case(case_data: Dictionary) -> void:
 		if _npc_actor != null:
 			_npc_actor.show_npc(npc.model_path, anim, layer_mask)
 		var dlg := str(case_data.get("dialogue_override", npc.dialogue))
+		var loc := get_node_or_null("/root/Loc")
+		var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
+		var sp_name := npc.get_name_localized(is_en)
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.door_knock_started.emit(case_data)
-			eb.voice_requested.emit(npc.display_name, dlg, VisualVoiceBox.P0_CRITICAL, &"", 6.5)
+			eb.voice_requested.emit(sp_name, dlg, VisualVoiceBox.P0_CRITICAL, &"", 6.5)
 
 
 func _on_peephole_interacted(actor: Node) -> void:
@@ -305,8 +308,15 @@ func set_door_open(open_state: bool) -> void:
 
 func _play_real_visitor_greeting_and_leave(seq: int, npc: NpcProfile) -> void:
 	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
+	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
 	if eb != null and npc != null:
-		eb.voice_requested.emit(npc.display_name, _get_thank_line(npc.npc_id), VisualVoiceBox.P0_CRITICAL, &"", 3.6)
+		var line_txt := _get_thank_line(npc.npc_id)
+		if LocStoryData.POST_OPEN_VOICE.has(npc.npc_id):
+			var lore_arr: Array = LocStoryData.POST_OPEN_VOICE[npc.npc_id]
+			if lore_arr.size() >= 3:
+				line_txt = str(lore_arr[2] if is_en else lore_arr[1])
+		eb.voice_requested.emit(npc.get_name_localized(is_en), line_txt, VisualVoiceBox.P0_CRITICAL, &"", 5.2)
 	await get_tree().create_timer(1.35).timeout
 	if _case_seq_id != seq:
 		return

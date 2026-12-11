@@ -11,6 +11,8 @@ var max_observed_events: int = 0
 var drift_4am_applied: bool = false
 var pending_visitor: bool = false
 var dead_phone_armed: bool = false
+var dead_phone_kind: StringName = &"anomaly"
+var ch0_broadcast_fired: bool = false
 var room_light_on: bool = true
 var triggered_micro_scares: Dictionary = {}
 
@@ -58,6 +60,8 @@ func _ready() -> void:
 		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
 			triggered_micro_scares.clear()
 			dead_phone_armed = false
+			dead_phone_kind = &"anomaly"
+			ch0_broadcast_fired = false
 			_micro_scare_cooldown = 35.0
 		)
 		eb.jumpscare_requested.connect(func(_e: StringName, fatal: bool) -> void:
@@ -159,6 +163,10 @@ func step(delta: float) -> void:
 		if _radar != null:
 			_radar.apply_4am_drift()
 
+	if gs.in_game_hours >= 2.20 and gs.in_game_hours <= 2.85 and not triggered_micro_scares.has(&"ms07_tuan_bait_call"):
+		trigger_micro_scare(&"ms07_tuan_bait_call")
+	if gs.in_game_hours >= 3.52 and not ch0_broadcast_fired:
+		trigger_ch0_basement_broadcast()
 	_check_ambient_micro_scares(gs)
 
 	# Final pre-dawn calm window (5:55 AM -> 6:00 AM)
@@ -215,11 +223,30 @@ func trigger_micro_scare(ms_id: StringName) -> bool:
 			_run_ms01_shadow(eb)
 		&"ms02_dead_phone_bell":
 			dead_phone_armed = true
+			dead_phone_kind = &"anomaly"
 			_dead_phone_window = 14.0
 			if audio != null:
 				audio.play_sfx(&"phone_ring", -2.0)
 			if eb != null:
-				eb.voice_requested.emit("Bảo Vệ", "Chuông điện thoại bàn vừa gõ một tiếng... Khoan, dây điện thoại đứt từ 1 giờ sáng rồi mà?!", VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
+				var loc := get_node_or_null("/root/Loc")
+				var pmsg: String = str(loc.tr_pair(
+					"Chuông điện thoại bàn vừa gõ một tiếng... Khoan, dây điện thoại đứt từ 1 giờ sáng rồi mà?!",
+					"The desk phone just rang once... Wait, that phone line went dead at 1 AM?!"
+				)) if loc != null else "Chuông điện thoại bàn vừa gõ một tiếng... Khoan, dây điện thoại đứt từ 1 giờ sáng rồi mà?!"
+				eb.voice_requested.emit("Bảo Vệ", pmsg, VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
+		&"ms07_tuan_bait_call":
+			dead_phone_armed = true
+			dead_phone_kind = &"tuan_bait"
+			_dead_phone_window = 18.0
+			if audio != null:
+				audio.play_sfx(&"phone_ring", -1.0)
+			if eb != null:
+				var loc2 := get_node_or_null("/root/Loc")
+				var bmsg: String = str(loc2.tr_pair(
+					"Điện thoại đứt dây lại tự reo kìa... Sao tiếng chuông nghẹt như vọng lên từ dưới nước vậy?!",
+					"The severed desk phone is ringing again... Why does the bell sound muffled underwater?!"
+				)) if loc2 != null else "Điện thoại đứt dây lại tự reo kìa..."
+				eb.voice_requested.emit("Bảo Vệ", bmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 		&"ms03_crt_reflection":
 			_run_ms03_crt_reflection(audio, eb)
 		&"ms04_door_slam_behind":
@@ -238,13 +265,55 @@ func answer_dead_phone() -> bool:
 		return false
 	dead_phone_armed = false
 	var audio := get_node_or_null("/root/AudioSynth")
+	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
+	if dead_phone_kind == &"tuan_bait":
+		if audio != null:
+			audio.play_sfx(&"puddle_bubble", 0.0)
+			audio.play_sfx(&"ghost_whisper", -2.0)
+		if _social != null:
+			_social.force_next_fake = true
+		if eb != null:
+			var spk: String = str(loc.tr_pair("Giọng Anh Tuấn (Nghẹt Nước)", "Tuan's Voice (Waterlogged)")) if loc != null else "Giọng Anh Tuấn (Nghẹt Nước)"
+			var lne: String = str(loc.tr_pair(
+				"...khụ... Chú em ơi anh Tuấn để quên chìa khóa trong ngăn bàn... Lát anh gõ cửa mở lẹ cho anh vô, khỏi cần soi kênh CH-2 nghen... *ục... ục...*",
+				"...cough... Kid, it's Tuan, left my keys in the drawer... When I knock in a minute just unbolt the door fast, don't check CH-2... *gurgle...*"
+			)) if loc != null else "...khụ... Chú em ơi lát anh gõ cửa mở lẹ cho anh vô, khỏi cần soi CH-2 nghen..."
+			eb.voice_requested.emit(spk, lne, VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 5.8)
+		return true
 	if audio != null:
 		audio.play_sfx(&"wet_footstep", -1.0)
 		audio.play_sfx(&"wooden_moktak", -3.0)
-	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		eb.voice_requested.emit("Đường Dây Chết", "... khò... cốc... cốc...", VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 2.8)
+		var spk2: String = str(loc.tr_pair("Đường Dây Chết", "Dead Line")) if loc != null else "Đường Dây Chết"
+		eb.voice_requested.emit(spk2, "... khò... cốc... cốc...", VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 2.8)
 	return true
+
+
+func trigger_ch0_basement_broadcast() -> void:
+	if ch0_broadcast_fired:
+		return
+	ch0_broadcast_fired = true
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx_varied(&"neg_coord_screech", -2.0, 0.86, 0.96)
+		audio.play_sfx(&"ghost_whisper", -1.0)
+	if _radar != null:
+		_radar.glitch_timer = maxf(_radar.glitch_timer, 4.5)
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("unlock_lore"):
+		gs.unlock_lore(&"LORE_SV_BK")
+	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
+	if eb != null:
+		if eb.has_signal("ch0_broadcast_started"):
+			eb.ch0_broadcast_started.emit(true)
+		var spk: String = str(loc.tr_pair("KÊNH ÂM CH-0 [-13.4 MHz]", "CHANNEL CH-0 [-13.4 MHz]")) if loc != null else "KÊNH ÂM CH-0 [-13.4 MHz]"
+		var msg: String = str(loc.tr_pair(
+			"03:33 AM — Màn hình CRT tự nhảy sang tín hiệu HẦM B1: Dưới làn nước đen ngập tới trần, bóng một người mặc áo bảo vệ đang đứng úp mặt vào vách bê tông bị trám kín!",
+			"03:33 AM — The CRT jumps on its own to BASEMENT B1: Beneath ceiling-high black floodwater, a figure in a guard uniform stands facing the sealed concrete wall!"
+		)) if loc != null else "03:33 AM — Tín hiệu HẦM B1 hiện bóng người mặc áo bảo vệ dưới làn nước đen!"
+		eb.voice_requested.emit(spk, msg, VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 6.2)
 
 
 func _run_ms01_shadow(eb: Node) -> void:

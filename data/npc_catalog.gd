@@ -8,6 +8,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n1 := NpcProfile.new()
 	n1.npc_id = &"di_nam"
 	n1.display_name = "Dì Năm"
+	n1.display_name_en = "Auntie Nam (Rm 102)"
 	n1.cam_channel = 4
 	n1.model_path = "res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb"
 	n1.dialogue_variants = PackedStringArray([
@@ -16,6 +17,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Chú trực đêm còn thức hôn? Mở cửa cho dì xin ba cây nhang ra cắm lại bàn thiên dưới gầm cầu thang cho ấm chỗ...",
 	])
 	n1.dialogue = n1.dialogue_variants[0]
+	n1.dialogue_variants_en = PackedStringArray([
+		"Guard son, cold wind blew out the Earth God incense under the stairs... Unbolt the door and lend Auntie a lighter to relight it...",
+		"Son, it's Auntie Nam from 102... The stairwell shrine went pitch dark with zero smoke, let me borrow matches for a moment.",
+		"Still awake on night watch? Open up so Auntie can light three fresh incense sticks over the old stairwell slab...",
+	])
 	n1.real_evidence_text = "CH-4: Bát hương đang tối/tắt, không có ai ở miếu; CH-2 thấy bóng lưng Dì Năm."
 	n1.fake_evidence_text = "CH-4: Nhang vẫn đang cháy sáng rực!"
 	n1.doppelganger_text = "CH-4: Thấy chính Dì Năm thứ hai vẫn đang đứng khấn ở miếu!"
@@ -25,6 +31,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n2 := NpcProfile.new()
 	n2.npc_id = &"hoang_gymer"
 	n2.display_name = "Hoàng Gymer"
+	n2.display_name_en = "Hoang (Gym Regular)"
 	n2.cam_channel = 3
 	n2.model_path = "res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb"
 	n2.dialogue_variants = PackedStringArray([
@@ -33,6 +40,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Ông anh còn thức không? Cho em mượn cây móc lấy lại cái bình shaker xanh rớt bên khu phơi đồ chút xíu!",
 	])
 	n2.dialogue = n2.dialogue_variants[0]
+	n2.dialogue_variants_en = PackedStringArray([
+		"Bro! Dropped my neon shaker bottle out on the laundry deck after a late workout—unbolt the door and lend me the spare key!",
+		"Hey guard bro, help me out! My blue gym bottle rolled right under the 3rd-floor drying rack!",
+		"Still up man? Let me grab the hook pole to fish my shaker bottle off the laundry balcony real quick!",
+	])
 	n2.real_evidence_text = "CH-3: Bình shaker xanh nằm rõ dưới sàn cạnh giàn phơi; CH-2 có bóng lưng."
 	n2.fake_evidence_text = "CH-3: Sàn sân phơi trống trơn, không có bình shaker nào!"
 	n2.doppelganger_text = "CH-3: Có quái vật bám trên trần sân phơi!"
@@ -42,6 +54,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n3 := NpcProfile.new()
 	n3.npc_id = &"chi_lan"
 	n3.display_name = "Chị Lan"
+	n3.display_name_en = "Ms. Lan (Rm 404)"
 	n3.cam_channel = 3
 	n3.model_path = "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 	n3.dialogue_variants = PackedStringArray([
@@ -50,6 +63,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Có ai trong phòng trực không?! Đèn trên sân phơi đồ chớp tắt tối thui rồi chú ơi, mở chốt cho chị báo chút việc!",
 	])
 	n3.dialogue = n3.dialogue_variants[0]
+	n3.dialogue_variants_en = PackedStringArray([
+		"Guard! The tube light on our laundry deck started arcing and flickering wildly—please open up and spare a replacement bulb...",
+		"Please open the door, it's Lan from 404... The laundry corridor light has been shorting out nonstop, I'm terrified...",
+		"Anyone in the booth?! The 3rd-floor laundry light keeps strobing in the dark—let me report this quick!",
+	])
 	n3.real_evidence_text = "CH-3: Đèn sân phơi đang chớp tắt liên tục thật; CH-2 có bóng lưng áo đỏ."
 	n3.fake_evidence_text = "CH-3: Đèn sân phơi vẫn sáng trưng êm ru không hề chớp!"
 	n3.doppelganger_text = "CH-3: Quái vật Crawler đang bám ngược trên trần nhà!"
@@ -59,6 +77,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n4 := NpcProfile.new()
 	n4.npc_id = &"anh_hau"
 	n4.display_name = "Anh Hậu Shipper"
+	n4.display_name_en = "Hau (Late-Night Delivery)"
 	n4.cam_channel = 1
 	n4.model_path = "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
 	n4.dialogue_variants = PackedStringArray([
@@ -67,6 +86,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Mở cửa cho thằng Hậu giao lẹ đơn đồ ăn khuya anh ruột ơi, xe Dream còn dựng ngay cổng rào sắt nè!",
 	])
 	n4.dialogue = n4.dialogue_variants[0]
+	n4.dialogue_variants_en = PackedStringArray([
+		"Big bro, buzz me in to run a broken-rice box up to the 3rd floor—parked my Dream motorbike right under the CH-1 gate lamp!",
+		"Night guard! Late porridge order for Room 204—my bike and white delivery box are sitting right outside the iron gate on CH-1!",
+		"Unbolt the latch for Hau real quick bro, hot supper delivery—my Dream bike's idling right at the front gate!",
+	])
 	n4.real_evidence_text = "CH-1: Xe Dream dựng ở cổng có hộp đồ ăn trắng trên yên."
 	n4.fake_evidence_text = "CH-1: Cổng sắt nhà xe trống không, không có chiếc xe máy nào!"
 	n4.doppelganger_text = "CH-1: Có bóng đen đứng sừng sững sát cạnh xe máy!"
@@ -76,6 +100,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n5 := NpcProfile.new()
 	n5.npc_id = &"chu_tu"
 	n5.display_name = "Chú Tư Xe Ôm"
+	n5.display_name_en = "Uncle Tu (Moto-Taxi)"
 	n5.cam_channel = 1
 	n5.model_path = "res://assets/models_v4/npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb"
 	n5.dialogue_variants = PackedStringArray([
@@ -84,6 +109,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Cậu bảo vệ còn thức không? Chú Tư đầu hẻm mới đậu xe ngoài cổng nè, cho chú xin ly nước ấm với!",
 	])
 	n5.dialogue = n5.dialogue_variants[0]
+	n5.dialogue_variants_en = PackedStringArray([
+		"Kid, it's Uncle Tu after my last fare—parked my Dream bike at the garage gate, let me plug my battery in to charge a bit!",
+		"Open the latch for Uncle Tu, freezing rain tonight—my motorbike is parked right beside the CH-1 gate bars!",
+		"Still awake in there kid? Uncle Tu from the alley corner just pulled up outside the gate—spare a cup of hot tea!",
+	])
 	n5.real_evidence_text = "CH-1: Chiếc xe Dream của Chú Tư đang đậu ngay cổng sắt."
 	n5.fake_evidence_text = "CH-1: Ngoài cổng sắt trống trơn không thấy xe Dream của Chú Tư!"
 	n5.doppelganger_text = "CH-1: Có bóng đen dị thường đứng cạnh xe ngoài cổng!"
@@ -93,6 +123,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n6 := NpcProfile.new()
 	n6.npc_id = &"em_minh"
 	n6.display_name = "Em Minh Sinh Viên"
+	n6.display_name_en = "Minh (Room 308 Student)"
 	n6.cam_channel = 3
 	n6.model_path = "res://assets/models_v4/npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb"
 	n6.dialogue_variants = PackedStringArray([
@@ -101,6 +132,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Chú bảo vệ ơi, cho con mượn chìa khóa lên sân phơi lấy đồ với cái bình nước để dưới chân giàn phơi hồi tối ạ!",
 	])
 	n6.dialogue = n6.dialogue_variants[0]
+	n6.dialogue_variants_en = PackedStringArray([
+		"Excuse me sir, it's Minh from Room 308! Left my blue water bottle by the laundry rack—could I borrow the deck key please?",
+		"Please open up for a second, cramming for exams and left my bottle down on the CH-3 laundry floor!",
+		"Sir, could I borrow the key to grab my laundry and the water bottle sitting under the drying rack?",
+	])
 	n6.real_evidence_text = "CH-3: Có bình nước nằm dưới sàn cạnh giàn phơi đồ, trần nhà bình thường."
 	n6.fake_evidence_text = "CH-3: Sàn sân phơi sạch trơn không hề có bình nước nào!"
 	n6.doppelganger_text = "CH-3: Thấy quái vật bám ngược trên trần sân phơi!"
@@ -110,6 +146,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n7 := NpcProfile.new()
 	n7.npc_id = &"sv_bach_khoa"
 	n7.display_name = "Nam SV Bách Khoa"
+	n7.display_name_en = "Nam (Polytech Student)"
 	n7.cam_channel = 4
 	n7.model_path = "res://assets/models_v4/npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb"
 	n7.dialogue_variants = PackedStringArray([
@@ -118,6 +155,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 		"Anh trực ca đêm ơi, ngoài hốc miếu thờ cầu thang gió thổi tắt sạch nhang đèn rồi, mở cửa em phụ thắp lại cho đỡ rợn!",
 	])
 	n7.dialogue = n7.dialogue_variants[0]
+	n7.dialogue_variants_en = PackedStringArray([
+		"Hey guard bro, Nam from 2nd floor getting back from lab—noticed the stairwell shrine incense on CH-4 went stone cold!",
+		"Bro open up so I can borrow a screwdriver! Also heads-up: the stairwell altar incense on CH-4 completely burned out!",
+		"Night watch! Drafts snuffed out every stick of incense at the stairwell shrine—let me help relight it before things get weird!",
+	])
 	n7.real_evidence_text = "CH-4: Bát hương miếu thờ đang tắt lửa đúng như lời báo, không có bóng lạ."
 	n7.fake_evidence_text = "CH-4: Lửa nhang trên bàn thờ vẫn đang đỏ rực!"
 	n7.doppelganger_text = "CH-4: Có một bóng người đứng bất động quay lưng ngay trước bàn thờ!"
@@ -142,7 +184,17 @@ static func get_pool_rules() -> Array[NightRule]:
 	for d in defs:
 		var r := NightRule.new()
 		r.rule_id = d[0]
-		r.text = d[1]
+		if LocStoryData.STRINGS.has(r.rule_id):
+			var entry: Dictionary = LocStoryData.STRINGS[r.rule_id]
+			var is_en := false
+			var ml := Engine.get_main_loop() as SceneTree
+			if ml != null and ml.root != null:
+				var loc := ml.root.get_node_or_null("Loc")
+				if loc != null and loc.has_method("is_en"):
+					is_en = bool(loc.is_en())
+			r.text = str(entry.get(&"en" if is_en else &"vi", d[1]))
+		else:
+			r.text = d[1]
 		out.append(r)
 	return out
 
@@ -150,6 +202,13 @@ static func get_pool_rules() -> Array[NightRule]:
 static func get_sleeper_rule() -> NightRule:
 	var r := NightRule.new()
 	r.rule_id = &"RULE_SLEEPER_CURSE"
-	r.text = "Nó đã lẻn vào lúc mày ngủ. Kẻ gõ cửa tiếp theo CHẮC CHẮN LÀ GIẢ."
+	var entry: Dictionary = LocStoryData.STRINGS.get(&"RULE_SLEEPER_CURSE", {})
+	var is_en := false
+	var ml := Engine.get_main_loop() as SceneTree
+	if ml != null and ml.root != null:
+		var loc := ml.root.get_node_or_null("Loc")
+		if loc != null and loc.has_method("is_en"):
+			is_en = bool(loc.is_en())
+	r.text = str(entry.get(&"en" if is_en else &"vi", "Nó đã lẻn vào lúc mày ngủ. Kẻ gõ cửa tiếp theo CHẮC CHẮN LÀ GIẢ."))
 	r.is_sleeper_curse = true
 	return r

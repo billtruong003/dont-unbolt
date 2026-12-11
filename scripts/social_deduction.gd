@@ -80,8 +80,13 @@ func is_npc_forbidden(npc_id: StringName, hour: float, dp1_on: bool, dp2_on: boo
 
 
 func _pick_dialogue(npc: NpcProfile) -> String:
-	if npc.dialogue_variants.size() > 0:
-		return npc.dialogue_variants[_rng.randi_range(0, npc.dialogue_variants.size() - 1)]
+	var is_en := false
+	var loc := get_node_or_null("/root/Loc")
+	if loc != null and loc.has_method("is_en"):
+		is_en = bool(loc.is_en())
+	var pool: PackedStringArray = npc.get_dialogues_localized(is_en)
+	if pool.size() > 0:
+		return pool[_rng.randi_range(0, pool.size() - 1)]
 	return npc.dialogue
 
 
@@ -145,6 +150,15 @@ func resolve_decision(case_data: Dictionary, opened: bool, dm: DefenseManager = 
 	if opened:
 		if is_real and npc != null:
 			_apply_reward(npc.reward_id, gs, dm)
+			if gs != null:
+				if "real_residents_helped" in gs:
+					gs.real_residents_helped += 1
+				if LocStoryData.POST_OPEN_VOICE.has(npc.npc_id):
+					var info: Array = LocStoryData.POST_OPEN_VOICE[npc.npc_id]
+					if info.size() > 0 and gs.has_method("unlock_lore"):
+						gs.unlock_lore(info[0] as StringName)
+				if float(gs.in_game_hours) >= 4.0 and int(gs.real_residents_helped) >= 3 and gs.has_method("unlock_lore"):
+					gs.unlock_lore(&"LORE_MUDDY_LOG")
 		elif not is_real and eb != null:
 			eb.jumpscare_requested.emit(&"mimic", true)
 	else:
