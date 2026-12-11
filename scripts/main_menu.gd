@@ -389,10 +389,13 @@ static func _mount_settings_button(holder: Control, node_name: String, label_key
 	button.pressed.connect(open_window.bind(button))
 	var bus := holder.get_node_or_null("/root/EventBus")
 	if bus != null:
-		bus.locale_changed.connect(func(_lang: StringName) -> void:
-			if is_instance_valid(button):
-				button.text = loc.t(label_key)
-		)
+		var refresh_text := func(_lang: StringName) -> void:
+			button.text = loc.t(label_key)
+		bus.locale_changed.connect(refresh_text)
+		var disconnect_refresh := func() -> void:
+			if is_instance_valid(bus) and bus.locale_changed.is_connected(refresh_text):
+				bus.locale_changed.disconnect(refresh_text)
+		button.tree_exiting.connect(disconnect_refresh, CONNECT_ONE_SHOT)
 
 
 static func _open_video_window(origin: Button) -> void:

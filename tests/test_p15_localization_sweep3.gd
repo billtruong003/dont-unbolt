@@ -42,6 +42,19 @@ func _initialize() -> void:
 	t.assert_eq(caption._label.text, "Điện thoại reo", "Sound caption renders in Vietnamese")
 	loc.set_lang(&"en")
 	t.assert_eq(caption._label.text, "Phone rings", "The active sound caption hot-swaps to English")
+	var bus := root.get_node("EventBus")
+	var initial_connections: int = bus.locale_changed.get_connections().size()
+	var holder := VBoxContainer.new()
+	root.add_child(holder)
+	MainMenu.mount_controls_button(holder)
+	MainMenu.mount_video_button(holder)
+	MainMenu.mount_accessibility_button(holder)
+	loc.set_lang(&"vi")
+	t.assert_eq(holder.get_node("ControlsOptions").text, loc.t(&"SET_CONTROLS"),
+		"Mounted settings buttons update when the locale changes")
+	holder.free()
+	t.assert_eq(bus.locale_changed.get_connections().size(), initial_connections,
+		"Leaving settings removes their locale connections")
 	gs.user_sfx_captions = stored_captions
 	gs.shift_active = false
 	loc.set_lang(original_lang)
