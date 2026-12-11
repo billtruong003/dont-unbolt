@@ -112,6 +112,7 @@ func _ready() -> void:
 	if sd != null:
 		sd.register_stage(vc, drowsy, blood)
 		sd.apply_psx_to_tree(sv)
+		_set_scene_texel_density(sv)
 	var mirror_node := sv.get_node_or_null(\"LobbyLeft/ConvexMirror\")
 	_bind_convex_mirror_node(mirror_node)
 	var lobby_mcam := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/MirrorViewport/MirrorCam\") as Camera3D
@@ -148,6 +149,18 @@ func _ready() -> void:
 	var eb_loc := get_node_or_null(\"/root/EventBus\")
 	if eb_loc != null:
 		eb_loc.locale_changed.connect(func(_l: StringName) -> void: _sync_localized_3d_signs(sv))
+
+func _set_scene_texel_density(world: Node) -> void:
+	for node: Node in world.find_children(\"*\", \"MeshInstance3D\", true, false):
+		var instance := node as MeshInstance3D
+		if instance.mesh == null or instance.skin != null:
+			continue
+		for surface: int in range(instance.mesh.get_surface_count()):
+			var material := instance.get_active_material(surface) as ShaderMaterial
+			if material != null and material.shader != null and material.shader.resource_path == \"res://shaders/psx_surface.gdshader\":
+				instance.set_instance_shader_parameter(\"texels_per_meter\", 48.0)
+				break
+
 
 func _sync_localized_3d_signs(sv: Node) -> void:
 	var loc := get_node_or_null(\"/root/Loc\")
