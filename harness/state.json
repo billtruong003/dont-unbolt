@@ -2116,10 +2116,32 @@
   },
   "T-P7-04": {
    "attempts": 0,
+   "base": "0919167b7277d5313c3ab2b920fac2a86c3a8bd2",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T15:42:15",
+     "base": "0919167b7277d5313c3ab2b920fac2a86c3a8bd2",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T15:45:58",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T15:45:58",
+    "dir": "harness/logs/T-P7-04/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "5c052f986109d96cc9ada944abc3ba82ff6db453"
+   },
+   "posts": 1,
+   "started_at": "2026-12-11T15:42:15",
+   "status": "green"
   },
   "T-P7-GATE": {
    "attempts": 0,
