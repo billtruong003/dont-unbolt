@@ -229,7 +229,8 @@ func step(delta: float) -> void:
 		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
 			_spawn_door_knock(gs)
 			var tension: float = clampf(float(gs.get_hourly_tension_mult()), 0.90, 1.18)
-			knock_cooldown = (110.0 if gs.in_game_hours < 4.0 else 86.0) / tension
+			var climax: bool = gs.get_verification_stage() == ShiftConfig.VerificationStage.CLIMAX
+			knock_cooldown = (86.0 if climax else 110.0) / tension
 
 
 func _step_booth_intrusion(delta: float, gs: Node) -> void:
@@ -336,7 +337,7 @@ func trigger_micro_scare(ms_id: StringName) -> bool:
 
 func answer_dead_phone() -> bool:
 	if not dead_phone_armed:
-		return false
+		return _ftue != null and _ftue.has_method("try_verify_current_visitor") and bool(_ftue.call("try_verify_current_visitor"))
 	dead_phone_armed = false
 	var audio := get_node_or_null("/root/AudioSynth")
 	var eb := get_node_or_null("/root/EventBus")
@@ -555,7 +556,28 @@ func _spawn_door_knock(gs: Node) -> void:
 	var c := _take_returning_mimic(gs.elapsed_real_sec)
 	if c.is_empty():
 		c = _social.generate_case(gs.in_game_hours, _dm.dp1_on, _dm.dp2_on, not _dm.dp2_on)
+	var stage: ShiftConfig.VerificationStage = gs.get_verification_stage()
+	if stage == ShiftConfig.VerificationStage.HANDOVER:
+		_make_safe_handover_case(c)
+	elif stage >= ShiftConfig.VerificationStage.SUBTLE and not bool(c.get("is_real", false)):
+		c["fast_knock"] = false
+	c["verification_stage"] = stage
 	_door.present_case(c)
+
+
+func _make_safe_handover_case(data: Dictionary) -> void:
+	var profile := data.get("npc") as NpcProfile
+	if not bool(data.get("rule_violated", false)) and profile != null:
+		data["is_real"] = true
+	else:
+		for resident: NpcProfile in _social.npcs:
+			if not _social.is_npc_forbidden(resident.npc_id, 0.0, true, true):
+				data["npc"] = resident
+				data.erase("dialogue_override")
+				data["is_real"] = true
+				break
+	data.merge({"mimic_type": &"", "fast_knock": false, "evidence_ok": true,
+		"doppelganger": false, "rule_violated": false}, true)
 
 
 func _schedule_mimic_return(npc_id: StringName, elapsed_sec: float) -> void:

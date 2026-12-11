@@ -4,6 +4,12 @@ extends Resource
 const HOUR_DURATIONS: Array[float] = [300.0, 240.0, 240.0, 240.0, 210.0, 210.0]
 const STANDARD_DURATION_SEC: float = 1440.0
 
+enum VerificationStage { HANDOVER, CRT, PHONE, SUBTLE, CLIMAX }
+
+
+static func verification_stage_at(hour: float) -> VerificationStage:
+	return clampi(floori(hour), VerificationStage.HANDOVER, VerificationStage.CLIMAX) as VerificationStage
+
 @export var shift_duration_sec: float = STANDARD_DURATION_SEC
 @export var fast_test_duration_sec: float = 120.0
 @export var total_hours: int = 6

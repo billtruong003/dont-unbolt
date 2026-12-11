@@ -129,6 +129,14 @@ func get_hourly_tension_mult(h_override: float = -1.0) -> float:
 	return 0.35
 
 
+func get_verification_stage() -> ShiftConfig.VerificationStage:
+	return ShiftConfig.verification_stage_at(in_game_hours)
+
+
+func permits_phone_verification() -> bool:
+	return not ftue_safety_lock and get_verification_stage() >= ShiftConfig.VerificationStage.PHONE
+
+
 func unlock_lore(lore_id: StringName) -> bool:
 	if lore_id.is_empty() or unlocked_lore.has(lore_id):
 		return false
