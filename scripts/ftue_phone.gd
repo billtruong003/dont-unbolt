@@ -27,12 +27,6 @@ func _process(delta: float) -> void:
 			answer_phone()
 
 
-func _tr(vi_s: String, en_s: String) -> String:
-	var loc := get_node_or_null("/root/Loc")
-	if loc != null and loc.has_method("tr_pair"):
-		return str(loc.tr_pair(vi_s, en_s))
-	return vi_s
-
 
 func start_ftue() -> void:
 	completed = false
@@ -47,9 +41,8 @@ func start_ftue() -> void:
 	if eb != null:
 		eb.phone_ring_changed.emit(true)
 		eb.subtitle_requested.emit(
-			_tr("Điện Thoại Bàn", "Desk Phone"),
-			_tr("Chuông điện thoại bàn reo dồn dập lúc nửa đêm 13/11... Nhìn vào điện thoại bấm [E] nhận bàn giao ca.",
-				"The desk phone rings frantically at midnight, Nov 13... Aim at the phone and press [E] for shift handover."),
+			_t(&"PHONE_DESK"),
+			_t(&"FTUE_RING"),
 			5.5
 		)
 
@@ -60,15 +53,13 @@ func answer_phone() -> void:
 	step = Step.STEP_TUNE_CH1
 	var gs := get_node_or_null("/root/GameState")
 	var has_played := gs != null and int(gs.shifts_played) >= 1
-	var skip_vi := " (Bấm [R] nếu đã rành việc muốn bỏ qua)" if has_played else ""
-	var skip_en := " (Press [R] to skip handover)" if has_played else ""
+	var skip: String = _t(&"FTUE_SKIP") if has_played else ""
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
 		eb.subtitle_requested.emit(
-			_tr("Anh Tuấn Ca Trước", "Tuan (Prev. Guard)"),
-			_tr("Alo chú em tới rồi hả? Anh phải về gấp! Nhặt cây Đèn Pin trên bàn, coi tờ Giấy Quy Tắc, rồi bật CRT dò nét kênh CH-1 lẹ đi!" + skip_vi,
-				"Hello, new kid? I gotta leave right now! Grab the Flashlight on the desk, read the Rules Note, and tune CRT channel CH-1 clear!" + skip_en),
+			_t(&"FTUE_TUAN"),
+			_t(&"FTUE_HANDOVER") + skip,
 			7.5
 		)
 	if _radar != null and _radar.active_channel == 1 and _radar.clarity >= 0.85:
@@ -100,9 +91,8 @@ func skip_ftue(tc: TeaCigaretteController = null, desk: DiegeticDesk = null) -> 
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
 		eb.subtitle_requested.emit(
-			_tr("Anh Tuấn Ca Trước", "Tuan (Prev. Guard)"),
-			_tr("Rành việc rồi thì anh dọt trước đây! Nhớ đêm 13/11 đừng để nhang cầu thang tắt... *tút... tút...*",
-				"You know the drill—I'm out of here! Remember, Nov 13: never let the stairwell incense die... *click...*"),
+			_t(&"FTUE_TUAN"),
+			_t(&"FTUE_SKIP_GOODBYE"),
 			4.2
 		)
 	return true
@@ -117,9 +107,8 @@ func notify_radar(ch: int, clarity: float) -> void:
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.subtitle_requested.emit(
-				_tr("Anh Tuấn Ca Trước", "Tuan (Prev. Guard)"),
-				_tr("Đó, thằng Hậu mới dựng chiếc Dream ngoài cổng gõ cửa kìa! Đứng dậy soi Lỗ Nhìn Trộm nhìn mặt nó rồi bấm [E] mở chốt nhận cà phê đi.",
-					"There—Hau just parked his Dream bike outside CH-1 and knocked! Check the Peephole, verify his face, and press [E] to unbolt the door."),
+				_t(&"FTUE_TUAN"),
+				_t(&"FTUE_VISITOR"),
 				6.8
 			)
 
@@ -134,9 +123,8 @@ func notify_door_opened(opened: bool, was_real: bool) -> void:
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.subtitle_requested.emit(
-				_tr("Anh Tuấn Ca Trước", "Tuan (Prev. Guard)"),
-				_tr("Mưa bão làm cầu dao tổng dưới Nhà Xe sập rồi! Cầm Đèn Pin mở Cửa Sắt ra hành lang, quẹo trái xuống cuối Nhà Xe gạt cầu dao lên!",
-					"Storm dampness just tripped the Garage breaker! Take your Flashlight out the Iron Door, turn left into the Garage, and pull the lever up!"),
+				_t(&"FTUE_TUAN"),
+				_t(&"FTUE_BREAKER"),
 				7.5
 			)
 
@@ -160,8 +148,12 @@ func finish_ftue() -> void:
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
 		eb.subtitle_requested.emit(
-			_tr("Anh Tuấn Ca Trước", "Tuan (Prev. Guard)"),
-			_tr("Ổn rồi! Nghe kỹ lời cuối nè: đêm nay 13/11 giỗ đầu vụ ngập hầm B1... Đừng để nhang cầu thang tắt, và sau 1h sáng dù nghe đúng giọng anh gọi cũng ĐỪNG MỞ— *RÈÈÈ... TÚT...*",
-				"Good! Last warning: tonight is Nov 13, anniversary of the Basement B1 flood... Keep the stairwell incense lit, and after 1 AM even if my voice calls you, DO NOT OPEN— *BZZZT...*"),
+			_t(&"FTUE_TUAN"),
+			_t(&"FTUE_WARNING"),
 			6.8
 		)
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

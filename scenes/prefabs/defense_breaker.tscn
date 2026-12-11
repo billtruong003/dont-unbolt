@@ -37,7 +37,7 @@ omni_range = 3.6
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, 0.36)
 script = ExtResource("2_inter")
-prompt_text = "[Giữ E] Gạt Cầu Dao Tổng DP1"
+prompt_text = "PROMPT_BREAKER"
 hold_duration = 2.2
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]

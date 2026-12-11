@@ -310,12 +310,8 @@ func trigger_micro_scare(ms_id: StringName) -> bool:
 			if audio != null:
 				audio.play_sfx(&"phone_ring", -2.0)
 			if eb != null:
-				var loc := get_node_or_null("/root/Loc")
-				var pmsg: String = str(loc.tr_pair(
-					"Chuông điện thoại bàn vừa gõ một tiếng... Khoan, dây điện thoại đứt từ 1 giờ sáng rồi mà?!",
-					"The desk phone just rang once... Wait, that phone line went dead at 1 AM?!"
-				)) if loc != null else "Chuông điện thoại bàn vừa gõ một tiếng... Khoan, dây điện thoại đứt từ 1 giờ sáng rồi mà?!"
-				eb.voice_requested.emit("Bảo Vệ", pmsg, VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
+				var pmsg: String = _t(&"SCARE_PHONE_RING")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), pmsg, VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
 		&"ms07_tuan_bait_call":
 			dead_phone_armed = true
 			dead_phone_kind = &"tuan_bait"
@@ -323,12 +319,8 @@ func trigger_micro_scare(ms_id: StringName) -> bool:
 			if audio != null:
 				audio.play_sfx(&"phone_ring", -1.0)
 			if eb != null:
-				var loc2 := get_node_or_null("/root/Loc")
-				var bmsg: String = str(loc2.tr_pair(
-					"Điện thoại đứt dây lại tự reo kìa... Sao tiếng chuông nghẹt như vọng lên từ dưới nước vậy?!",
-					"The severed desk phone is ringing again... Why does the bell sound muffled underwater?!"
-				)) if loc2 != null else "Điện thoại đứt dây lại tự reo kìa..."
-				eb.voice_requested.emit("Bảo Vệ", bmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
+				var bmsg: String = _t(&"SCARE_PHONE_BAIT")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), bmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 		&"ms03_crt_reflection":
 			_run_ms03_crt_reflection(audio, eb)
 		&"ms04_door_slam_behind":
@@ -348,7 +340,6 @@ func answer_dead_phone() -> bool:
 	dead_phone_armed = false
 	var audio := get_node_or_null("/root/AudioSynth")
 	var eb := get_node_or_null("/root/EventBus")
-	var loc := get_node_or_null("/root/Loc")
 	if dead_phone_kind == &"tuan_bait":
 		if audio != null:
 			audio.play_sfx(&"puddle_bubble", 0.0)
@@ -356,19 +347,16 @@ func answer_dead_phone() -> bool:
 		if _social != null:
 			_social.force_next_fake = true
 		if eb != null:
-			var spk: String = str(loc.tr_pair("Giọng Anh Tuấn (Nghẹt Nước)", "Tuan's Voice (Waterlogged)")) if loc != null else "Giọng Anh Tuấn (Nghẹt Nước)"
-			var lne: String = str(loc.tr_pair(
-				"...khụ... Chú em ơi anh Tuấn để quên chìa khóa trong ngăn bàn... Lát anh gõ cửa mở lẹ cho anh vô, khỏi cần soi kênh CH-2 nghen... *ục... ục...*",
-				"...cough... Kid, it's Tuan, left my keys in the drawer... When I knock in a minute just unbolt the door fast, don't check CH-2... *gurgle...*"
-			)) if loc != null else "...khụ... Chú em ơi lát anh gõ cửa mở lẹ cho anh vô, khỏi cần soi CH-2 nghen..."
+			var spk: String = _t(&"SCARE_PHONE_TUAN")
+			var lne: String = _t(&"SCARE_PHONE_REQUEST")
 			eb.voice_requested.emit(spk, lne, VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 5.8)
 		return true
 	if audio != null:
 		audio.play_sfx(&"wet_footstep", -1.0)
 		audio.play_sfx(&"wooden_moktak", -3.0)
 	if eb != null:
-		var spk2: String = str(loc.tr_pair("Đường Dây Chết", "Dead Line")) if loc != null else "Đường Dây Chết"
-		eb.voice_requested.emit(spk2, "... khò... cốc... cốc...", VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 2.8)
+		var spk2: String = _t(&"SCARE_DEAD_LINE")
+		eb.voice_requested.emit(spk2, _t(&"SCARE_DEAD_LINE_SOUND"), VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 2.8)
 	return true
 
 
@@ -381,35 +369,34 @@ func trigger_near_miss(nm_id: StringName) -> bool:
 		gs_nm.modify_fear(12.0, nm_id)
 	var audio := get_node_or_null("/root/AudioSynth")
 	var eb := get_node_or_null("/root/EventBus")
-	var loc := get_node_or_null("/root/Loc")
 	match nm_id:
 		&"nm01_peephole_eye":
 			if audio != null:
 				audio.play_sfx_3d(&"wet_footstep", Vector3(0.0, 1.4, -2.35), 2.5)
 			if eb != null:
-				var m1: String = str(loc.tr_pair("Á! Có con mắt trắng dã vừa ghé sát lỗ nhìn trộm nhìn ngược vô... rồi vụt chạy mất!", "GAH! A pale eye was just pressed right up against the peephole staring back... then darted away!")) if loc != null else "Có con mắt trắng dã vừa ghé sát lỗ nhìn trộm!"
-				eb.voice_requested.emit("Bảo Vệ", m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.2)
+				var m1: String = _t(&"SCARE_PEEPHOLE_EYE")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.2)
 		&"nm02_tjunction_silhouette":
 			if audio != null:
 				audio.play_sfx_3d(&"tube_flicker", Vector3(0.0, 2.5, -8.0), 3.0)
 				audio.play_sfx_3d(&"drowned_hiss", Vector3(0.0, 1.3, -8.0), 1.5)
 			if eb != null:
-				var m2: String = str(loc.tr_pair("Khoan... Bóng ai vừa đứng dưới bảng ngã ba trong chùm đèn pin?! Đèn chớp cái đã biến mất!", "Wait... Who was standing under the T-Junction sign in my flashlight beam?! Gone after one blink!")) if loc != null else "Bóng ai vừa đứng dưới bảng ngã ba?!"
-				eb.voice_requested.emit("Bảo Vệ", m2, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
+				var m2: String = _t(&"SCARE_TJUNCTION")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m2, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
 		&"nm03_mirror_phantom":
 			if audio != null:
 				audio.play_sfx_3d(&"ghost_whisper", Vector3(-2.4, 1.5, -8.8), 2.5)
 			if eb != null:
-				var m3: String = str(loc.tr_pair("Trong gương cầu lồi rõ ràng có bóng người đứng sau lưng mình... Quay lại thì trống không!", "There was clearly someone standing behind me in the convex mirror... Nothing when I turned around!")) if loc != null else "Trong gương cầu lồi có bóng người sau lưng!"
-				eb.voice_requested.emit("Bảo Vệ", m3, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
+				var m3: String = _t(&"SCARE_MIRROR_PHANTOM")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m3, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
 		&"nm04_post_evidence_whisper":
 			if audio != null:
 				var wpos := _player.global_position + Vector3(0.0, 1.4, 0.9) if _player != null else Vector3(0.0, 1.4, -2.0)
 				audio.play_sfx_3d(&"ghost_whisper", wpos, 2.5)
 				audio.play_sfx_3d(&"iron_door_creak", Vector3(0.0, 1.2, -2.0), 1.0)
 			if eb != null:
-				var m4: String = str(loc.tr_pair("Rợn cả gáy... Vừa cầm vật chứng này lên là nghe tiếng thở lạnh sát sau lưng...", "Chills down my spine... The second I picked up that evidence, I heard cold breathing right behind me...")) if loc != null else "Vừa nhặt vật chứng lên là nghe tiếng thở lạnh sau lưng..."
-				eb.voice_requested.emit("Bảo Vệ", m4, VisualVoiceBox.P1_STORY, &"blip_guard", 4.0)
+				var m4: String = _t(&"SCARE_EVIDENCE_WHISPER")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m4, VisualVoiceBox.P1_STORY, &"blip_guard", 4.0)
 		_:
 			return false
 	return true
@@ -422,7 +409,6 @@ func trigger_act_peak(peak_id: StringName) -> bool:
 	var audio := get_node_or_null("/root/AudioSynth")
 	var eb := get_node_or_null("/root/EventBus")
 	var gs := get_node_or_null("/root/GameState")
-	var loc := get_node_or_null("/root/Loc")
 	match peak_id:
 		&"act1_230_surge":
 			if audio != null:
@@ -435,11 +421,8 @@ func trigger_act_peak(peak_id: StringName) -> bool:
 			if eb != null:
 				eb.crt_glitch_requested.emit(0.55)
 				eb.tube_light_blinked.emit(true)
-				var m1: String = str(loc.tr_pair(
-					"02:30 AM — Đèn cả tầng chớp tắt liên hồi! Dưới nền xi măng vọng lên tiếng đập nắp sắt rầm rầm...",
-					"02:30 AM — Whole-floor power surge! Heavy iron pounding echoes up from beneath the concrete floor..."
-				)) if loc != null else "02:30 AM — Đèn cả tầng chớp tắt! Có tiếng đập nắp sắt dưới nền..."
-				eb.voice_requested.emit("Bảo Vệ", m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.8)
+				var m1: String = _t(&"SCARE_SURGE")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.8)
 		&"act2_333_ch0":
 			if gs != null and gs.has_method("modify_fear"):
 				gs.modify_fear(8.0, &"act2_333_ch0")
@@ -453,11 +436,8 @@ func trigger_act_peak(peak_id: StringName) -> bool:
 				gs.modify_fear(8.0, &"act3_445_tremor")
 			if eb != null:
 				eb.crt_glitch_requested.emit(0.75)
-				var m3: String = str(loc.tr_pair(
-					"04:45 AM — Nền gạch dưới Miếu Cầu Thang rung bần bật! Sắp tới bình minh rồi, thứ dưới hầm đang điên cuồng vùng lên!",
-					"04:45 AM — The concrete under the Stairwell Shrine is trembling! Dawn is close—whatever is in B1 is thrashing!"
-				)) if loc != null else "04:45 AM — Nền gạch dưới Miếu Cầu Thang rung bần bật!"
-				eb.voice_requested.emit("Bảo Vệ", m3, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.0)
+				var m3: String = _t(&"SCARE_TREMOR")
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), m3, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.0)
 		_:
 			return false
 	return true
@@ -478,21 +458,17 @@ func trigger_ch0_basement_broadcast() -> void:
 	if gs != null and gs.has_method("unlock_lore"):
 		gs.unlock_lore(&"LORE_SV_BK")
 	var eb := get_node_or_null("/root/EventBus")
-	var loc := get_node_or_null("/root/Loc")
 	if eb != null:
 		if eb.has_signal("ch0_broadcast_started"):
 			eb.ch0_broadcast_started.emit(true)
-		var spk: String = str(loc.tr_pair("KÊNH ÂM CH-0 [-13.4 MHz]", "CHANNEL CH-0 [-13.4 MHz]")) if loc != null else "KÊNH ÂM CH-0 [-13.4 MHz]"
-		var msg: String = str(loc.tr_pair(
-			"03:33 AM — Màn hình CRT tự nhảy sang tín hiệu HẦM B1: Dưới làn nước đen ngập tới trần, bóng một người mặc áo bảo vệ đang đứng úp mặt vào vách bê tông bị trám kín!",
-			"03:33 AM — The CRT jumps on its own to BASEMENT B1: Beneath ceiling-high black floodwater, a figure in a guard uniform stands facing the sealed concrete wall!"
-		)) if loc != null else "03:33 AM — Tín hiệu HẦM B1 hiện bóng người mặc áo bảo vệ dưới làn nước đen!"
+		var spk: String = _t(&"SCARE_CH0_SPEAKER")
+		var msg: String = _t(&"SCARE_CH0_BROADCAST")
 		eb.voice_requested.emit(spk, msg, VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 6.2)
 
 
 func _run_ms01_shadow(eb: Node) -> void:
 	if eb != null:
-		eb.voice_requested.emit("Bảo Vệ", "Khoan... Vừa có bóng đen ai lướt ngang ngoài ngã ba hành lang hả?!", VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
+		eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"SCARE_HALL_SHADOW"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
 	if _world_root == null or not is_inside_tree():
 		return
 	var packed := load(SHADOW_MODEL_PATH) as PackedScene
@@ -511,7 +487,7 @@ func _run_ms03_crt_reflection(audio: Node, eb: Node) -> void:
 	if audio != null:
 		audio.play_sfx(&"footstep", -4.0)
 	if eb != null:
-		eb.voice_requested.emit("Bảo Vệ", "Trên mặt kính màn hình... Như vừa in bóng ai đứng ngay sau lưng ghế vậy?!", VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
+		eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"SCARE_CRT_REFLECTION"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
 	if _crt_rig == null or not is_inside_tree():
 		return
 	var ghost := MeshInstance3D.new()
@@ -541,12 +517,12 @@ func _run_ms04_door_slam(audio: Node, eb: Node) -> void:
 	if _player != null and _player.camera_rig != null:
 		_player.camera_rig.add_trauma(0.28)
 	if eb != null:
-		eb.voice_requested.emit("Bảo Vệ", "Hộc... Chậm đúng nửa bước chân nữa là thứ ngoài đó tóm được mình rồi!", VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.4)
+		eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"SCARE_DOOR_SLAM"), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.4)
 
 
 func _run_ms05_mirror_tease(eb: Node) -> void:
 	if eb != null:
-		eb.voice_requested.emit("Bảo Vệ", "Trong gương cầu lồi... Có bóng người ướt sũng đang đứng nhìn mình từ đầu hành lang!", VisualVoiceBox.P1_STORY, &"blip_guard", 3.5)
+		eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"SCARE_MIRROR_TEASE"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.5)
 	if _lobby_light == null or not is_inside_tree():
 		return
 	var prev_e := _lobby_light.light_energy
@@ -610,3 +586,8 @@ func _take_returning_mimic(elapsed_sec: float) -> Dictionary:
 			"rule_violated": false,
 		}
 	return {}
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

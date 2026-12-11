@@ -86,7 +86,7 @@ func _ready() -> void:
 		eb.tea_changed.connect(func(c: int, _m: int) -> void: _tea_cups = c)
 		eb.dp_state_changed.connect(func(_id: StringName, _on: bool, _d: float) -> void: _refresh_vhs_objective())
 		eb.subtitle_requested.connect(func(sp: String, tx: String, dur: float) -> void:
-			var prio := VisualVoiceBox.P1_STORY if not sp.is_empty() and sp != "Bảo Vệ" else VisualVoiceBox.P2_THOUGHT
+			var prio := VisualVoiceBox.P1_STORY if not sp.is_empty() and sp != _t(&"GUARD_SPEAKER") else VisualVoiceBox.P2_THOUGHT
 			voice_box.enqueue_voice(sp, tx, prio, &"", dur)
 		)
 		eb.voice_requested.connect(func(sp: String, tx: String, prio: int, blip: StringName, dur: float) -> void:
@@ -105,7 +105,7 @@ func _ready() -> void:
 		eb.player_mode_changed.connect(_on_mode_changed)
 		eb.door_decision_made.connect(_on_door_consequence)
 		eb.smoke_started.connect(func(_d: float) -> void:
-			voice_box.enqueue_voice("Bảo Vệ", _tr("Làm một hơi Con Ngựa đỡ sụp mí mắt hẳn... Chỉ tội khói thuốc hơi mù màn hình.", "A drag of this cigarette clears the drowsiness right up... though the smoke blurs the room."), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.5)
+			voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), _t(&"HUD_SMOKE"), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.5)
 		)
 		if eb.has_signal("locale_changed"):
 			eb.locale_changed.connect(func(_l: StringName) -> void:
@@ -132,10 +132,6 @@ func _on_door_consequence(opened: bool, was_real: bool, _npc: StringName) -> voi
 		key = {&"dp1": &"CONSEQUENCE_DP1", &"dp2": &"CONSEQUENCE_DP2", &"tea": &"CONSEQUENCE_TEA", &"incense_stock": &"CONSEQUENCE_STOCK"}.get(sabotage, &"CONSEQUENCE_MIMIC")
 	voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), _t(key), VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
 
-
-func _tr(vi_s: String, en_s: String) -> String:
-	var loc := get_node_or_null("/root/Loc")
-	return str(loc.tr_pair(vi_s, en_s)) if loc != null else vi_s
 
 
 func _find_player_watch() -> Watch3DController:
@@ -186,7 +182,7 @@ func _process(delta: float) -> void:
 
 func show_toast(msg: String, dur: float = 2.8) -> void:
 	if voice_box != null:
-		voice_box.enqueue_voice("Bảo Vệ", msg, VisualVoiceBox.P2_THOUGHT, &"blip_guard", dur)
+		voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), msg, VisualVoiceBox.P2_THOUGHT, &"blip_guard", dur)
 
 
 func set_interact_prompt(text: String, progress: float) -> void:
@@ -199,10 +195,23 @@ func set_interact_prompt(text: String, progress: float) -> void:
 		return
 	_has_target = not text.is_empty()
 	_hold_progress = clampf(progress, 0.0, 1.0)
-	_prompt_label.text = text
+	_prompt_label.text = _localized_prompt(text)
 	_prompt_label.visible = _has_target
 	if _reticle_canvas != null:
 		_reticle_canvas.queue_redraw()
+
+
+func _localized_prompt(text: String) -> String:
+	if text.begins_with("PROMPT_"):
+		return _t(StringName(text))
+	if LocData.LEGACY_PROMPT_KEYS.has(text):
+		return _t(LocData.LEGACY_PROMPT_KEYS[text])
+	var suffix: int = text.rfind(" (")
+	if suffix >= 0:
+		var key: StringName = LocData.LEGACY_PROMPT_KEYS.get(text.left(suffix), &"")
+		if not key.is_empty():
+			return _t(key) + text.substr(suffix)
+	return text
 
 
 func _draw_reticle() -> void:
@@ -249,12 +258,12 @@ func _on_wake_changed(val: float, _st: StringName) -> void:
 	elif val < 24.0 and not _warned_critical:
 		_warned_critical = true
 		if voice_box != null:
-			voice_box.enqueue_voice("Bảo Vệ", _tr("Mắt díp cứng lại rồi... Không uống trà hay châm điếu thuốc ngay là gục trên bàn mất!", "Eyelids turning to lead... Drink tea or light a cigarette right now or I'll pass out on the desk!"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
+			voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), _t(&"HUD_DROWSY_CRITICAL"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
 	elif val < 48.0 and not _warned_drowsy:
 		_warned_drowsy = true
 		if voice_box != null:
-			var hint := _tr("Ngáp... Cay mắt quá. Làm ngụm trà trên bàn cho tỉnh thôi.", "Yawn... Eyes burning. Better take a sip of tea from the desk.") if _tea_cups > 0 else _tr("Ngáp... Cơn buồn ngủ kéo tới mà phích trà cạn rồi, phải xách phích ra sảnh hứng nước thôi.", "Yawn... Getting drowsy and the thermos is dry—gotta carry it out to the lobby water cooler.")
-			voice_box.enqueue_voice("Bảo Vệ", hint, VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.4)
+			var hint := _t(&"HUD_DROWSY_TEA") if _tea_cups > 0 else _t(&"HUD_DROWSY_EMPTY")
+			voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), hint, VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.4)
 
 
 func _refresh_vhs_objective() -> void:
@@ -303,7 +312,7 @@ func _refresh_stand_hint() -> void:
 	var show_it: bool = (_player_mode == &"SEATED") and not cold_open_active and not _inspect_open and (not _has_stood_once or urgent_outside)
 	_stand_hint_lbl.visible = show_it
 	if show_it:
-		_stand_hint_lbl.text = _tr("[SPACE hoặc W]  Đứng dậy rời khỏi bàn", "[SPACE or W]  Stand up from desk")
+		_stand_hint_lbl.text = _t(&"HUD_STAND")
 		_stand_hint_lbl.modulate.a = 0.72 + 0.28 * absf(sin(Time.get_ticks_msec() * 0.004))
 
 
@@ -318,11 +327,11 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_micro_hint.text = _t(&"HUD_HINT_SEATED") + _tr("  ·  [H] Sổ Tay", "  ·  [H] Manual")
+			_micro_hint.text = _t(&"HUD_HINT_SEATED") + _t(&"HUD_MANUAL_SUFFIX")
 		&"CRT_FOCUS":
 			_micro_hint.text = _t(&"HUD_HINT_CRT")
 		&"WALKING":
-			_micro_hint.text = _t(&"HUD_HINT_WALK") + _tr("  ·  [H] Sổ Tay", "  ·  [H] Manual")
+			_micro_hint.text = _t(&"HUD_HINT_WALK") + _t(&"HUD_MANUAL_SUFFIX")
 		&"PEEPHOLE":
 			_micro_hint.text = _t(&"HUD_HINT_PEEP")
 		_:

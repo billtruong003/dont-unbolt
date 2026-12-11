@@ -28,9 +28,9 @@ func _initialize() -> void:
 	var locale_events: Array[StringName] = []
 	eb.locale_changed.connect(func(l: StringName) -> void: locale_events.append(l))
 	loc.set_lang(&"vi")
-	t.assert_eq(loc.t(&"GAME_TITLE"), "TỌA ĐỘ ÂM", "VI title matches")
+	t.assert_eq(loc.t(&"GAME_TITLE"), "ĐỪNG MỞ CỬA CHO CHÚNG", "VI title matches")
 	loc.set_lang(&"en")
-	t.assert_eq(loc.t(&"GAME_TITLE"), "NEGATIVE COORDINATE", "EN title live hot-swaps")
+	t.assert_eq(loc.t(&"GAME_TITLE"), "DON'T UNBOLT", "EN title live hot-swaps")
 	t.assert_true(loc.t(&"RULE_CH2_SHADOW").contains("PHANTOM"), "Story rules localized in EN")
 	t.assert_true(locale_events.has(&"en"), "EventBus.locale_changed emitted on language switch")
 

@@ -99,7 +99,7 @@ func _ready() -> void:
 	credit_lbl.offset_bottom = -8.0
 	credit_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	SketchUi.style_retro_label(credit_lbl, 11, Color(0.84, 0.80, 0.72, 0.72), 3)
-	credit_lbl.text = "DON'T UNBOLT  ·  © Bill Studio (billthedevstudio)"
+	credit_lbl.text = _t(&"GAME_TITLE") + "  ·  © Bill Studio (billthedevstudio)"
 	add_child(credit_lbl)
 
 	_btn_retry.pressed.connect(func() -> void:
@@ -164,25 +164,19 @@ func _apply_retro_paper_fonts() -> void:
 			btn.add_theme_constant_override("outline_size", 0)
 
 
-func _tr(vi_s: String, en_s: String) -> String:
-	var loc := get_node_or_null("/root/Loc")
-	if loc != null and loc.has_method("tr_pair"):
-		return str(loc.tr_pair(vi_s, en_s))
-	return vi_s
-
 
 func _refresh_button_labels() -> void:
 	if _btn_retry != null:
-		_btn_retry.text = "> " + _tr("CHƠI LẠI CA ĐÊM", "PLAY AGAIN")
+		_btn_retry.text = "> " + _t(&"ENDING_RETRY")
 	if _btn_menu != null:
-		_btn_menu.text = "> " + _tr("VỀ MÀN HÌNH CHÍNH", "MAIN MENU")
+		_btn_menu.text = "> " + _t(&"ENDING_MENU")
 	if _btn_page != null:
 		if current_page == 1:
-			_btn_page.text = "> " + _tr("LẬT TRANG 2: QUYẾT ĐỊNH CỦA BẠN", "NEXT PAGE: YOUR CHOICE")
+			_btn_page.text = "> " + _t(&"ENDING_NEXT")
 		elif total_pages == 3:
 			_btn_page.text = _t(&"REPORT_TITLE") if current_page == 2 else _t(&"REPORT_RETURN")
 		else:
-			_btn_page.text = "< " + _tr("XEM LẠI TRANG 1", "BACK TO PAGE 1")
+			_btn_page.text = "< " + _t(&"ENDING_PREVIOUS")
 	if _page_badge != null:
 		_page_badge.text = _t(&"REPORT_PAGE") % [current_page, total_pages]
 
@@ -290,96 +284,60 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		&"dawn_6am":
 			_bg.color = Color(0.14, 0.10, 0.04, 0.14)
 			if true_ending_active:
-				_osd.text = _tr("06:32 SÁNG · 14/11/1998 — HỒ SƠ KHỞI TỐ HẦM B1", "06:32 AM · NOV 14, 1998 — BASEMENT B1 REOPENED")
-				_org.text = _tr("CƠ QUAN ĐIỀU TRA — BIÊN BẢN THU GIỮ SỔ TRỰC 13/11/1997", "CRIMINAL INVESTIGATION — SEIZED 1997 FLOOD LOGBOOK")
-				_title.text = _tr("KẾT CỤC 1C (CHÍNH THỨC): KHUI NẮP BÊ TÔNG HẦM LÔ C", "ENDING 1C (TRUE ENDING): BREAKING THE BASEMENT SEAL")
-				_caption.text = _tr("06:30 sáng: Tiếng búa khoan bê tông vang rền dưới gầm cầu thang. Lệnh khóa hầm năm 1997 bị phơi bày.", "06:30 AM: Jackhammers shatter the concrete beneath the stairwell shrine. The 1997 cover-up is exposed.")
-				_stamp.text = _tr("KHỞI TỐ VỤ ÁN\nHẦM LÔ C", "CASE REOPENED\nBLOCK C B1")
-				page1_text = _tr(
-					"[TRANG 1 — SÁNG 14/11/1998]\n06:05 AM: Nắng sớm rọi vào sảnh Lô C. Nhờ mở cửa nhận lời khai cư dân thật và gom đủ vật chứng trong đêm giỗ đầu 13/11, bạn đã ghép trọn vẹn sự thật về Biên Bản Dính Bùn năm 1997.\n\nTổ trưởng Ban Quản Lý vừa tới giao ca liền run tay nhét phong bì 150.000đ cùng tờ giấy cam kết bịt miệng vào túi áo bạn.",
-					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:05 AM: Morning sun floods Block C lobby. By admitting real residents for their testimonies and gathering the hidden evidence, you pieced together the 1997 Basement B1 cover-up.\n\nThe Management Chief arrives with shaking hands, shoving a 150,000 VND hush-money envelope into your coat."
-				)
-				page2_text = _tr(
-					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn ném trả phong bì tiền bịt miệng ngay trên bàn trực và chạy thẳng ra Công An Phường nộp toàn bộ vật chứng cùng Tờ Biên Bản Khóa Hầm.\n\n• 06:32 AM: Đội khoan đục phá lớp xi măng dưới Miếu Thờ Ông Địa — trả lại tên tuổi cho Cô Thủy và các nạn nhân hầm B1. Ca trực đêm ám ảnh chính thức khép lại.",
-					"[PAGE 2 — YOUR CHOICE]\nYou threw the hush-money envelope back on the desk and walked straight to Ward Police with every piece of evidence and the signed flood order.\n\n• 06:32 AM: Jackhammers broke the concrete beneath the stairwell shrine—giving Thuy and the B1 victims peace at last."
-				)
+				_osd.text = _t(&"ENDING_1C_OSD")
+				_org.text = _t(&"ENDING_1C_ORG")
+				_title.text = _t(&"ENDING_1C_TITLE")
+				_caption.text = _t(&"ENDING_1C_CAPTION")
+				_stamp.text = _t(&"ENDING_1C_STAMP")
+				page1_text = _t(&"ENDING_1C_STORY")
+				page2_text = _t(&"ENDING_1C_AFTERMATH")
 			elif secret_stinger_active:
-				_osd.text = _tr("06:00 SÁNG · 14/11/1998 — DƯ ÂM TẦN SỐ -13.4 MHz", "06:00 AM · NOV 14, 1998 — SYNCED AT -13.4 MHz")
-				_org.text = _tr("PHIẾU THANH TOÁN CA ĐÊM — CHUNG CƯ HOÀNG HÔN LÔ C", "NIGHT SHIFT VOUCHER — TWILIGHT BLOCK C")
-				_title.text = _tr("KẾT CỤC 1B: BÌNH MINH & DƯ ÂM TẦNG HẦM", "ENDING 1B: DAWN & NEGATIVE ECHO")
-				_caption.text = _tr("\"Bánh mì Sài Gòn nóng giòn đây...\" — Chiếc CRT đã rút điện vẫn lóe sáng bóng lưng chính bạn dưới hầm nước.", "\"Hot Saigon baguette...\" — Behind you, the unplugged CRT still glows with your own silhouette underwater.")
-				_stamp.text = _tr("ĐỒNG BỘ SÓNG ÂM\n[-13.4 MHz]", "NEGATIVE SYNC\n[-13.4 MHz]")
-				page1_text = _tr(
-					"[TRANG 1 — SÁNG 14/11/1998]\n06:00 AM: Bạn sống sót tới bình minh (Khiếu nại: %d%%), nhận đủ 150.000đ tiền mặt. Nhưng %d lần chạm vào dải tần âm [-13.4 MHz] đã để lại tiếng ù rè không dứt trong tai bạn.\n\nTrước khi rời phòng trực, bạn rút phích cắm chiếc TV CRT cũ... vậy mà màn kính đen vẫn lóe xanh le lói." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits],
-					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:00 AM: You survived until dawn (Complaints: %d%%) and received 150,000 VND cash. Yet tuning into [-13.4 MHz] %d times left a cold static hum ringing inside your skull.\n\nYou unplugged the old CRT before leaving... yet its dead glass still flickered pale green." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits]
-				)
-				page2_text = _tr(
-					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn vội vã bỏ chạy về phòng trọ, tự nhủ sẽ không bao giờ quay lại Lô C nữa.\n\n• 03:33 AM đêm hôm sau: Chiếc radio cũ trong phòng trọ bạn tự bật, phát tiếng gõ ống nước đều đặn từ tầng hầm B1. Trên màn hình phản chiếu, bóng lưng của chính bạn vẫn đang ngồi trực ca đêm.",
-					"[PAGE 2 — YOUR CHOICE]\nYou fled back to your rented room, swearing never to step near Block C again.\n\n• 03:33 AM the next night: Your bedroom radio turned itself on, broadcasting rhythmic pipe knocking from Basement B1. In the dark glass, your reflection never left the booth."
-				)
+				_osd.text = _t(&"ENDING_1B_OSD")
+				_org.text = _t(&"ENDING_1B_ORG")
+				_title.text = _t(&"ENDING_1B_TITLE")
+				_caption.text = _t(&"ENDING_1B_CAPTION")
+				_stamp.text = _t(&"ENDING_1B_STAMP")
+				page1_text = _t(&"ENDING_1B_STORY") % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits]
+				page2_text = _t(&"ENDING_1B_AFTERMATH")
 			else:
-				_osd.text = _tr("06:00 SÁNG · 14/11/1998 — KẾT THÚC CA TRỰC", "06:00 AM · NOV 14, 1998 — SHIFT COMPLETE")
-				_org.text = _tr("PHIẾU CHI LƯƠNG CA ĐÊM — BAN QUẢN LÝ LÔ C", "CASH PAYROLL SLIP — BLOCK C MANAGEMENT")
-				_title.text = _tr("KẾT CỤC 1A: BÌNH MINH CỦA NGƯỜI LAO ĐỘNG", "ENDING 1A: WORKING MAN'S DAWN")
-				_caption.text = _tr("Nắng sớm Sài Gòn chiếu xiên qua khe cửa sắt. Tiếng chim sẻ và tiếng rao bánh mì vang lên đầu hẻm...", "Early Saigon sunlight cuts through the iron door. Sparrows chirp over a distant street vendor's call...")
-				_stamp.text = _tr("ĐÃ THANH TOÁN\n150.000 VNĐ", "PAID IN CASH\n150,000 VND")
-				page1_text = _tr(
-					"[TRANG 1 — SÁNG 14/11/1998]\n06:00 AM: Cửa sắt phòng trực mở ra đón nắng sớm. Cư dân lục tục dắt xe đi làm như chưa từng có đêm kinh hoàng nào vừa trôi qua (Phản ánh cư dân: %d%%).\n\nÔng quản lý cười khẩy giao phong bì 150.000 VNĐ tiền mặt: \"Trụ qua nổi đêm 13/11 là cứng bóng vía hơn thằng Tuấn ca trước rồi đó chú em.\"" % int(roundf(float(stats.get("complain", 0.0)))),
-					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:00 AM: The iron booth door swings open to golden sunlight. Residents wheel out their motorbikes as if last night's terror never happened (Complaints: %d%%).\n\nManagement hands over 150,000 VND cash: \"Surviving Nov 13 puts your nerves way ahead of Tuan, kid.\"" % int(roundf(float(stats.get("complain", 0.0))))
-				)
-				page2_text = _tr(
-					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn lặng lẽ cất phong bì tiền công vào túi, trả lại chùm chìa khóa phòng trực và chọn im lặng bước ra khỏi con hẻm Lô C.\n\n• Bạn giữ được mạng sống và tiền công — nhưng bí mật dưới nắp xi măng Miếu Cầu Thang vẫn ngủ yên, chờ người bảo vệ thời vụ tiếp theo vào ngày 13/11 năm sau.",
-					"[PAGE 2 — YOUR CHOICE]\nYou pocketed your shift pay, returned the booth keys, and walked silently out of Block C's alley.\n\n• You kept your life and wages—yet whatever lies sealed beneath the stairwell concrete waits for next year's Nov 13 temp guard."
-				)
+				_osd.text = _t(&"ENDING_1A_OSD")
+				_org.text = _t(&"ENDING_1A_ORG")
+				_title.text = _t(&"ENDING_1A_TITLE")
+				_caption.text = _t(&"ENDING_1A_CAPTION")
+				_stamp.text = _t(&"ENDING_1A_STAMP")
+				page1_text = _t(&"ENDING_1A_STORY") % int(roundf(float(stats.get("complain", 0.0))))
+				page2_text = _t(&"ENDING_1A_AFTERMATH")
 
 		&"madman":
 			_bg.color = Color(0.10, 0.03, 0.03, 0.20)
-			_osd.text = _tr("BIÊN BẢN CHẤM DỨT HỢP ĐỒNG — ĐỦ MỨC KHIẾU NẠI", "TERMINATION NOTICE — TOO MANY COMPLAINTS")
-			_org.text = _tr("BAN QUẢN LÝ CHUNG CƯ HOÀNG HÔN — PHÒNG NHÂN SỰ", "TWILIGHT APARTMENT — PERSONNEL OFFICE")
-			_title.text = _tr("KẾT CỤC 2: BỊ SA THẢI NGAY TRONG ĐÊM", "ENDING 2: FIRED BEFORE DAWN")
-			_caption.text = _tr("Cư dân đập cửa la ó ngoài hành lang. Tổ trưởng gọi điện quát tháo thu hồi chìa khóa...", "Angry residents pound the corridor rails. The supervisor barks over the line demanding your keys...")
-			_stamp.text = _tr("SA THẢI\nKHÔNG LƯƠNG", "TERMINATED\nNO PAY")
-			page1_text = _tr(
-				"[TRANG 1 — NỬA ĐÊM TẠI SẢNH LÔ C]\nVì quá hoang mang trước các bóng ma, bạn đã khóa trái cửa bỏ mặc nhiều cư dân thật ngoài hành lang lạnh lẽo. Tiếng đập cửa và chửi bới đánh thức cả khu tập thể.\n\nTổ trưởng lập tức gọi điện xuống phòng trực lập biên bản sa thải khẩn cấp không trả lương.",
-				"[PAGE 1 — MIDNIGHT AT BLOCK C]\nOverwhelmed by paranoia, you kept the iron door bolted against real residents waiting in the corridor. Angry shouting woke the whole building.\n\nManagement phoned the booth immediately to terminate your shift without pay."
-			)
-			page2_text = _tr(
-				"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn chọn không cãi vã, đặt chùm chìa khóa lên bàn và đi thẳng ra cổng chính giữa đêm khuya.\n\n• Mất trắng 150.000đ tiền công và mang tiếng xấu — nhưng có lẽ bị đuổi việc trước 03:33 sáng lại là điều may mắn nhất đời bạn.",
-				"[PAGE 2 — YOUR CHOICE]\nYou didn't argue—you dropped the booth keys on the desk and walked straight out into the night.\n\n• You lost your 150,000 VND wages—yet getting fired before 03:33 AM may have saved your life."
-			)
+			_osd.text = _t(&"ENDING_2_OSD")
+			_org.text = _t(&"ENDING_2_ORG")
+			_title.text = _t(&"ENDING_2_TITLE")
+			_caption.text = _t(&"ENDING_2_CAPTION")
+			_stamp.text = _t(&"ENDING_2_STAMP")
+			page1_text = _t(&"ENDING_2_STORY")
+			page2_text = _t(&"ENDING_2_AFTERMATH")
 
 		&"insane":
 			_bg.color = Color(0.14, 0.03, 0.12, 0.24)
-			_osd.text = _tr("05:42 SÁNG · 14/11/1998 — HOẢNG SỢ 100%", "05:42 AM · NOV 14, 1998 — FEAR 100%")
-			_org.text = _tr("BỆNH VIỆN TÂM THẦN BIÊN HÒA — HỒ SƠ TIẾP NHẬN KHẨN", "BIEN HOA PSYCHIATRIC WARD — EMERGENCY ADMISSION")
-			_title.text = _tr("KẾT CỤC 4: PHÁT ĐIÊN TRONG PHÒNG TRỰC", "ENDING 4: BROKEN MIND IN THE BOOTH")
-			_caption.text = _tr("05:42 sáng: Cư dân thấy bạn co ro dưới gầm bàn trực, xé nát tờ quy tắc và lẩm bẩm '-13.4 MHz' không ngừng...", "05:42 AM: Residents found you curled under the desk shredding the rules sheet, muttering '-13.4 MHz'...")
-			_stamp.text = _tr("NHẬP VIỆN\nMẤT NĂNG LỰC", "ADMITTED\nPSYCH WARD")
-			page1_text = _tr(
-				"[TRANG 1 — SÁNG 14/11/1998]\nLiên tiếp hứng chịu những cú hù dọa cận mặt và ảo giác tầng hầm, tâm trí bạn hoàn toàn đứt gãy khi thanh Hoảng Sợ chạm mức 100%%.\n\n05:42 AM: Xe cấp cứu hú còi trước hẻm Lô C. Bạn bị tìm thấy dưới gầm bàn trực, tay siết chặt mảnh kính đèn pin, mắt trợn trừng nhìn trân trân vào màn hình CRT tắt ngúm.",
-				"[PAGE 1 — MORNING OF NOV 14, 1998]\nBattered by relentless encounters and basement hallucinations, your sanity snapped completely as Fear hit 100%%.\n\n05:42 AM: An ambulance siren echoed down Block C's alley. You were found curled under the guard desk clutching a broken flashlight, staring wide-eyed at the dead CRT."
-			)
-			page2_text = _tr(
-				"[TRANG 2 — HẬU QUẢ & LỰA CHỌN]\nTại phòng cách âm Bệnh Viện Tâm Thần, bạn kiên quyết yêu cầu che kín mọi tấm gương và rút điện toàn bộ TV trong hành lang.\n\n• Các bác sĩ kết luận bạn bị sang chấn do trực đêm thiếu ngủ — nhưng đêm nào đúng 03:33 sáng, bạn vẫn nghe tiếng mõ gỗ gõ cốc cốc ngay dưới gầm giường bệnh.",
-				"[PAGE 2 — AFTERMATH]\nInside the padded ward, you begged nurses to cover every mirror and unplug every television down the hall.\n\n• Doctors blamed sleep deprivation—yet every night at 03:33 AM, you still hear a wooden moktak knocking right beneath your hospital bed."
-			)
+			_osd.text = _t(&"ENDING_4_OSD")
+			_org.text = _t(&"ENDING_4_ORG")
+			_title.text = _t(&"ENDING_4_TITLE")
+			_caption.text = _t(&"ENDING_4_CAPTION")
+			_stamp.text = _t(&"ENDING_4_STAMP")
+			page1_text = _t(&"ENDING_4_STORY")
+			page2_text = _t(&"ENDING_4_AFTERMATH")
 
 		_:
 			var eid: StringName = stats.get("entity", &"mimic")
 			_bg.color = Color(0.02, 0.04, 0.06, 0.22)
-			_osd.text = _tr("06:18 SÁNG · 14/11/1998 — TRÍCH XUẤT CAMERA HÀNH LANG", "06:18 AM · NOV 14, 1998 — HALLWAY CCTV ARCHIVE")
-			_org.text = _tr("CÔNG AN PHƯỜNG — HỒ SƠ HIỆN TRƯỜNG", "WARD POLICE — CRIME SCENE REPORT")
-			_title.text = _tr("KẾT CỤC 3: BẢO VỆ CA ĐÊM MẤT TÍCH", "ENDING 3: NIGHT GUARD MISSING")
-			_caption.text = _tr("Băng VHS CAM-02 sáng hôm sau: Cửa sắt mở toang, cây đèn pin lăn dưới sàn gạch ẩm vẫn còn sáng đèn...", "CAM-02 VHS tape next morning: The iron door stands wide open; a lit flashlight rolls on the damp tiles...")
-			_stamp.text = _tr("HỒ SƠ MẤT TÍCH\nCHƯA RÕ TUNG TÍCH", "MISSING PERSON\nUNSOLVED")
-			page1_text = _tr(
-				"[TRANG 1 — HIỆN TRƯỜNG 06:18 AM]\nSáng 14/11, cửa sắt phòng trực Lô C mở toang. Ly trà đá vẫn còn nửa ly, đèn pin lăn dưới sàn gạch ướt bùn đen nhưng người bảo vệ mới đã bốc hơi không dấu vết.\n\n",
-				"[PAGE 1 — CRIME SCENE 06:18 AM]\nOn the morning of Nov 14, Block C's iron booth door stood wide open. Half a glass of iced tea sat untouched, a lit flashlight rolled across black-silt tiles—and the night guard had vanished.\n\n"
-			) + _get_entity_report(eid)
-			page2_text = _tr(
-				"[TRANG 2 — HỒ SƠ KHÉP LẠI]\nBan Quản Lý nhanh chóng thanh lý hợp đồng thời vụ không dấu và dọn sạch vệt bùn ngoài hành lang trước khi Công An Phường tới.\n\n• Ba ngày sau, một tờ rơi tuyển bảo vệ ca đêm lương 150.000đ lại được dán mới ngay đầu hẻm Chung Cư Hoàng Hôn Lô C.",
-				"[PAGE 2 — CASE COLD]\nManagement quietly burned the unstamped temp contract and mopped away the silt tracks before Ward Police arrived.\n\n• Three days later, a fresh 'Night Guard Wanted — 150,000 VND' flyer was taped to Block C's front gate."
-			)
+			_osd.text = _t(&"ENDING_3_OSD")
+			_org.text = _t(&"ENDING_3_ORG")
+			_title.text = _t(&"ENDING_3_TITLE")
+			_caption.text = _t(&"ENDING_3_CAPTION")
+			_stamp.text = _t(&"ENDING_3_STAMP")
+			page1_text = _t(&"ENDING_3_STORY") + _get_entity_report(eid)
+			page2_text = _t(&"ENDING_3_AFTERMATH")
 
 	var sd := get_node_or_null("/root/ShaderDirector")
 	var fast: bool = immediate_card or DisplayServer.get_name() == "headless" or (sd != null and sd.fast_test_mode)
@@ -440,25 +398,13 @@ func _refresh_report(ending_id: StringName, stats: Dictionary) -> void:
 func _get_entity_report(eid: StringName) -> String:
 	match eid:
 		&"shrine_keeper":
-			return _tr(
-				"GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Cả Cầu Dao Tổng (DP1) và Bát Hương Cầu Thang (DP2) đều tắt lạnh.\n• Tro nhang ướt bùn trải dài từ miếu thờ vào tới ghế ngồi.\n• Gợi ý sống sót: Ra khắc phục ngay khi 1 trong 2 đèn báo trên bàn vừa chuyển đỏ.",
-				"SCENE NOTES (06:18 AM):\n• Both Garage Breaker (DP1) and Stairwell Incense (DP2) were stone cold.\n• Wet ash trails from the stairwell altar straight to the guard chair.\n• Survival tip: Repair DP1 or DP2 immediately before both go dark together."
-			)
+			return _t(&"ENDING_ENTITY_SHRINE")
 		&"drowned":
-			return _tr(
-				"GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Bát hương cầu thang tắt ngúm, vũng nước bùn đen từ hầm B1 tràn ngập hành lang.\n• Gợi ý sống sót: Giữ nhang DP2 luôn cháy; khi nhang tắt phải rọi Đèn Pin [F] thẳng vào vũng nước đen để ép đôi tay lặn xuống!",
-				"SCENE NOTES (06:18 AM):\n• Stairwell incense burned out; black Basement B1 silt water pooled across the hall.\n• Survival tip: Keep DP2 lit; if it dies, shine Flashlight [F] onto the black puddle to force those hands down!"
-			)
+			return _t(&"ENDING_ENTITY_DROWNED")
 		&"glitch":
-			return _tr(
-				"GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Đèn hình CRT nổ khét ở dải tần âm [-13.4 MHz].\n• Gợi ý sống sót: Khi nghe tiếng rít đỏ Tọa Độ Âm, phải vặn núm tần số lướt qua ngay dưới 1.5 giây.",
-				"SCENE NOTES (06:18 AM):\n• The CRT picture tube imploded while locked onto [-13.4 MHz].\n• Survival tip: Sweep rapidly past red Negative Coordinate static in under 1.5 seconds."
-			)
+			return _t(&"ENDING_ENTITY_GLITCH")
 		_:
-			return _tr(
-				"GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Chốt cửa sắt phòng trực được chính bảo vệ mở từ bên trong lúc nửa đêm.\n• Gợi ý sống sót: Đối chiếu kỹ bằng chứng trên CH-1..4, bóng lưng trên CH-2 và Tờ Giấy Quy Tắc trước khi mở chốt.",
-				"SCENE NOTES (06:18 AM):\n• The heavy iron bolt was unlatched from the inside past midnight.\n• Survival tip: Cross-check CH-1..4 evidence, CH-2 hallway shadow, and Night Rules before unbolting."
-			)
+			return _t(&"ENDING_ENTITY_MIMIC")
 
 
 func _draw_vhs_overlay() -> void:

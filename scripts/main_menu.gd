@@ -143,8 +143,9 @@ func open_credits(open_flag: bool) -> void:
 		if _credits_overlay != null:
 			_credits_overlay.visible = false
 		return
-	if _credits_overlay == null:
-		_build_credits_overlay()
+	if _credits_overlay != null:
+		_credits_overlay.queue_free()
+	_build_credits_overlay()
 	_credits_overlay.visible = true
 	_play_scribble_sfx()
 
@@ -196,7 +197,7 @@ func _build_dlc_overlay() -> void:
 	card.add_child(vb)
 
 	var h := Label.new()
-	h.text = _tr("CHƯƠNG MỞ RỘNG / DLC — BILL STUDIO", "EXPANSIONS / DLC — BILL STUDIO")
+	h.text = _t(&"DLC_HEADING")
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	SketchUi.style_retro_label(h, 19, Color(0.96, 0.82, 0.46, 1.0), 4)
 	vb.add_child(h)
@@ -208,10 +209,7 @@ func _build_dlc_overlay() -> void:
 		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		empty_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		SketchUi.style_retro_label(empty_lbl, 14, Color(0.88, 0.85, 0.78, 0.94), 2)
-		empty_lbl.text = _tr(
-			"Chưa phát hiện gói mở rộng (.pck) nào trong thư mục `dlc/`.\n\n• Các chương DLC sắp ra mắt từ Bill Studio (Hầm B1 1997, Khu Tập Thể Lô A...) sẽ tự động xuất hiện tại đây khi bạn tải qua Steam DLC hoặc đặt file `.pck` vào thư mục `dlc/` cạnh DontUnbolt.exe.",
-			"No expansion packs (.pck) detected in the `dlc/` folder yet.\n\n• Upcoming Bill Studio DLC chapters (Basement B1 1997, Block A...) will appear right here automatically once installed via Steam DLC or placed in `dlc/` beside DontUnbolt.exe."
-		)
+		empty_lbl.text = _t(&"DLC_EMPTY")
 		vb.add_child(empty_lbl)
 	else:
 		var loc := get_node_or_null("/root/Loc")
@@ -228,7 +226,7 @@ func _build_dlc_overlay() -> void:
 			vb.add_child(btn)
 
 	var close_btn := Button.new()
-	close_btn.text = "[ ĐÓNG / CLOSE ]"
+	close_btn.text = _t(&"MENU_CLOSE")
 	SketchUi.style_text_button(close_btn, 15)
 	close_btn.pressed.connect(func() -> void: open_dlc_drawer(false))
 	vb.add_child(close_btn)
@@ -267,7 +265,7 @@ func _build_credits_overlay() -> void:
 	card.add_child(vb)
 
 	var h := Label.new()
-	h.text = "ĐỪNG MỞ CỬA CHO CHÚNG  //  DON'T UNBOLT"
+	h.text = _t(&"GAME_TITLE")
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	SketchUi.style_retro_label(h, 20, Color(0.96, 0.28, 0.22, 1.0), 4)
 	vb.add_child(h)
@@ -276,18 +274,7 @@ func _build_credits_overlay() -> void:
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	SketchUi.style_retro_label(body, 14, Color(0.92, 0.89, 0.80, 0.96), 2)
-	body.text = (
-		"PHÁT TRIỂN & PHÁT HÀNH / DEVELOPED & PUBLISHED BY:\n"
-		+ "  • BILL STUDIO  (%s)\n"
-		+ "  • Trang chủ / Website: %s\n\n"
-		+ "ENGINE & CÔNG NGHỆ:\n"
-		+ "  • Bill The Dev Engine (Godot 4.8 Custom Fork — Vulkan Forward+)\n"
-		+ "  • 4-Layer PSX Shader Pipeline & MinionsArt Smooth Ink Outline\n\n"
-		+ "BẢN QUYỀN TÀI NGUYÊN / ASSET & AUDIO CREDITS:\n"
-		+ "  • 3D Models & Props: Bill Studio Original v4/v5 Assets + Licensed Commercial Packs\n"
-		+ "  • Audio & SFX: Bill Studio Procedural AudioSynth + Licensed & CC0 Sound Libraries\n"
-		+ "  • All rights reserved © Bill Studio (%s)."
-	) % [STUDIO_HANDLE, STUDIO_URL, STUDIO_HANDLE]
+	body.text = _t(&"MENU_CREDITS_BODY") % [STUDIO_HANDLE, STUDIO_URL, STUDIO_HANDLE]
 	vb.add_child(body)
 
 	var row := HBoxContainer.new()
@@ -296,7 +283,7 @@ func _build_credits_overlay() -> void:
 	vb.add_child(row)
 
 	var link_btn := Button.new()
-	link_btn.text = "> TRUY CẬP BILLTHEDEVSTUDIO <"
+	link_btn.text = _t(&"MENU_STUDIO_SITE")
 	SketchUi.style_text_button(link_btn, 15)
 	link_btn.pressed.connect(func() -> void:
 		if DisplayServer.get_name() != "headless":
@@ -305,7 +292,7 @@ func _build_credits_overlay() -> void:
 	row.add_child(link_btn)
 
 	var close_btn := Button.new()
-	close_btn.text = "[ ĐÓNG / CLOSE ]"
+	close_btn.text = _t(&"MENU_CLOSE")
 	SketchUi.style_text_button(close_btn, 15)
 	close_btn.pressed.connect(func() -> void: open_credits(false))
 	row.add_child(close_btn)
@@ -440,10 +427,6 @@ func _t(k: StringName) -> String:
 	return str(loc.t(k)) if loc != null else String(k)
 
 
-func _tr(vi_s: String, en_s: String) -> String:
-	var loc := get_node_or_null("/root/Loc")
-	return str(loc.tr_pair(vi_s, en_s)) if loc != null else vi_s
-
 
 func _refresh_texts() -> void:
 	var gs := get_node_or_null("/root/GameState")
@@ -451,10 +434,7 @@ func _refresh_texts() -> void:
 	_sub_lbl.text = _t(&"GAME_SUBTITLE")
 	var best: float = gs.load_best_record() if gs != null else 0.0
 	var end_cnt: int = gs.unlocked_endings.size() if (gs != null and "unlocked_endings" in gs) else 0
-	_record_lbl.text = _tr(
-		"KẾT CỤC ĐÃ MỞ: [ %d / 6 ]   ·   Kỷ lục Ca Vô Tận: %.1f giờ" % [end_cnt, best],
-		"ENDINGS UNLOCKED: [ %d / 6 ]   ·   Endless Record: %.1f hrs" % [end_cnt, best]
-	)
+	_record_lbl.text = _t(&"MENU_RECORD") % [end_cnt, best]
 
 	var diff: StringName = gs.difficulty if gs != null else &"normal"
 	var diff_key: StringName = &"DIFF_EASY" if diff == &"easy" else (&"DIFF_HARD" if diff == &"hard" else &"DIFF_NORMAL")
@@ -476,7 +456,7 @@ func _refresh_texts() -> void:
 	%BtnQuit.text = _t(&"MENU_QUIT")
 
 	var shake_on := gs == null or bool(gs.user_shake_enabled)
-	%BtnShake.text = "%s: [ %s ]" % [_t(&"SET_SHAKE"), _tr("BẬT", "ON") if shake_on else _tr("TẮT", "OFF")]
+	%BtnShake.text = "%s: [ %s ]" % [_t(&"SET_SHAKE"), _t(&"SET_ON") if shake_on else _t(&"SET_OFF")]
 	%BtnSetLang.text = _t(&"MENU_LANGUAGE")
 	%BtnBackCover.text = _t(&"MENU_BACK")
 	_refresh_slider_labels()
@@ -519,7 +499,7 @@ func _process(delta: float) -> void:
 	if _cam_clock != null:
 		var sec := int(floorf(_elapsed)) % 60
 		var blink_dot := "●" if int(_elapsed * 2.0) % 2 == 0 else "○"
-		_cam_clock.text = _tr("CAM-02 [HÀNH LANG LÔ C]  %s REC  23:58:%02d  13.11.1998", "CAM-02 [BLOCK C HALL]  %s REC  23:58:%02d  NOV 13 1998") % [blink_dot, sec]
+		_cam_clock.text = _t(&"MENU_CCTV_OSD") % [blink_dot, sec]
 
 
 func _unhandled_input(event: InputEvent) -> void:

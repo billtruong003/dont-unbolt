@@ -56,7 +56,7 @@ func _mount_shelf_glb() -> void:
 func _build_interactable() -> void:
 	interactable = Interactable.new()
 	interactable.name = "ShelfInteract"
-	interactable.prompt_text = "[E] Xem Kệ Vật Chứng"
+	interactable.prompt_text = _t(&"PROMPT_SHELF")
 	if shelf_model != null:
 		interactable.highlight_target = NodePath("../" + String(shelf_model.name))
 	var col := CollisionShape3D.new()
@@ -89,9 +89,7 @@ func refresh_collected_items() -> void:
 		placed_count += 1
 
 	if interactable != null:
-		var loc := get_node_or_null("/root/Loc")
-		var is_en: bool = loc != null and loc.has_method("is_en") and bool(loc.is_en())
-		interactable.prompt_text = ("[E] Inspect Evidence Shelf (%d/12)" if is_en else "[E] Soi Kệ Vật Chứng (%d/12)") % placed_count
+		interactable.prompt_text = _t(&"PROMPT_SHELF_COUNT") % placed_count
 
 
 func _on_interacted(_actor: Node) -> void:
@@ -102,13 +100,14 @@ func _on_interacted(_actor: Node) -> void:
 			owned.append(item as StringName)
 	if owned.is_empty():
 		var eb := get_node_or_null("/root/EventBus")
-		var loc := get_node_or_null("/root/Loc")
 		if eb != null:
-			var msg: String = str(loc.tr_pair(
-				"Kệ gỗ còn trống trơn... Ra hành lang, sảnh chờ hoặc nhà xe tìm các vật chứng lấp lánh mang về đây soi kỹ.",
-				"The wooden shelf is still empty... Search the hallway, lobby, and garage for glinting evidence to inspect here."
-			)) if loc != null else "Kệ gỗ còn trống trơn..."
-			eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P2_THOUGHT, &"blip_guard", 4.2)
+			var msg: String = _t(&"SHELF_EMPTY_VOICE")
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), msg, VisualVoiceBox.P2_THOUGHT, &"blip_guard", 4.2)
 		return
 	if _inspector != null:
 		_inspector.open_evidence(owned[0], owned)
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

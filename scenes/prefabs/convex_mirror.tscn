@@ -43,7 +43,7 @@ fov = 92.0
 
 [node name="Interact" type="Area3D" parent="."]
 script = ExtResource("3_inter")
-prompt_text = "[F] Rọi Đèn Pin Qua Gương Đẩy Lùi  ·  [E] Quan Sát"
+prompt_text = "PROMPT_MIRROR"
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]
 shape = SubResource("BoxShape3D_int")

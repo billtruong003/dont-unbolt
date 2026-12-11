@@ -29,7 +29,7 @@ shape = SubResource("BoxShape3D_door")
 [node name="PeepholeInteract" type="Area3D" parent="DoorPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54, 1.54, 0.1)
 script = ExtResource("2_inter")
-prompt_text = "[E] Soi Lỗ Nhìn Trộm"
+prompt_text = "PROMPT_PEEPHOLE"
 
 [node name="Shape" type="CollisionShape3D" parent="DoorPivot/PeepholeInteract"]
 shape = SubResource("BoxShape3D_zone")
@@ -37,7 +37,7 @@ shape = SubResource("BoxShape3D_zone")
 [node name="DoorHandleInteract" type="Area3D" parent="DoorPivot"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.92, 1.16, 0.1)
 script = ExtResource("2_inter")
-prompt_text = "[E] Bước Ra Hành Lang"
+prompt_text = "PROMPT_HALLWAY"
 
 [node name="Shape" type="CollisionShape3D" parent="DoorPivot/DoorHandleInteract"]
 shape = SubResource("BoxShape3D_zone")
@@ -45,7 +45,7 @@ shape = SubResource("BoxShape3D_zone")
 [node name="ExteriorReturnInteract" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.25, -0.22)
 script = ExtResource("2_inter")
-prompt_text = "[E] Chui Vào Phòng Trực!"
+prompt_text = "PROMPT_BOOTH"
 
 [node name="Shape" type="CollisionShape3D" parent="ExteriorReturnInteract"]
 shape = SubResource("BoxShape3D_door")

@@ -50,22 +50,21 @@ func _ready() -> void:
 			_bolt_base_x = _v4_bolt.position.x
 
 	if _peephole_interact != null:
-		_peephole_interact.prompt_text = "[E] Nhìn Qua Lỗ Cửa"
+		_peephole_interact.prompt_text = "PROMPT_PEEPHOLE"
 		_peephole_interact.interacted.connect(_on_peephole_interacted)
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Ra Ngoài Hành Lang"
+		_handle_interact.prompt_text = "PROMPT_HALLWAY"
 		_handle_interact.interacted.connect(_on_handle_interacted)
 	if _exterior_interact != null:
-		_exterior_interact.prompt_text = "[E] Vào Lại Phòng Trực"
+		_exterior_interact.prompt_text = "PROMPT_BOOTH"
 		_exterior_interact.interacted.connect(_on_exterior_interacted)
 
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.player_mode_changed.connect(func(m: StringName) -> void:
 			var show_choices := (m == &"PEEPHOLE") and not active_case.is_empty()
-			var loc_c := get_node_or_null("/root/Loc")
-			var acc_s: String = str(loc_c.tr_pair("[E] Mở cửa cho vào", "[E] Unbolt Door")) if loc_c != null else "[E] Mở cửa cho vào"
-			var rej_s: String = str(loc_c.tr_pair("[R] Đuổi đi (\"Muộn rồi, không mở!\")", "[R] Turn Away (\"Too late, door stays shut!\")")) if loc_c != null else "[R] Đuổi đi"
+			var acc_s: String = _t(&"DOOR_ACCEPT")
+			var rej_s: String = _t(&"DOOR_REJECT")
 			eb.door_choices_changed.emit(show_choices, acc_s, rej_s)
 			if show_choices:
 				_pin_visitor_claim_at_peephole()
@@ -128,7 +127,7 @@ func present_case(case_data: Dictionary) -> void:
 	if _face_light != null:
 		_face_light.visible = true
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Kiểm Tra Người Đang Gõ Cửa"
+		_handle_interact.prompt_text = "PROMPT_VISITOR"
 	var npc := case_data.get("npc") as NpcProfile
 	if npc != null:
 		last_visitor_model_path = npc.model_path
@@ -171,7 +170,7 @@ func _on_peephole_interacted(actor: Node) -> void:
 		if active_case.is_empty():
 			var eb := get_node_or_null("/root/EventBus")
 			if eb != null:
-				eb.voice_requested.emit("Bảo Vệ", "Ngoài hành lang đang vắng tanh, chỉ có ánh đèn tuýp chớp nháy...", VisualVoiceBox.P2_THOUGHT, &"blip_guard", 2.8)
+				eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"DOOR_EMPTY_VOICE"), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 2.8)
 
 
 func _on_handle_interacted(actor: Node) -> void:
@@ -190,13 +189,9 @@ func _on_handle_interacted(actor: Node) -> void:
 		var gs_f := get_node_or_null("/root/GameState")
 		if gs_f != null and ("ftue_safety_lock" in gs_f) and bool(gs_f.ftue_safety_lock):
 			var eb_f := get_node_or_null("/root/EventBus")
-			var loc_f := get_node_or_null("/root/Loc")
 			if eb_f != null:
-				var warn_f: String = str(loc_f.tr_pair(
-					"Khoan mở cửa chú em! Cầm cây Đèn Pin sắt trên mặt bàn trực lên tay đã, ngoài hành lang tối đen như mực!",
-					"Hold on, kid! Grab the iron Flashlight off the desk first—the corridor outside is pitch black!"
-				)) if loc_f != null else "Cầm cây Đèn Pin trên bàn trực lên tay đã!"
-				eb_f.voice_requested.emit("Anh Tuấn Ca Trước", warn_f, VisualVoiceBox.P0_CRITICAL, &"blip_male", 5.5)
+				var warn_f: String = _t(&"DOOR_FLASHLIGHT_WARNING")
+				eb_f.voice_requested.emit(_t(&"FTUE_TUAN"), warn_f, VisualVoiceBox.P0_CRITICAL, &"blip_male", 5.5)
 			return
 
 	if pc != null and is_inside_tree() and DisplayServer.get_name() != "headless":
@@ -280,7 +275,7 @@ func reject_active_case() -> void:
 	var npc := active_case.get("npc") as NpcProfile
 	if ftue_protect_visitor and bool(active_case.get("is_real", false)):
 		if eb != null and npc != null:
-			eb.voice_requested.emit(npc.display_name, "Ơ anh trai ơi mở chốt giùm em đi! Em Hậu mối quen anh Tuấn bảo lãnh mà!", VisualVoiceBox.P0_CRITICAL, &"blip_male", 4.5)
+			eb.voice_requested.emit(npc.get_name_localized(_is_english()), _t(&"DOOR_FTUE_RESIDENT"), VisualVoiceBox.P0_CRITICAL, &"blip_male", 4.5)
 		return
 
 	var seq := _case_seq_id
@@ -289,7 +284,7 @@ func reject_active_case() -> void:
 	active_case = {}
 	set_knocking(false)
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Bước Ra Hành Lang"
+		_handle_interact.prompt_text = "PROMPT_HALLWAY"
 	if eb != null:
 		eb.door_choices_changed.emit(false, "", "")
 
@@ -304,7 +299,7 @@ func reject_active_case() -> void:
 	if was_real:
 		if eb != null and npc != null:
 			var scold := _get_reject_line(npc.npc_id)
-			eb.voice_requested.emit(npc.display_name, scold, VisualVoiceBox.P0_CRITICAL, &"", 3.5)
+			eb.voice_requested.emit(npc.get_name_localized(_is_english()), scold, VisualVoiceBox.P0_CRITICAL, &"", 3.5)
 		_npc_actor.walk_away_and_hide(Vector3(1.0, 0.0, -0.35), 1.5)
 	else:
 		_play_mimic_reject_vanish(seq)
@@ -351,7 +346,7 @@ func _play_mimic_reject_vanish(seq: int) -> void:
 		_face_light.visible = true
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null and _case_seq_id == seq:
-		eb.voice_requested.emit("Bảo Vệ", "Lạnh cả sống lưng... Thứ vừa đứng ngoài lỗ cửa chắc chắn không phải người thật.", VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
+		eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(&"DOOR_MIMIC_FADES"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.2)
 
 
 func toggle_door() -> void:
@@ -376,7 +371,7 @@ func set_door_open(open_state: bool) -> void:
 		active_case = {}
 		set_knocking(false)
 		if _handle_interact != null:
-			_handle_interact.prompt_text = "[E] Bước Ra Hành Lang"
+			_handle_interact.prompt_text = "PROMPT_HALLWAY"
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.door_choices_changed.emit(false, "", "")
@@ -441,33 +436,33 @@ func _play_real_visitor_greeting_and_leave(seq: int, npc: NpcProfile) -> void:
 func _get_thank_line(npc_id: StringName) -> String:
 	match npc_id:
 		&"di_nam":
-			return "Cảm ơn chú nhiều nghen! Chú cứ ngồi trực đi, để dì ra gầm cầu thang thắp lại bát nhang cho ấm cúng!"
+			return _t(&"DOOR_THANK_DI_NAM")
 		&"hoang_gymer":
-			return "Đa tạ ông anh! Để em tiện chân chạy xuống nhà xe đóng chặt lại cầu dao tổng phụ anh luôn!"
+			return _t(&"DOOR_THANK_HOANG")
 		&"chi_lan":
-			return "May quá chú còn thức, cảm ơn chú bảo vệ nha! Để sáng mai chị nói đỡ với ban quản lý cho chú!"
+			return _t(&"DOOR_THANK_LAN")
 		&"anh_hau":
-			return "Quá đã anh ruột! Ly cà phê sữa đá em đặt sẵn lên bàn biếu anh uống trực đêm cho tỉnh ngủ đó!"
+			return _t(&"DOOR_THANK_HAU")
 		&"chu_tu":
-			return "Cảm ơn chú em! Chú Tư gửi lại gói trà gừng nóng với kiểm tra hộ dây cầu dao ngoài cổng luôn rồi nghen!"
+			return _t(&"DOOR_THANK_TU")
 		&"em_minh":
-			return "Em cảm ơn anh bảo vệ! Em có châm phụ đầy lại bình nước trà cho anh luôn rồi đó ạ!"
+			return _t(&"DOOR_THANK_MINH")
 		&"sv_bach_khoa":
-			return "Cảm ơn anh nhiều! Em vừa chỉnh lại giùm mối tiếp đất ăng-ten camera đỡ bị nhiễu cho anh luôn rồi!"
+			return _t(&"DOOR_THANK_STUDENT")
 		_:
-			return "Cảm ơn chú bảo vệ nhiều nghen!"
+			return _t(&"DOOR_THANK_GENERIC")
 
 
 func _get_reject_line(npc_id: StringName) -> String:
 	match npc_id:
 		&"di_nam":
-			return "Ủa cái chú mới tới này ngộ ghê, người lớn ở tầng trệt mấy chục năm mà không mở! Mai dì méc tổ trưởng!"
+			return _t(&"DOOR_SCOLD_DI_NAM")
 		&"hoang_gymer":
-			return "Cứng nhắc vừa thôi ông anh! Có cái bình nước cũng không cho lấy, sáng mai tôi viết giấy phản ánh!"
+			return _t(&"DOOR_SCOLD_HOANG")
 		&"chi_lan":
-			return "Người ta sợ ma muốn xỉu mà đóng sập cửa bỏ mặc vậy đó hả?! Đồ vô trách nhiệm!"
+			return _t(&"DOOR_SCOLD_LAN")
 		_:
-			return "Người sống sờ sờ đây mà không mở cửa! Sáng mai tôi gọi thẳng lên ban quản lý đó!"
+			return _t(&"DOOR_SCOLD_GENERIC")
 
 
 func set_knocking(active: bool) -> void:
@@ -488,3 +483,13 @@ func get_knock_remaining_sec() -> float:
 	if not _knocking or active_case.is_empty():
 		return 0.0
 	return maxf(0.0, get_knock_timeout_sec() - _knock_timer)
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)
+
+
+func _is_english() -> bool:
+	var loc := get_node_or_null("/root/Loc")
+	return loc != null and loc.is_en()
