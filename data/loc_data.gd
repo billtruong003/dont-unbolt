@@ -17,6 +17,19 @@ const LEGACY_PROMPT_KEYS := {
 }
 
 const STRINGS := {
+	&"SET_CONTROLS": {&"vi": "ĐIỀU KHIỂN", &"en": "CONTROLS"},
+	&"SET_INVERT_Y": {&"vi": "Đảo trục nhìn dọc", &"en": "Invert vertical look"},
+	&"SET_TOGGLE_SPRINT": {&"vi": "Bấm để bật hoặc tắt chạy nhanh", &"en": "Toggle sprint"},
+	&"SET_TOGGLE_WATCH": {&"vi": "Bấm để giơ hoặc hạ đồng hồ", &"en": "Toggle wristwatch"},
+	&"SET_PAD_SENS": {&"vi": "Độ nhạy tay cầm", &"en": "Gamepad aim sensitivity"},
+	&"SET_PRESS_KEY": {&"vi": "Bấm phím mới", &"en": "Press a new key"},
+	&"SET_KEY_BUSY": {&"vi": "Phím đang dùng. Bấm phím khác.", &"en": "Key is already in use. Try another."},
+	&"SET_CONTROL_interact": {&"vi": "Tương tác", &"en": "Interact"},
+	&"SET_CONTROL_reject_visitor": {&"vi": "Từ chối khách", &"en": "Turn visitor away"},
+	&"SET_CONTROL_flashlight": {&"vi": "Đèn pin", &"en": "Flashlight"},
+	&"SET_CONTROL_sprint": {&"vi": "Chạy nhanh", &"en": "Sprint"},
+	&"SET_CONTROL_watch_view": {&"vi": "Xem đồng hồ", &"en": "Check wristwatch"},
+	&"SET_CONTROL_manual_open": {&"vi": "Mở sổ tay", &"en": "Open manual"},
 	&"CCTV_FEED_1": {&"vi": "CAM-01 · NHÀ XE", &"en": "CAM-01 · GARAGE"},
 	&"CCTV_FEED_2": {&"vi": "CAM-02 · HÀNH LANG", &"en": "CAM-02 · HALLWAY"},
 	&"CCTV_FEED_3": {&"vi": "CAM-03 · CHIẾU NGHỈ", &"en": "CAM-03 · LANDING"},

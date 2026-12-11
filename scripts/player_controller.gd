@@ -215,11 +215,16 @@ func _input(event: InputEvent) -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if (gs != null and bool(gs.shift_ended_flag)) or mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK", &"INSPECT"] or (is_inside_tree() and get_tree().paused):
 		return
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if event.is_action_pressed(&"sprint") and devices != null:
+		devices.toggle_sprint()
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
 		if mode in [&"WALKING", &"SEATED"]:
 			var dy := -mm.relative.x * mouse_sensitivity
 			var dp := -mm.relative.y * mouse_sensitivity
+			if devices != null and devices.invert_y:
+				dp = -dp
 			_look_frame_delta += Vector2(dy, dp)
 			apply_look_delta(dy, dp)
 	elif is_back_input(event) and leave_focus_mode():
@@ -288,6 +293,8 @@ func _physics_process(delta: float) -> void:
 	var input_device := get_node_or_null("/root/InputDeviceManager")
 	if input_device != null and input_device.is_gamepad and mode in [&"WALKING", &"SEATED"]:
 		var aim: Vector2 = -input_device.aim_axis() * float(input_device.AIM_RADIANS_PER_SECOND) * delta
+		if input_device.invert_y:
+			aim.y = -aim.y
 		_look_frame_delta += aim
 		apply_look_delta(aim.x, aim.y)
 	if mode == &"WALKING":
@@ -295,7 +302,10 @@ func _physics_process(delta: float) -> void:
 		if input_device != null and input_device.is_gamepad:
 			input_dir = input_device.move_axis()
 		var move_dir := (Basis(Vector3.UP, yaw) * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-		var want_sprint := Input.is_action_pressed("sprint") and stamina > 1.0 and move_dir.length() > 0.1
+		var sprint_pressed: bool = Input.is_action_pressed("sprint")
+		if input_device != null:
+			sprint_pressed = input_device.wants_sprint(sprint_pressed)
+		var want_sprint := sprint_pressed and stamina > 1.0 and move_dir.length() > 0.1
 		step_stamina(delta, want_sprint, move_dir.length() > 0.1)
 		var sprint_taper := clampf(stamina / 20.0, 0.15, 1.0) if want_sprint else 0.0
 		var spd := lerpf(WALK_SPEED, SPRINT_SPEED, sprint_taper)

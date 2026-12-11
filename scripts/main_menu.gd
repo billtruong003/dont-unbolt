@@ -86,6 +86,7 @@ func _ready() -> void:
 				_hovered_btn.grab_focus()
 		)
 	_build_sketch_sliders()
+	mount_controls_button(_settings_box)
 	_sketch_canvas.draw.connect(_draw_menu_sketches)
 
 	%BtnStandard.pressed.connect(func() -> void: _launch(&"standard", false))
@@ -324,6 +325,109 @@ func open_settings(open_flag: bool) -> void:
 	_play_scribble_sfx()
 	_refresh_texts()
 	_sketch_canvas.queue_redraw()
+
+
+static func mount_controls_button(holder: Control) -> void:
+	var loc := holder.get_node_or_null("/root/Loc")
+	if loc == null:
+		return
+	var button := Button.new()
+	button.name = "ControlsOptions"
+	button.text = loc.t(&"SET_CONTROLS")
+	SketchUi.style_text_button(button, 15)
+	holder.add_child(button)
+	button.pressed.connect(func() -> void: _open_controls_window(button))
+	var bus := holder.get_node_or_null("/root/EventBus")
+	if bus != null:
+		bus.locale_changed.connect(func(_lang: StringName) -> void:
+			if is_instance_valid(button):
+				button.text = loc.t(&"SET_CONTROLS")
+		)
+
+
+static func _open_controls_window(origin: Button) -> void:
+	var loc := origin.get_node_or_null("/root/Loc")
+	var devices := origin.get_node_or_null("/root/InputDeviceManager")
+	if loc == null or devices == null:
+		return
+	var dialog := AcceptDialog.new()
+	dialog.name = "ControlsSettings"
+	dialog.title = loc.t(&"SET_CONTROLS")
+	dialog.ok_button_text = loc.t(&"MENU_CLOSE")
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	var items := VBoxContainer.new()
+	items.custom_minimum_size.x = 420.0
+	items.add_theme_constant_override("separation", 6)
+	dialog.add_child(items)
+	origin.add_child(dialog)
+	_add_control_option(items, loc.t(&"SET_INVERT_Y"), devices.invert_y, func(value: bool) -> void:
+		devices.invert_y = value
+		devices.save_controls()
+	)
+	_add_control_option(items, loc.t(&"SET_TOGGLE_SPRINT"), devices.sprint_toggle, func(value: bool) -> void:
+		devices.sprint_toggle = value
+		devices.save_controls()
+	)
+	_add_control_option(items, loc.t(&"SET_TOGGLE_WATCH"), devices.watch_toggle, func(value: bool) -> void:
+		devices.watch_toggle = value
+		devices.save_controls()
+	)
+	var sensitivity := Label.new()
+	sensitivity.text = loc.t(&"SET_PAD_SENS")
+	items.add_child(sensitivity)
+	var slider := HSlider.new()
+	slider.min_value = 0.35
+	slider.max_value = 2.5
+	slider.step = 0.05
+	slider.value = devices.aim_sensitivity
+	items.add_child(slider)
+	slider.value_changed.connect(func(value: float) -> void:
+		devices.aim_sensitivity = value
+		devices.save_controls()
+	)
+	for action: StringName in devices.REMAPPABLE:
+		_add_binding_row(items, loc, devices, action)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.popup_centered()
+
+
+static func _add_control_option(parent: VBoxContainer, title: String, checked: bool, update: Callable) -> void:
+	var toggle := CheckButton.new()
+	toggle.text = title
+	toggle.button_pressed = checked
+	toggle.toggled.connect(update)
+	parent.add_child(toggle)
+
+
+static func _add_binding_row(parent: VBoxContainer, loc: Node, devices: Node, action: StringName) -> void:
+	var button := Button.new()
+	var caption: String = loc.t(StringName("SET_CONTROL_%s" % action))
+	button.text = _key_setting_label(action, caption)
+	parent.add_child(button)
+	button.pressed.connect(func() -> void:
+		button.set_meta("capturing", true)
+		button.text = loc.t(&"SET_PRESS_KEY")
+	)
+	button.gui_input.connect(func(event: InputEvent) -> void:
+		var key := event as InputEventKey
+		if not button.has_meta("capturing") or key == null or not key.pressed or key.echo:
+			return
+		button.accept_event()
+		if key.physical_keycode == KEY_ESCAPE or devices.remap_key(action, key.physical_keycode):
+			button.remove_meta("capturing")
+			button.text = _key_setting_label(action, caption)
+			devices.save_controls()
+		else:
+			button.text = loc.t(&"SET_KEY_BUSY")
+	)
+
+
+static func _key_setting_label(action: StringName, caption: String) -> String:
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return "%s  [%s]" % [caption, OS.get_keycode_string((event as InputEventKey).physical_keycode)]
+	return caption
 
 
 func _toggle_locale() -> void:

@@ -24,6 +24,7 @@ func _ready() -> void:
 		b.focus_entered.connect(func() -> void: _hovered_btn = b; _canvas.queue_redraw())
 	_hovered_btn = %BtnResume
 	_build_pause_sliders()
+	MainMenu.mount_controls_button(_holder)
 	_canvas.draw.connect(_draw_pause_retro)
 
 	%BtnResume.pressed.connect(_resume)
