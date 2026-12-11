@@ -8,6 +8,7 @@ extends Control
 
 var voice_box: VisualVoiceBox = null
 var wristwatch: WristwatchOverlay = null
+var cold_open_active: bool = false
 
 var _dm: DefenseManager = null
 var _ftue: FtuePhone = null
@@ -22,6 +23,8 @@ var _hold_progress: float = 0.0
 var _inspect_open: bool = false
 var _player_mode: StringName = &"SEATED"
 var _ui_tick: float = 0.0
+var _boil_tick: float = 0.0
+var _boil_frame: int = 0
 var _last_obj_text: String = ""
 var _warned_drowsy: bool = false
 var _warned_critical: bool = false
@@ -38,15 +41,19 @@ func bind_systems(dm: DefenseManager, ftue: FtuePhone, door: DoorController, rad
 
 
 func _ready() -> void:
+	SketchUi.style_retro_label(_vhs_objective, 15, Color(0.93, 0.90, 0.80, 0.95), 4)
+	SketchUi.style_retro_label(_prompt_label, 15, Color(0.97, 0.91, 0.76, 0.98), 5)
+	SketchUi.style_retro_label(_micro_hint, 12, Color(0.80, 0.77, 0.69, 0.65), 3)
+
 	voice_box = VisualVoiceBox.new()
 	voice_box.name = "VisualVoiceBox"
 	voice_box.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
 	voice_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	voice_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	voice_box.offset_left = -380.0
-	voice_box.offset_right = 380.0
-	voice_box.offset_bottom = -30.0
-	voice_box.offset_top = -170.0
+	voice_box.offset_left = -390.0
+	voice_box.offset_right = 390.0
+	voice_box.offset_bottom = -28.0
+	voice_box.offset_top = -172.0
 	add_child(voice_box)
 
 	wristwatch = WristwatchOverlay.new()
@@ -80,28 +87,50 @@ func _ready() -> void:
 		)
 		eb.player_mode_changed.connect(_on_mode_changed)
 		eb.smoke_started.connect(func(_d: float) -> void:
-			voice_box.enqueue_voice("Bảo Vệ", "Làm một hơi Con Ngựa đỡ sụp mí mắt hẳn... Chỉ tội khói thuốc hơi mù màn hình.", VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.5)
+			voice_box.enqueue_voice("Bảo Vệ", _tr("Làm một hơi Con Ngựa đỡ sụp mí mắt hẳn... Chỉ tội khói thuốc hơi mù màn hình.", "A drag of this cigarette clears the drowsiness right up... though the smoke blurs the room."), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.5)
 		)
+		if eb.has_signal("locale_changed"):
+			eb.locale_changed.connect(func(_l: StringName) -> void:
+				_last_obj_text = ""
+				_refresh_vhs_objective()
+				_on_mode_changed(_player_mode)
+			)
 	_on_mode_changed(&"SEATED")
 	_refresh_vhs_objective()
+
+
+func _t(k: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(k)) if loc != null else String(k)
+
+
+func _tr(vi_s: String, en_s: String) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.tr_pair(vi_s, en_s)) if loc != null else vi_s
 
 
 func _input(event: InputEvent) -> void:
 	if is_inside_tree() and get_tree().paused:
 		return
 	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_TAB and not (event as InputEventKey).echo:
-		if wristwatch != null:
+		if wristwatch != null and not cold_open_active:
 			wristwatch.set_peek_held((event as InputEventKey).pressed)
 		get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
 	_ui_tick += delta
+	_boil_tick += delta
+	if _boil_tick >= 0.166:
+		_boil_tick = 0.0
+		_boil_frame = (_boil_frame + 1) % 24
+		if _reticle_canvas != null and (_has_target or _hold_progress > 0.01):
+			_reticle_canvas.queue_redraw()
 	if _ui_tick >= 0.2:
 		_ui_tick = 0.0
 		_refresh_vhs_objective()
 		if wristwatch != null and _drowned != null:
-			wristwatch.anomaly_nearby = _drowned.active and _drowned.step_pos <= 2
+			wristwatch.anomaly_nearby = (_drowned.active and _drowned.step_pos <= 2) or _drowned.puddle_trap_active
 
 
 func show_toast(msg: String, dur: float = 2.8) -> void:
@@ -110,7 +139,7 @@ func show_toast(msg: String, dur: float = 2.8) -> void:
 
 
 func set_interact_prompt(text: String, progress: float) -> void:
-	if _inspect_open or _player_mode in [&"JUMPSCARE", &"DOOR_BLINK"]:
+	if cold_open_active or _inspect_open or _player_mode in [&"JUMPSCARE", &"DOOR_BLINK", &"COLD_OPEN"]:
 		_has_target = false
 		_hold_progress = 0.0
 		_prompt_label.visible = false
@@ -126,16 +155,31 @@ func set_interact_prompt(text: String, progress: float) -> void:
 
 
 func _draw_reticle() -> void:
-	if _reticle_canvas == null or _player_mode in [&"JUMPSCARE", &"DOOR_BLINK", &"CRT_FOCUS", &"PEEPHOLE"]:
+	if _reticle_canvas == null or cold_open_active or _player_mode in [&"JUMPSCARE", &"DOOR_BLINK", &"CRT_FOCUS", &"PEEPHOLE", &"COLD_OPEN"]:
 		return
 	var c := _reticle_canvas.size * 0.5
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 3301 + _boil_frame * 23
 	if _has_target:
-		_reticle_canvas.draw_arc(c, 4.5, 0.0, TAU, 24, Color(0.98, 0.94, 0.84, 0.92), 1.6)
+		# Hand-sketched 6-FPS chalk diamond/oval reticle
+		var pts := PackedVector2Array()
+		for s in range(13):
+			var ang := (TAU * float(s)) / 12.0
+			pts.append(c + Vector2(cos(ang) * 5.2 + rng.randf_range(-0.6, 0.6), sin(ang) * 5.2 + rng.randf_range(-0.6, 0.6)))
+		for i in range(12):
+			_reticle_canvas.draw_line(pts[i], pts[i + 1], Color(0.97, 0.92, 0.78, 0.94), 1.8)
 	else:
-		_reticle_canvas.draw_circle(c, 1.6, Color(1.0, 1.0, 1.0, 0.34))
+		_reticle_canvas.draw_rect(Rect2(c.x - 1.5, c.y - 1.5, 3.0, 3.0), Color(0.95, 0.92, 0.84, 0.38), true)
+
 	if _hold_progress > 0.01:
-		_reticle_canvas.draw_arc(c, 13.5, 0.0, TAU, 32, Color(0.08, 0.09, 0.12, 0.72), 3.2)
-		_reticle_canvas.draw_arc(c, 13.5, -PI * 0.5, -PI * 0.5 + TAU * _hold_progress, 32, Color(0.96, 0.78, 0.34, 0.96), 2.6)
+		var segs := 20
+		var active_segs := maxi(1, int(roundf(_hold_progress * float(segs))))
+		var prev := c + Vector2(0.0, -14.5)
+		for s in range(1, active_segs + 1):
+			var ang := -PI * 0.5 + (TAU * float(s)) / float(segs)
+			var pt := c + Vector2(cos(ang) * 14.5 + rng.randf_range(-0.9, 0.9), sin(ang) * 14.5 + rng.randf_range(-0.9, 0.9))
+			_reticle_canvas.draw_line(prev, pt, Color(0.96, 0.28, 0.20, 0.96), 2.5)
+			prev = pt
 
 
 func _on_wake_changed(val: float, _st: StringName) -> void:
@@ -145,50 +189,51 @@ func _on_wake_changed(val: float, _st: StringName) -> void:
 	elif val < 24.0 and not _warned_critical:
 		_warned_critical = true
 		if voice_box != null:
-			voice_box.enqueue_voice("Bảo Vệ", "Mắt díp cứng lại rồi... Không uống trà hay châm điếu thuốc ngay là gục trên bàn mất!", VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
+			voice_box.enqueue_voice("Bảo Vệ", _tr("Mắt díp cứng lại rồi... Không uống trà hay châm điếu thuốc ngay là gục trên bàn mất!", "Eyelids turning to lead... Drink tea or light a cigarette right now or I'll pass out on the desk!"), VisualVoiceBox.P1_STORY, &"blip_guard", 3.6)
 	elif val < 48.0 and not _warned_drowsy:
 		_warned_drowsy = true
 		if voice_box != null:
-			var hint := "Ngáp... Cay mắt quá. Làm ngụm trà đá trên bàn cho tỉnh thôi." if _tea_cups > 0 else "Ngáp... Cơn buồn ngủ kéo tới mà phích trà cạn rồi, phải xách ra sảnh hứng nước thôi."
+			var hint := _tr("Ngáp... Cay mắt quá. Làm ngụm trà trên bàn cho tỉnh thôi.", "Yawn... Eyes burning. Better take a sip of tea from the desk.") if _tea_cups > 0 else _tr("Ngáp... Cơn buồn ngủ kéo tới mà phích trà cạn rồi, phải xách phích ra sảnh hứng nước thôi.", "Yawn... Getting drowsy and the thermos is dry—gotta carry it out to the lobby water cooler.")
 			voice_box.enqueue_voice("Bảo Vệ", hint, VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.4)
 
 
 func _refresh_vhs_objective() -> void:
 	if _vhs_objective == null:
 		return
+	if cold_open_active:
+		_vhs_objective.visible = false
+		return
+	_vhs_objective.visible = true
 	var gs := get_node_or_null("/root/GameState")
-	var line := "• Trực ca đêm đến 06:00 sáng"
+	var line := _t(&"HUD_OBJ_DEFAULT")
 
 	if _ftue != null and not _ftue.completed and gs != null and gs.shift_mode == &"standard":
 		match _ftue.step:
 			FtuePhone.Step.RINGING:
-				line = "• Nghe điện thoại bàn"
+				line = _t(&"HUD_OBJ_RINGING")
 			FtuePhone.Step.STEP_TUNE_CH1:
-				line = "• Dò nét kênh CH-1 trên màn hình CRT"
+				line = _t(&"HUD_OBJ_TUNE_CH1")
 			FtuePhone.Step.STEP_FIRST_KNOCK:
-				line = "• Kiểm tra tiếng gõ ở cửa sắt"
+				line = _t(&"HUD_OBJ_FIRST_KNOCK")
 			FtuePhone.Step.STEP_FIX_BREAKER:
-				line = "• Ra hành lang xuống Nhà Xe đóng lại cầu dao điện"
+				line = _t(&"HUD_OBJ_FIX_BREAKER")
 			_:
-				line = "• Nhận bàn giao ca trực"
+				line = _t(&"HUD_OBJ_RINGING")
 	else:
 		if _dm != null and not _dm.dp1_on and not _dm.dp2_on:
-			line = "• KHẨN CẤP: Cả điện Nhà Xe lẫn hương Miếu Thờ đều đã tắt!"
+			line = _t(&"HUD_OBJ_BOTH_DOWN")
 		elif _door != null and not _door.active_case.is_empty():
-			line = "• Có người đang đứng gõ cửa sắt"
+			line = _t(&"HUD_OBJ_KNOCK")
 		elif _dm != null and not _dm.dp1_on:
-			line = "• Cầu dao điện dưới Nhà Xe vừa sập"
+			line = _t(&"HUD_OBJ_DP1")
 		elif _dm != null and not _dm.dp2_on:
-			line = "• Hương khói ngoài Miếu Thờ cầu thang đã tắt lạnh"
+			line = _t(&"HUD_OBJ_DP2")
 		elif gs != null and float(gs.wakefulness) < 38.0:
-			line = "• Giữ cho bản thân không ngủ gật"
+			line = _t(&"HUD_OBJ_DROWSY")
 
 	if line != _last_obj_text:
 		_last_obj_text = line
 		_vhs_objective.text = line
-		_vhs_objective.modulate.a = 0.35
-		var tw := create_tween()
-		tw.tween_property(_vhs_objective, "modulate:a", 0.94, 0.25)
 
 
 func _on_mode_changed(m: StringName) -> void:
@@ -199,12 +244,12 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_micro_hint.text = "[E / Chuột Trái] Tương tác   ·   [SPACE] Đứng dậy   ·   [Giữ TAB] Đồng hồ"
+			_micro_hint.text = _t(&"HUD_HINT_SEATED")
 		&"CRT_FOCUS":
-			_micro_hint.text = "[1-4] Chọn kênh   ·   [Cuộn / A-D] Xoay núm tần số   ·   [Chuột Phải] Lùi ra"
+			_micro_hint.text = _t(&"HUD_HINT_CRT")
 		&"WALKING":
-			_micro_hint.text = "[E / Chuột Trái] Tương tác   ·   [F] Đèn pin   ·   [Giữ TAB] Đồng hồ"
+			_micro_hint.text = _t(&"HUD_HINT_WALK")
 		&"PEEPHOLE":
-			_micro_hint.text = "[Chuột Phải] Rút mắt khỏi lỗ cửa"
+			_micro_hint.text = _t(&"HUD_HINT_PEEP")
 		_:
 			_micro_hint.text = ""

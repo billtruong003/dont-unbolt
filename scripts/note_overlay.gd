@@ -3,16 +3,52 @@ extends Control
 
 var current_doc_kind: StringName = &"rules"
 
-@onready var _title_lbl: Label = get_node_or_null("Paper/Margin/VBox/Title")
+@onready var _paper: Control = %Paper
+@onready var _title_lbl: Label = %Title
 @onready var _rules_box: VBoxContainer = %RulesBox
+@onready var _flip_btn: Button = %FlipBtn
 @onready var _close_btn: Button = %CloseBtn
 
 var _cached_rules: Array[NightRule] = []
+var _last_complain: float = 0.0
+var _boil_tick: float = 0.0
+var _boil_frame: int = 0
 
 
 func _ready() -> void:
 	visible = false
+	var f := SketchUi.get_retro_font()
+	if f != null and _title_lbl != null:
+		_title_lbl.add_theme_font_override("font", f)
+	for b: Button in [_flip_btn, _close_btn]:
+		if b != null:
+			var empty := StyleBoxEmpty.new()
+			for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+				b.add_theme_stylebox_override(st, empty)
+			if f != null:
+				b.add_theme_font_override("font", f)
+			b.add_theme_font_size_override("font_size", 13)
+			b.flat = true
+	if _paper != null:
+		_paper.draw.connect(_draw_torn_notebook_page)
 	_close_btn.pressed.connect(close_doc)
+	_flip_btn.pressed.connect(_flip_page)
+
+
+func _tr(vi_s: String, en_s: String) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.tr_pair(vi_s, en_s)) if loc != null else vi_s
+
+
+func _process(delta: float) -> void:
+	if not visible:
+		return
+	_boil_tick += delta
+	if _boil_tick >= 0.166:
+		_boil_tick = 0.0
+		_boil_frame = (_boil_frame + 1) % 16
+		if _paper != null:
+			_paper.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
@@ -26,6 +62,18 @@ func _input(event: InputEvent) -> void:
 		if kc == KEY_ESCAPE or kc == KEY_E:
 			close_doc()
 			get_viewport().set_input_as_handled()
+		elif kc == KEY_Q:
+			_flip_page()
+			get_viewport().set_input_as_handled()
+
+
+func _flip_page() -> void:
+	var gs := get_node_or_null("/root/GameState")
+	_last_complain = float(gs.complain) if gs != null else _last_complain
+	if current_doc_kind == &"rules":
+		open_discipline_sheet(_last_complain)
+	else:
+		open_rules_note()
 
 
 func set_rules(rules: Array[NightRule]) -> void:
@@ -34,22 +82,37 @@ func set_rules(rules: Array[NightRule]) -> void:
 		_rebuild_rules_view()
 
 
-func _rebuild_rules_view() -> void:
-	if _title_lbl != null:
-		_title_lbl.text = "GHI CHÚ CA TRỰC ĐÊM — CHUNG CƯ HOÀNG HÔN"
+func _clear_box() -> void:
 	for c in _rules_box.get_children():
 		c.queue_free()
+
+
+func _make_ink_label(txt: String, sz: int, col: Color) -> Label:
+	var lbl := Label.new()
+	var f := SketchUi.get_retro_font()
+	if f != null:
+		lbl.add_theme_font_override("font", f)
+	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	lbl.add_theme_font_size_override("font_size", sz)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.text = txt
+	return lbl
+
+
+func _rebuild_rules_view() -> void:
+	if _title_lbl != null:
+		_title_lbl.text = _tr("GHI CHÚ CA TRỰC ĐÊM — LÔ C (13/11/1998)", "NIGHT WATCH RULES — BLOCK C (NOV 13, 1998)")
+	if _flip_btn != null:
+		_flip_btn.text = _tr("[Q] Lật Sổ Biên Bản & Nhật Ký Hầm B1", "[Q] Flip to Logbook & Basement B1 Diary")
+	if _close_btn != null:
+		_close_btn.text = _tr("[E / Chuột Phải] Hạ Giấy Xuống", "[E / R-Click] Put Note Down")
+	_clear_box()
+	var loc := get_node_or_null("/root/Loc")
 	for idx in range(_cached_rules.size()):
 		var r := _cached_rules[idx]
-		var lbl := Label.new()
-		lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lbl.add_theme_font_size_override("font_size", 16)
-		lbl.text = "%d. %s" % [idx + 1, r.text]
-		if r.is_sleeper_curse:
-			lbl.add_theme_color_override("font_color", Color(0.58, 0.06, 0.06))
-		else:
-			lbl.add_theme_color_override("font_color", Color(0.11, 0.15, 0.22))
-		_rules_box.add_child(lbl)
+		var r_txt: String = str(loc.t(r.rule_id)) if (loc != null and LocStoryData.STRINGS.has(r.rule_id)) else r.text
+		var col := Color(0.66, 0.06, 0.06) if r.is_sleeper_curse else Color(0.11, 0.14, 0.21)
+		_rules_box.add_child(_make_ink_label("%d) %s" % [idx + 1, r_txt], 14, col))
 
 
 func open_rules_note() -> void:
@@ -57,43 +120,51 @@ func open_rules_note() -> void:
 	_rebuild_rules_view()
 	_set_open(true)
 	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
 	if eb != null and not _cached_rules.is_empty():
-		var summary_parts: PackedStringArray = []
+		var parts: PackedStringArray = []
 		for i in range(_cached_rules.size()):
-			summary_parts.append("(%d) %s" % [i + 1, _cached_rules[i].text])
-		var line := "Để đọc kỹ tờ giấy ca trước ghim lại: " + "  ".join(summary_parts)
-		eb.voice_requested.emit("Bảo Vệ", line, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.5)
+			var r := _cached_rules[i]
+			var r_txt: String = str(loc.t(r.rule_id)) if (loc != null and LocStoryData.STRINGS.has(r.rule_id)) else r.text
+			parts.append("(%d) %s" % [i + 1, r_txt])
+		var prefix := _tr("Để đọc kỹ tờ giấy ca trước ghim lại: ", "Let's read the pinned shift rules carefully: ")
+		eb.voice_requested.emit("Bảo Vệ", prefix + "  ".join(parts), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.5)
 
 
 func open_discipline_sheet(complain_val: float) -> void:
 	current_doc_kind = &"logbook"
-	var strikes := clampi(int(roundf(complain_val / 34.0)), 0, 3)
+	_last_complain = complain_val
+	var gs := get_node_or_null("/root/GameState")
+	var step_amt: float = float(gs.get_diff_param("complain_strike", 34.0)) if (gs != null and gs.has_method("get_diff_param")) else 34.0
+	var max_strikes := maxi(2, int(roundf(100.0 / maxf(step_amt, 1.0))))
+	var strikes := clampi(int(roundf(complain_val / maxf(step_amt, 1.0))), 0, max_strikes)
 	if _title_lbl != null:
-		_title_lbl.text = "SỔ BIÊN BẢN TRỰC ĐÊM & PHẢN ÁNH CƯ DÂN"
-	for c in _rules_box.get_children():
-		c.queue_free()
+		_title_lbl.text = _tr("SỔ BIÊN BẢN & NHẬT KÝ HẦM B1", "DISCIPLINE LOG & BASEMENT B1 DIARY")
+	if _flip_btn != null:
+		_flip_btn.text = _tr("[Q] Xem Lại Tờ Quy Tắc Đêm", "[Q] Flip Back to Night Rules")
+	if _close_btn != null:
+		_close_btn.text = _tr("[E / Chuột Phải] Đóng Sổ Trực", "[E / R-Click] Close Logbook")
+	_clear_box()
 
-	var row := Label.new()
-	row.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	row.add_theme_font_size_override("font_size", 20)
 	var marks: PackedStringArray = []
-	for i in range(3):
-		marks.append("[ ✕ LỖI %d ]" % (i + 1) if i < strikes else "[   TRỐNG   ]")
-	row.text = "   ".join(marks)
-	row.add_theme_color_override("font_color", Color(0.68, 0.08, 0.08) if strikes > 0 else Color(0.16, 0.24, 0.18))
-	_rules_box.add_child(row)
+	for i in range(max_strikes):
+		marks.append(("[ ✕ %s %d ]" % [_tr("LỖI", "STRIKE"), i + 1]) if i < strikes else _tr("[  SẠCH  ]", "[ CLEAR ]"))
+	var row_lbl := _make_ink_label("  ".join(marks), 15, Color(0.70, 0.07, 0.07) if strikes > 0 else Color(0.14, 0.26, 0.17))
+	row_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_rules_box.add_child(row_lbl)
 
-	var desc := Label.new()
-	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	desc.add_theme_font_size_override("font_size", 15)
-	desc.add_theme_color_override("font_color", Color(0.14, 0.16, 0.22))
-	desc.text = "Quy định Ban Quản Lý Lô C: Nhân viên bảo vệ bỏ mặc hoặc từ chối mở cửa cho cư dân thật quá 2 lần (đủ 3 dấu cảnh cáo đỏ) sẽ bị lập biên bản sa thải ngay lập tức."
-	_rules_box.add_child(desc)
+	# Show unlocked Basement B1 Lore fragments!
+	var loc := get_node_or_null("/root/Loc")
+	var lore_list: Array = gs.unlocked_lore if (gs != null and "unlocked_lore" in gs) else [&"LORE_DIARY_0"]
+	for lid in lore_list:
+		var l_str: String = str(loc.t(lid as StringName)) if loc != null else String(lid)
+		var l_col := Color(0.62, 0.08, 0.08) if lid == &"LORE_MUDDY_LOG" else Color(0.15, 0.16, 0.22)
+		_rules_box.add_child(_make_ink_label(l_str, 12, l_col))
+
 	_set_open(true)
-
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		var msg := "Sổ trực đang sạch chưa bị ai mắng vốn." if strikes == 0 else ("Đã bị ghi %d/3 dấu đỏ phản ánh rồi... Đuổi nhầm cư dân thật nữa là mất việc!" % strikes)
+		var msg := _tr("Sổ trực đang sạch (%d mảnh bí mật hầm B1 đã ghi nhận)." % lore_list.size(), "Logbook is clean (%d Basement B1 clues recorded)." % lore_list.size()) if strikes == 0 else _tr("Đã bị gạch %d/%d dấu đỏ cảnh cáo rồi!" % [strikes, max_strikes], "Marked with %d/%d red warning strikes!" % [strikes, max_strikes])
 		eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 
 
@@ -112,9 +183,35 @@ func close_doc() -> void:
 
 func _set_open(open_state: bool) -> void:
 	visible = open_state
+	if _paper != null:
+		_paper.queue_redraw()
 	var audio := get_node_or_null("/root/AudioSynth")
-	if audio != null and audio.clips.has(&"paper_rustle"):
-		audio.play_sfx(&"paper_rustle", -5.0)
+	if audio != null:
+		audio.play_sfx_varied(&"paper_rustle", -5.0, 0.92, 1.08)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.document_inspect_changed.emit(visible, current_doc_kind)
+
+
+func _draw_torn_notebook_page() -> void:
+	var w := _paper.size.x
+	var h := _paper.size.y
+	var pts := PackedVector2Array([Vector2(0, 0), Vector2(w, 0), Vector2(w, h - 10.0)])
+	var segs := 22
+	for i in range(segs, -1, -1):
+		var px := (w * float(i)) / float(segs)
+		var jag := 8.0 if (i % 2 == 0) else 1.0
+		pts.append(Vector2(px, h - jag))
+	var sh := PackedVector2Array()
+	for p in pts:
+		sh.append(p + Vector2(9.0, 11.0))
+	_paper.draw_colored_polygon(sh, Color(0, 0, 0, 0.65))
+	_paper.draw_colored_polygon(pts, Color(0.87, 0.82, 0.70, 0.98))
+	for ly in range(52, int(h) - 22, 22):
+		_paper.draw_line(Vector2(12, ly), Vector2(w - 12, ly), Color(0.28, 0.42, 0.58, 0.20), 1.0)
+	_paper.draw_line(Vector2(32, 8), Vector2(32, h - 12), Color(0.74, 0.20, 0.18, 0.38), 1.5)
+	_paper.draw_arc(Vector2(w - 68, h - 78), 36.0, 0.4, 5.8, 22, Color(0.42, 0.25, 0.10, 0.16), 3.2)
+	_paper.draw_line(Vector2(14, 18), Vector2(34, 12), Color(0.24, 0.17, 0.14, 0.88), 2.5)
+	if _flip_btn != null:
+		var fr := Rect2(_flip_btn.position + _flip_btn.get_parent().position + Vector2(42, 24), _flip_btn.size)
+		SketchUi.draw_boiling_underline(_paper, fr, _boil_frame, Color(0.68, 0.12, 0.10, 0.55))

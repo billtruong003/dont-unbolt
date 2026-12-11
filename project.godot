@@ -31,7 +31,7 @@ window/stretch/mode="viewport"
 
 [gui]
 
-theme/custom_font="res://assets/fonts/segoeui.ttf"
+theme/custom_font="res://assets/fonts/consolab.ttf"
 
 [input]
 

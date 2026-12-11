@@ -1,20 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/note_overlay.gd" id="1_note"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
-bg_color = Color(0.875, 0.824, 0.706, 0.98)
-border_width_left = 2
-border_width_top = 8
-border_width_right = 3
-border_width_bottom = 4
-border_color = Color(0.65, 0.58, 0.44, 0.95)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-shadow_color = Color(0, 0, 0, 0.65)
-shadow_size = 18
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_note"]
 
 [node name="NoteOverlay" type="Control"]
 layout_mode = 3
@@ -34,49 +22,72 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0, 0, 0, 0.58)
+color = Color(0.01, 0.01, 0.015, 0.64)
 
-[node name="Paper" type="PanelContainer" parent="."]
+[node name="Paper" type="Control" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -235.0
-offset_right = 260.0
-offset_bottom = 145.0
+offset_left = -290.0
+offset_top = -255.0
+offset_right = 290.0
+offset_bottom = 245.0
 grow_horizontal = 2
 grow_vertical = 2
 rotation = -0.02
-theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
 
 [node name="Margin" type="MarginContainer" parent="Paper"]
-layout_mode = 2
-theme_override_constants/margin_left = 26
-theme_override_constants/margin_top = 22
-theme_override_constants/margin_right = 26
-theme_override_constants/margin_bottom = 20
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
 
 [node name="VBox" type="VBoxContainer" parent="Paper/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 11
 
 [node name="Title" type="Label" parent="Paper/Margin/VBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.12, 0.14, 0.2, 1)
-theme_override_font_sizes/font_size = 17
-text = "GHI CHÚ CA TRỰC ĐÊM — CHUNG CƯ HOÀNG HÔN"
+theme_override_colors/font_color = Color(0.11, 0.12, 0.16, 1)
+theme_override_font_sizes/font_size = 16
+text = "GHI CHÚ CA TRỰC ĐÊM — LÔ C (13/11/1998)"
 horizontal_alignment = 1
 
 [node name="RulesBox" type="VBoxContainer" parent="Paper/Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="CloseBtn" type="Button" parent="Paper/Margin/VBox"]
+[node name="FooterRow" type="HBoxContainer" parent="Paper/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="FlipBtn" type="Button" parent="Paper/Margin/VBox/FooterRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "[E / Chuột Phải] Hạ Giấy Xuống Bàn"
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.58, 0.12, 0.10, 1)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_note")
+text = "[Q] Lật Trang Nhật Ký Hầm B1"
+flat = true
+
+[node name="CloseBtn" type="Button" parent="Paper/Margin/VBox/FooterRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.16, 0.16, 0.20, 1)
+theme_override_styles/normal = SubResource("StyleBoxEmpty_note")
+text = "[E / Chuột Phải] Hạ Giấy Xuống"
+flat = true

@@ -1,39 +1,22 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1_menu"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/maps/ToaDoAm_Master_GroundFloor.gltf" id="2_ground"]
 [ext_resource type="Shader" path="res://shaders/psx_post.gdshader" id="3_post"]
+[ext_resource type="Environment" path="res://environments/night_psx_env.tres" id="4_env"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_menu_post"]
 shader = ExtResource("3_post")
 shader_parameter/post_enabled = true
 shader_parameter/color_depth = 32.0
-shader_parameter/dither_strength = 0.35
-shader_parameter/grain_strength = 0.025
-shader_parameter/vignette_strength = 0.45
-shader_parameter/bloom_strength = 0.15
+shader_parameter/dither_strength = 0.36
+shader_parameter/grain_strength = 0.028
+shader_parameter/vignette_strength = 0.48
+shader_parameter/bloom_strength = 0.14
 shader_parameter/pixel_grid_scale = 2.0
 shader_parameter/gamma_val = 1.0
 
-[sub_resource type="Environment" id="Environment_menu"]
-background_mode = 1
-background_color = Color(0.015, 0.02, 0.026, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.07, 0.1, 0.14, 1)
-ambient_light_energy = 0.28
-tonemap_mode = 3
-fog_enabled = true
-fog_light_color = Color(0.02, 0.028, 0.036, 1)
-fog_density = 0.055
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dvr"]
-bg_color = Color(0.03, 0.035, 0.045, 0.84)
-border_width_left = 2
-border_color = Color(0.86, 0.28, 0.2, 0.85)
-content_margin_left = 22.0
-content_margin_top = 18.0
-content_margin_right = 22.0
-content_margin_bottom = 18.0
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_menu"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -53,6 +36,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 stretch = true
 stretch_shrink = 2
 
@@ -62,25 +46,35 @@ size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="MenuStage/SubViewport"]
-environment = SubResource("Environment_menu")
+environment = ExtResource("4_env")
 
 [node name="V4HallBg" parent="MenuStage/SubViewport" instance=ExtResource("2_ground")]
 
 [node name="MenuCam" type="Camera3D" parent="MenuStage/SubViewport"]
-transform = Transform3D(-1, 0, 0, 0, 0.966, 0.259, 0, -0.259, -0.966, 0, 2.08, -6.25)
-fov = 62.0
+transform = Transform3D(-1, 0, 0, 0, 0.966, 0.259, 0, -0.259, -0.966, 0, 2.04, -6.35)
+fov = 60.0
 
 [node name="MenuHallLight" type="OmniLight3D" parent="MenuStage/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, -4.1)
-light_color = Color(0.66, 0.88, 0.78, 1)
-light_energy = 1.35
+light_color = Color(0.64, 0.86, 0.76, 1)
+light_energy = 1.25
 omni_range = 7.5
 
 [node name="DoorWarmLeak" type="OmniLight3D" parent="MenuStage/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, -2.15)
-light_color = Color(1, 0.58, 0.24, 1)
+light_color = Color(1, 0.52, 0.2, 1)
 light_energy = 1.15
 omni_range = 3.0
+
+[node name="SketchCanvas" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="CamClockLabel" type="Label" parent="."]
 unique_name_in_owner = true
@@ -88,122 +82,132 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -460.0
+offset_left = -520.0
 offset_top = 24.0
 offset_right = -32.0
 offset_bottom = 54.0
 grow_horizontal = 0
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.9)
-theme_override_font_sizes/font_size = 15
-text = "CAM-02 [HÀNH LANG TRỆT]   ● REC   23:58:00"
+text = "CAM-02 [HÀNH LANG LÔ C]   ● REC   23:58:00   13.11.1998"
 horizontal_alignment = 2
 
-[node name="DvrPanel" type="PanelContainer" parent="."]
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 48.0
-offset_top = -255.0
-offset_right = 468.0
-offset_bottom = 255.0
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_dvr")
+[node name="HeaderBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 64.0
+offset_top = 56.0
+offset_right = 660.0
+offset_bottom = 164.0
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="CenterBox" type="VBoxContainer" parent="DvrPanel"]
+[node name="TitleLabel" type="Label" parent="HeaderBox"]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 9
-
-[node name="Title" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.34, 0.24, 1)
-theme_override_font_sizes/font_size = 24
 text = "TỌA ĐỘ ÂM"
 
-[node name="Subtitle" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.82, 0.72, 0.92)
-theme_override_font_sizes/font_size = 13
-text = "CA TRỰC ĐÊM — CHUNG CƯ CŨ HOÀNG HÔN (LÔ C)"
-
-[node name="HeadphoneHint" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.66, 0.84, 0.76, 0.88)
-theme_override_font_sizes/font_size = 12
-text = "🎧 Khuyến nghị đeo tai nghe để định vị tiếng động phía sau lưng."
-
-[node name="RecordLabel" type="Label" parent="DvrPanel/CenterBox"]
+[node name="SubtitleLabel" type="Label" parent="HeaderBox"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.78, 0.38, 1)
-theme_override_font_sizes/font_size = 13
+text = "HỒ SƠ CA TRỰC ĐÊM — LÔ C (13.11.1998)"
+
+[node name="RecordLabel" type="Label" parent="HeaderBox"]
+unique_name_in_owner = true
+layout_mode = 2
 text = "Kỷ lục Ca Vô Tận: 0.0 giờ"
 
-[node name="BtnStandard" type="Button" parent="DvrPanel/CenterBox"]
+[node name="CoverBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 74.0
+offset_top = 204.0
+offset_right = 680.0
+offset_bottom = 590.0
+theme_override_constants/separation = 14
+
+[node name="BtnStandard" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "▶ NHẬN CA TRỰC ĐÊM (12:00 – 06:00 AM)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "VÀO CA TRỰC (00:00 - 06:00)"
+flat = true
 alignment = 0
 
-[node name="BtnFullMoon" type="Button" parent="DvrPanel/CenterBox"]
+[node name="BtnDifficulty" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "▶ CA ĐÊM RẰM (KHÓ — 3 QUY TẮC ĐÊM)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "ĐỘ KHÓ: CA TIÊU CHUẨN"
+flat = true
 alignment = 0
 
-[node name="BtnEndless" type="Button" parent="DvrPanel/CenterBox"]
+[node name="DiffDescLabel" type="Label" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "▶ CA VÔ TẬN (SINH TỒN KỶ LỤC)"
+text = "..."
+autowrap_mode = 2
+
+[node name="BtnEndless" type="Button" parent="CoverBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "CA TRỰC VÔ TẬN"
+flat = true
 alignment = 0
 
-[node name="BtnFastTest" type="Button" parent="DvrPanel/CenterBox"]
+[node name="BtnSettings" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "▶ CA NHANH (2 PHÚT — KIỂM THỬ)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "CÀI ĐẶT BĂNG TỪ"
+flat = true
 alignment = 0
 
-[node name="VolLabel" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Âm Lượng Tổng"
-
-[node name="VolSlider" type="HSlider" parent="DvrPanel/CenterBox"]
+[node name="BtnLang" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-max_value = 1.0
-step = 0.05
-value = 0.85
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "NGÔN NGỮ: TIẾNG VIỆT"
+flat = true
+alignment = 0
 
-[node name="SensLabel" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Độ Nhạy Chuột (FPS Free-Look)"
-
-[node name="SensSlider" type="HSlider" parent="DvrPanel/CenterBox"]
+[node name="BtnQuit" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = 0.3
-max_value = 2.2
-step = 0.1
-value = 1.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "RÚT BĂNG / THOÁT"
+flat = true
+alignment = 0
 
-[node name="GammaLabel" type="Label" parent="DvrPanel/CenterBox"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "Độ Sáng Vùng Tối (Gamma PSX)"
+[node name="SettingsBox" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 0
+offset_left = 74.0
+offset_top = 192.0
+offset_right = 640.0
+offset_bottom = 656.0
+theme_override_constants/separation = 10
 
-[node name="GammaSlider" type="HSlider" parent="DvrPanel/CenterBox"]
+[node name="BtnShake" type="Button" parent="SettingsBox"]
 unique_name_in_owner = true
 layout_mode = 2
-min_value = 0.75
-max_value = 1.35
-step = 0.05
-value = 1.0
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "RUNG ỐNG KÍNH: [ BẬT ]"
+flat = true
+alignment = 0
 
-[node name="BtnQuit" type="Button" parent="DvrPanel/CenterBox"]
+[node name="BtnSetLang" type="Button" parent="SettingsBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "✕ RỜI PHÒNG TRỰC (THOÁT)"
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "NGÔN NGỮ: TIẾNG VIỆT"
+flat = true
+alignment = 0
+
+[node name="BtnBackCover" type="Button" parent="SettingsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "← QUAY LẠI TỜ BÌA"
+flat = true
 alignment = 0
