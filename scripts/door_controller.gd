@@ -152,6 +152,14 @@ func _on_peephole_interacted(actor: Node) -> void:
 			pc.set_mode(&"WALKING")
 	else:
 		pc.set_mode(&"PEEPHOLE")
+		if not active_case.is_empty():
+			if _face_light != null:
+				_face_light.visible = true
+			var npc_p := active_case.get("npc") as NpcProfile
+			if _npc_actor != null and npc_p != null and not _npc_actor.visible:
+				var m_type_p: StringName = active_case.get("mimic_type", &"") as StringName
+				var lmask_p: int = 4 if m_type_p == &"ch2_phantom" else 1
+				_npc_actor.show_npc(npc_p.model_path, &"01_Idle_Creepy", lmask_p)
 		if active_case.is_empty():
 			var eb := get_node_or_null("/root/EventBus")
 			if eb != null:

@@ -121,11 +121,11 @@ func _ensure_nodes() -> void:
 			flashlight_spot = SpotLight3D.new()
 			flashlight_spot.name = "FlashlightSpot"
 			flashlight_spot.position = Vector3(0.20, -0.15, -0.46)
-			flashlight_spot.light_color = Color(1.0, 0.93, 0.78)
-			flashlight_spot.light_energy = 2.75
-			flashlight_spot.spot_range = 13.8
-			flashlight_spot.spot_angle = 30.0
-			flashlight_spot.spot_attenuation = 1.3
+			flashlight_spot.light_color = Color(1.0, 0.95, 0.84)
+			flashlight_spot.light_energy = 4.8
+			flashlight_spot.spot_range = 22.0
+			flashlight_spot.spot_angle = 38.0
+			flashlight_spot.spot_attenuation = 0.85
 			flashlight_spot.shadow_enabled = true
 			flashlight_spot.visible = false
 			camera_rig.camera.add_child(flashlight_spot)
@@ -332,9 +332,9 @@ func _physics_process(delta: float) -> void:
 		if flashlight_spot != null and flashlight_on:
 			if _drowned_ref.grace_warning_active:
 				_sputter_clock += delta * 24.0
-				flashlight_spot.light_energy = 0.25 if int(_sputter_clock) % 2 == 0 else 3.1
+				flashlight_spot.light_energy = 0.35 if int(_sputter_clock) % 2 == 0 else 5.0
 			else:
-				flashlight_spot.light_energy = 2.75
+				flashlight_spot.light_energy = 4.8
 
 	_process_interaction(delta)
 	if camera_rig != null:
