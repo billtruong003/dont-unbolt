@@ -10,8 +10,11 @@ extends Control
 @onready var _settings_box: VBoxContainer = %SettingsBox
 @onready var _diff_desc: Label = %DiffDescLabel
 @onready var _menu_light: OmniLight3D = get_node_or_null("MenuStage/SubViewport/MenuHallLight")
+@onready var _menu_cam: Camera3D = get_node_or_null("MenuStage/SubViewport/MenuCam")
 
 var settings_open: bool = false
+var active_haunt: StringName = &""
+var last_haunt_triggered: StringName = &""
 var _manual_overlay: NoteOverlay = null
 var _archive_overlay: EvidenceArchiveOverlay = null
 var _elapsed: float = 0.0
@@ -20,6 +23,13 @@ var _boil_frame: int = 0
 var _hovered_btn: Button = null
 var _sliders: Array[Dictionary] = []
 var _dragging_slider: int = -1
+var _base_cam_basis: Basis = Basis.IDENTITY
+var _haunt_timer: float = 8.5
+var _haunt_elapsed: float = 0.0
+var _haunt_dur: float = 0.0
+var _haunt_node: Node3D = null
+var _haunt_light: OmniLight3D = null
+var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -35,6 +45,10 @@ func _ready() -> void:
 				ch.free()
 	if sd != null and stage_sv != null:
 		sd.apply_psx_to_tree(stage_sv)
+	if _menu_cam != null:
+		_base_cam_basis = _menu_cam.basis.orthonormalized()
+		_menu_cam.basis = _base_cam_basis
+	_rng.randomize()
 
 	SketchUi.style_title_label(_title_lbl, 46, Color(0.96, 0.21, 0.15, 1.0))
 	SketchUi.style_retro_label(_sub_lbl, 14, Color(0.88, 0.84, 0.74, 0.92), 4)
@@ -271,7 +285,17 @@ func _process(delta: float) -> void:
 		if settings_open:
 			for e in _sliders:
 				(e["track"] as Control).queue_redraw()
-	if _menu_light != null:
+	if _menu_cam != null and DisplayServer.get_name() != "headless":
+		var vp_sz := get_viewport_rect().size
+		if vp_sz.x > 1.0 and vp_sz.y > 1.0:
+			var mp := get_viewport().get_mouse_position()
+			var nx := clampf((mp.x / vp_sz.x) * 2.0 - 1.0, -1.0, 1.0)
+			var ny := clampf((mp.y / vp_sz.y) * 2.0 - 1.0, -1.0, 1.0)
+			var target_b := (_base_cam_basis * Basis(Vector3.UP, deg_to_rad(-nx * 4.2)) * Basis(Vector3.RIGHT, deg_to_rad(-ny * 2.4))).orthonormalized()
+			_menu_cam.basis = _menu_cam.basis.orthonormalized().slerp(target_b, minf(1.0, delta * 3.5))
+	_update_menu_hauntings(delta)
+	if _menu_light != null and active_haunt != &"red_eyeless_flash":
+		_menu_light.light_color = Color(0.64, 0.86, 0.76, 1.0)
 		var flick := (sin(_elapsed * 17.0) + sin(_elapsed * 31.0)) < -1.65
 		_menu_light.light_energy = 0.16 if flick else 1.28
 	if _cam_clock != null:
@@ -296,6 +320,112 @@ func _draw_menu_sketches() -> void:
 	if _hovered_btn != null and _hovered_btn.is_visible_in_tree():
 		var r := Rect2(_hovered_btn.global_position, _hovered_btn.size)
 		SketchUi.draw_boiling_underline(_sketch_canvas, r, _boil_frame, Color(0.96, 0.25, 0.18, 0.95))
+
+
+func trigger_haunt(kind: StringName) -> bool:
+	_clear_haunt()
+	var sv := get_node_or_null("MenuStage/SubViewport")
+	if sv == null:
+		return false
+	active_haunt = kind
+	last_haunt_triggered = kind
+	_haunt_elapsed = 0.0
+	var model_path := ""
+	match kind:
+		&"ceiling_crawler":
+			model_path = "res://assets/models_v4/monsters_rigged/MON_02_CrawlerAnomaly_Rigged.glb"
+			_haunt_dur = 4.4
+		&"red_eyeless_flash":
+			model_path = "res://assets/models_v4/monsters_rigged/MON_04_MimicTwisted_Rigged.glb"
+			_haunt_dur = 0.62
+		&"doorway_peek":
+			model_path = "res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb"
+			_haunt_dur = 3.4
+		_:
+			active_haunt = &""
+			return false
+	var packed := load(model_path) as PackedScene
+	if packed == null:
+		active_haunt = &""
+		return false
+	_haunt_node = Node3D.new()
+	_haunt_node.name = "MenuHauntEntity"
+	sv.add_child(_haunt_node)
+	var inst := packed.instantiate() as Node3D
+	_haunt_node.add_child(inst)
+	var sd := get_node_or_null("/root/ShaderDirector")
+	if sd != null:
+		sd.apply_psx_to_tree(inst)
+	var ap := inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if ap != null and not ap.get_animation_list().is_empty():
+		ap.play(ap.get_animation_list()[0])
+	_haunt_light = OmniLight3D.new()
+	_haunt_node.add_child(_haunt_light)
+	if kind == &"ceiling_crawler":
+		_haunt_node.position = Vector3(-1.35, 2.58, -3.75)
+		_haunt_node.rotation_degrees = Vector3(0.0, 90.0, 180.0)
+		_haunt_node.scale = Vector3(0.88, 0.88, 0.88)
+		_haunt_light.light_color = Color(0.55, 0.82, 0.72)
+		_haunt_light.light_energy = 0.95
+		_haunt_light.omni_range = 3.0
+		_haunt_light.position = Vector3(0.0, 0.55, 0.45)
+	elif kind == &"red_eyeless_flash":
+		_haunt_node.position = Vector3(0.18, 0.14, -3.85)
+		_haunt_node.rotation.y = PI
+		_haunt_light.light_color = Color(1.0, 0.08, 0.06)
+		_haunt_light.light_energy = 4.6
+		_haunt_light.omni_range = 3.4
+		_haunt_light.position = Vector3(0.0, 1.05, 0.55)
+		var audio := get_node_or_null("/root/AudioSynth")
+		if audio != null:
+			audio.play_sfx_varied(&"tube_flicker", -11.0, 0.78, 0.92)
+	elif kind == &"doorway_peek":
+		_haunt_node.position = Vector3(0.76, 0.0, -2.52)
+		_haunt_node.rotation.y = PI
+		_haunt_light.light_color = Color(0.58, 0.84, 0.92)
+		_haunt_light.light_energy = 1.35
+		_haunt_light.omni_range = 2.6
+		_haunt_light.position = Vector3(-0.32, 1.38, 0.45)
+	return true
+
+
+func _update_menu_hauntings(delta: float) -> void:
+	if active_haunt == &"":
+		_haunt_timer -= delta
+		if _haunt_timer <= 0.0:
+			var pool: Array[StringName] = [&"ceiling_crawler", &"red_eyeless_flash", &"doorway_peek"]
+			pool.erase(last_haunt_triggered)
+			trigger_haunt(pool[_rng.randi_range(0, pool.size() - 1)])
+			_haunt_timer = _rng.randf_range(12.5, 19.5)
+		return
+	_haunt_elapsed += delta
+	var r := clampf(_haunt_elapsed / maxf(_haunt_dur, 0.01), 0.0, 1.0)
+	if _haunt_node != null and is_instance_valid(_haunt_node):
+		if active_haunt == &"ceiling_crawler":
+			_haunt_node.position.x = lerpf(-1.35, 1.42, r)
+			_haunt_node.position.z = lerpf(-3.85, -3.10, r)
+			_haunt_node.position.y = 2.58 + sin(_haunt_elapsed * 9.0) * 0.04
+		elif active_haunt == &"red_eyeless_flash":
+			var flash_on := (_haunt_elapsed < 0.24) or (_haunt_elapsed > 0.34 and _haunt_elapsed < 0.56)
+			_haunt_node.visible = flash_on
+			if _menu_light != null:
+				_menu_light.light_color = Color(0.98, 0.09, 0.08, 1.0) if flash_on else Color(0.18, 0.22, 0.20, 1.0)
+				_menu_light.light_energy = 2.35 if flash_on else 0.08
+		elif active_haunt == &"doorway_peek":
+			var px := lerpf(0.78, 0.34, clampf(r / 0.35, 0.0, 1.0)) if r < 0.35 else (0.34 if r < 0.74 else lerpf(0.34, 0.80, (r - 0.74) / 0.26))
+			_haunt_node.position.x = px
+	if _haunt_elapsed >= _haunt_dur:
+		_clear_haunt()
+
+
+func _clear_haunt() -> void:
+	active_haunt = &""
+	if _haunt_node != null and is_instance_valid(_haunt_node):
+		_haunt_node.queue_free()
+	_haunt_node = null
+	_haunt_light = null
+	if _menu_light != null:
+		_menu_light.light_color = Color(0.64, 0.86, 0.76, 1.0)
 
 
 func _launch(mode: StringName, fast: bool) -> void:
