@@ -5,6 +5,7 @@ var spawned_items: Array[Dictionary] = []
 var _pickup_nodes: Array[Node3D] = []
 var _world_root: Node = null
 var _note: NoteOverlay = null
+var _inspector_3d: EvidenceInspector3D = null
 var _player: PlayerController = null
 var _pulse_t: float = 0.0
 var _glint_dots: Array[MeshInstance3D] = []
@@ -14,6 +15,10 @@ func bind_refs(world_root: Node, note: NoteOverlay, player: PlayerController) ->
 	_world_root = world_root
 	_note = note
 	_player = player
+
+
+func bind_inspector(insp: EvidenceInspector3D) -> void:
+	_inspector_3d = insp
 
 
 func spawn_for_shift(seed_val: int, count: int = 5) -> Array[Dictionary]:
@@ -70,18 +75,13 @@ func _spawn_3d_pickup(entry: Dictionary) -> void:
 	root_n.name = "EvidencePickup_%s" % String(ev_id)
 	root_n.position = sp["pos"] as Vector3
 
-	# Aged dossier / object body mesh
-	var body := MeshInstance3D.new()
-	var bmesh := BoxMesh.new()
-	bmesh.size = Vector3(0.24, 0.045, 0.30)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = it.get("color", Color(0.82, 0.75, 0.62)) as Color
-	bmat.roughness = 0.72
-	bmesh.material = bmat
-	body.mesh = bmesh
-	body.position = Vector3(0.0, 0.025, 0.0)
+	# Real 3D Evidence prop mesh (auto-loads EV_01..12.glb with fallback placeholder)
+	var body := EvidenceCatalog.instantiate_evidence_mesh(ev_id, 0.24)
 	body.rotation_degrees.y = float(hash(String(ev_id)) % 75) - 35.0
 	root_n.add_child(body)
+	var sd := get_node_or_null("/root/ShaderDirector")
+	if sd != null:
+		sd.apply_psx_to_tree(body)
 
 	# Classic Resident Evil PS1 subtle warm-gold reflection glint!
 	var glint := MeshInstance3D.new()
@@ -143,7 +143,9 @@ func _collect_entry(entry: Dictionary, pickup_node: Node3D) -> void:
 		var inter := pickup_node.get_node_or_null("Interact") as Interactable
 		if inter != null:
 			inter.enabled = false
-	if _note != null and _note.has_method("open_evidence_item"):
+	if _inspector_3d != null and DisplayServer.get_name() != "headless":
+		_inspector_3d.open_evidence(ev_id, [ev_id])
+	elif _note != null and _note.has_method("open_evidence_item"):
 		_note.open_evidence_item(it)
 
 

@@ -19,6 +19,7 @@ const SPAWN_SPOTS: Array[Dictionary] = [
 const ITEMS: Array[Dictionary] = [
 	{
 		"id": &"EV_01", "group": &"victims", "color": Color(0.24, 0.72, 0.56),
+		"model_path": "res://assets/models_v4/props/evidence/EV_01_JadeBangle.glb",
 		"title_vi": "Vòng Ngọc Bích Nứt Đôi Của Cô Thủy",
 		"title_en": "Thuy's Cracked Jade Bangle",
 		"story_vi": "Nửa chiếc vòng cẩm thạch dính đầy bùn đen và vết cào móng tay. Mặt trong khắc tên 'Thủy - P.204'. Cô ấy đã cố cào bật nắp sắt tầng hầm B1 khi nước lũ dâng tới cổ đêm 13/11/1997.",
@@ -28,6 +29,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_02", "group": &"victims", "color": Color(0.76, 0.62, 0.34),
+		"model_path": "res://assets/models_v4/props/evidence/EV_02_DreamKeyring.glb",
 		"title_vi": "Chùm Chìa Khóa Honda Dream Gỉ Bùn",
 		"title_en": "Silt-Rusted Honda Dream Keyring",
 		"story_vi": "Móc khóa nhựa in chữ 'ĐH Bách Khoa 96'. Cậu sinh viên xuống hầm dắt xe lúc 23:40 đêm bão 13/11 rồi cánh cửa sắt hầm bị ai đó chốt ngoài lúc 23:45.",
@@ -37,6 +39,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_03", "group": &"victims", "color": Color(0.86, 0.80, 0.62),
+		"model_path": "res://assets/models_v4/props/evidence/EV_03_ChildSandal.glb",
 		"title_vi": "Chiếc Dép Tổ Ong Nhỏ Kẹt Khe Sắt",
 		"title_en": "Child's Rubber Sandal Stuck in Gate",
 		"story_vi": "Chiếc dép nhựa trẻ con bị kẹp chặt giữa khe cửa thoát hiểm tầng hầm B1 khi thợ hàn xì bịt kín đường lên. Trên quai dép vẫn còn mùi rêu nước cống nồng nặc.",
@@ -46,6 +49,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_04", "group": &"victims", "color": Color(0.32, 0.36, 0.42),
+		"model_path": "res://assets/models_v4/props/evidence/EV_04_CassetteTape.glb",
 		"title_vi": "Cuộn Băng Cassette Nhão Nước (3:33 AM)",
 		"title_en": "Waterlogged Cassette Tape (3:33 AM)",
 		"story_vi": "Nhãn giấy viết nguệch ngoạc: 'Ghi âm tiếng đập ống nước dưới nền trệt'. Từ 01:00 đến 03:33 sáng, tiếng gõ cầu cứu vang rền rồi tắt lịm đúng lúc nước tràn qua ống thông gió.",
@@ -55,6 +59,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_05", "group": &"coverup", "color": Color(0.84, 0.78, 0.66),
+		"model_path": "res://assets/models_v4/props/evidence/EV_05_CementInvoice.glb",
 		"title_vi": "Hóa Đơn 40 Bao Xi Măng Khẩn (14/11/1997)",
 		"title_en": "Rush Invoice: 40 Bags of Cement (Nov 14, 1997)",
 		"story_vi": "Xuất lúc 04:30 sáng ngày 14/11/1997 — ghi rõ 'Trát kín bậc xuống hầm xe Lô C và dựng miếu thờ Ông Địa đè lên trên trước 6 giờ sáng, tuyệt đối giữ kín'.",
@@ -64,6 +69,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_06", "group": &"coverup", "color": Color(0.88, 0.82, 0.72),
+		"model_path": "res://assets/models_v4/props/evidence/EV_06_TempContract.glb",
 		"title_vi": "Hợp Đồng Bảo Vệ Thời Vụ Không Đóng Dấu",
 		"title_en": "Unstamped Temp Guard Contract",
 		"story_vi": "Mỗi năm sát ngày 13/11, Ban Quản Lý lại đăng tuyển gấp bảo vệ mới nhận tiền mặt 150.000đ/đêm không lưu hồ sơ nhân sự — để gánh thay ca trực đêm giỗ đầu hầm B1.",
@@ -73,6 +79,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_07", "group": &"coverup", "color": Color(0.68, 0.24, 0.20),
+		"model_path": "res://assets/models_v4/props/evidence/EV_07_CoaxDiagram.glb",
 		"title_vi": "Sơ Đồ Đấu Tắt Cáp Kênh Âm CH-0",
 		"title_en": "Coaxial Cut Diagram: Negative Channel CH-0",
 		"story_vi": "Sợi cáp đồng trục số 5 nối xuống camera hầm B1 đã bị chặt đứt từ năm 1997, nhưng không hiểu sao tín hiệu ở dải tần âm [-13.4 MHz] vẫn tự dội ngược lên màn CRT phòng trực.",
@@ -82,6 +89,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_08", "group": &"coverup", "color": Color(0.86, 0.70, 0.42),
+		"model_path": "res://assets/models_v4/props/evidence/EV_08_HushEnvelope.glb",
 		"title_vi": "Phong Bì 150.000đ Kèm Giấy Cam Kết Bịt Miệng",
 		"title_en": "150,000 VND Hush-Money Envelope",
 		"story_vi": "Bên trong kẹp sẵn tờ cam kết in sẵn dòng chữ: 'Tôi xác nhận không nghe thấy tiếng gõ dưới nền gạch tầng trệt trong ca trực đêm 13/11.'",
@@ -91,6 +99,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_09", "group": &"guards", "color": Color(0.26, 0.44, 0.68),
+		"model_path": "res://assets/models_v4/props/evidence/EV_09_TuanBadge.glb",
 		"title_vi": "Thẻ Tên Bảo Vệ Của Anh Tuấn Dính Bùn Đen",
 		"title_en": "Tuan's Mud-Stained Guard Badge",
 		"story_vi": "Thẻ tên 'Nguyễn Minh Tuấn — Tổ Bảo Vệ Lô C' rơi ngập trong vệt bùn đen tanh nồng. Nếu anh Tuấn thực sự đã về quê gấp trước nửa đêm... vậy ai là người vừa gọi điện cho bạn lúc 00:00?!",
@@ -100,6 +109,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_10", "group": &"guards", "color": Color(0.92, 0.76, 0.24),
+		"model_path": "res://assets/models_v4/props/evidence/EV_10_YellowTalisman.glb",
 		"title_vi": "Lá Bùa Vàng Cháy Xém Dưới Chân Miếu",
 		"title_en": "Scorched Yellow Talisman Slip",
 		"story_vi": "Mặt sau viết vội bằng mực đỏ: 'Ba nén hương dưới gầm cầu thang là chốt trấn duy nhất. Hương tắt thì nước hầm trồi lên; chỉ có ánh đèn pin chiếu thẳng mới ép nó lặn xuống.'",
@@ -109,6 +119,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_11", "group": &"guards", "color": Color(0.76, 0.82, 0.86),
+		"model_path": "res://assets/models_v4/props/evidence/EV_11_PillTin.glb",
 		"title_vi": "Vỏ Hộp Thuốc Chống Ngủ Gục Rỗng Không",
 		"title_en": "Empty Stay-Awake Pill Tin",
 		"story_vi": "Ghi chú của bảo vệ năm ngoái: 'Đừng bao giờ gục ngủ trên bàn trực. Cứ mỗi lần tao chợp mắt, tờ giấy quy tắc lại tự rướm máu mọc thêm dòng luật chết người.'",
@@ -118,6 +129,7 @@ const ITEMS: Array[Dictionary] = [
 	},
 	{
 		"id": &"EV_12", "group": &"guards", "color": Color(0.74, 0.14, 0.12),
+		"model_path": "res://assets/models_v4/props/evidence/EV_12_SignedFloodOrder.glb",
 		"title_vi": "Biên Bản Gốc Dính Bùn Có Chữ Ký Tổ Trưởng",
 		"title_en": "Signed 1997 Flood Order (Original)",
 		"story_vi": "Bằng chứng thép đóng dấu đỏ Ban Quản Lý đêm 13/11/1997: 'Lệnh khóa chốt cửa sắt hầm B1 để ngăn nước lũ tràn làm cháy máy phát điện tầng trệt.' Đủ cơ sở khởi tố hình sự ngay 06:00 sáng!",
@@ -133,3 +145,63 @@ static func get_item(ev_id: StringName) -> Dictionary:
 		if it["id"] == ev_id:
 			return it
 	return {}
+
+
+static func instantiate_evidence_mesh(ev_id: StringName, target_max_dim: float = 0.22) -> Node3D:
+	var it := get_item(ev_id)
+	var holder := Node3D.new()
+	holder.name = "Mesh_%s" % String(ev_id)
+	var mpath: String = str(it.get("model_path", ""))
+	if not mpath.is_empty() and ResourceLoader.exists(mpath):
+		var ps := load(mpath) as PackedScene
+		if ps != null:
+			var inst := ps.instantiate() as Node3D
+			if inst != null:
+				holder.add_child(inst)
+				var bounds := _compute_local_aabb(inst)
+				if bounds.size.length() > 0.0005:
+					var max_d := maxf(bounds.size.x, maxf(bounds.size.y, bounds.size.z))
+					var sc := clampf(target_max_dim / max_d, 0.25, 3.2)
+					inst.scale = Vector3.ONE * sc
+					var center := bounds.position + bounds.size * 0.5
+					inst.position = Vector3(-center.x * sc, -bounds.position.y * sc, -center.z * sc)
+				return holder
+	# Fallback distinct colored 3D placeholder if GLB unavailable
+	var mi := MeshInstance3D.new()
+	var is_round: bool = (hash(String(ev_id)) % 2 == 0)
+	if is_round:
+		var sm := SphereMesh.new()
+		sm.radius = target_max_dim * 0.36
+		sm.height = target_max_dim * 0.72
+		mi.mesh = sm
+	else:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(target_max_dim * 0.85, target_max_dim * 0.25, target_max_dim)
+		mi.mesh = bm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = it.get("color", Color(0.82, 0.75, 0.62)) as Color
+	mat.roughness = 0.65
+	mi.material_override = mat
+	mi.position = Vector3(0.0, target_max_dim * 0.25, 0.0)
+	holder.add_child(mi)
+	return holder
+
+
+static func _compute_local_aabb(root_n: Node) -> AABB:
+	var out := AABB()
+	var has_any := false
+	var stack: Array[Node] = [root_n]
+	while not stack.is_empty():
+		var cur: Node = stack.pop_back()
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if mi.mesh != null:
+				var ab := mi.mesh.get_aabb()
+				if not has_any:
+					out = ab
+					has_any = true
+				else:
+					out = out.merge(ab)
+		for ch in cur.get_children():
+			stack.append(ch)
+	return out

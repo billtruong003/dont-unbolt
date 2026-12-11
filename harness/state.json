@@ -800,11 +800,43 @@
    "status": "integrated"
   },
   "T-P10-03": {
-   "attempts": 0,
+   "attempts": 2,
+   "base": "7039b17f6001c06a9893d153c9c85af0b3a30394",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T20:30:00",
+     "base": "7039b17f6001c06a9893d153c9c85af0b3a30394",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T20:33:00",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-11T20:33:23",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-11T20:34:08",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T20:34:08",
+    "dir": "harness/logs/T-P10-03/3",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "ee469646ea4700bc9f73a4f491ed67d54f533f2f"
+   },
+   "posts": 3,
+   "started_at": "2026-12-11T20:30:00",
+   "status": "green"
   },
   "T-P10-04": {
    "attempts": 0,

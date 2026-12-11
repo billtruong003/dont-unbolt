@@ -402,10 +402,22 @@ func _wire_systems() -> void:
 	if ed != null:
 		ed.bind_refs(ftue, _radar, _door, social, _dm)
 		ed.bind_scare_refs(sv, player, drowned, _desk, crt_rig, _lobby_light)
+	var ev_inspector := EvidenceInspector3D.new()
+	ev_inspector.name = \"EvidenceInspector3D\"
+	ev_inspector.bind_player(player)
+	get_node(\"FxOverlay\").add_child(ev_inspector)
+	var safe_room_n := sv.get_node_or_null(\"SafeRoom\")
+	if safe_room_n != null:
+		var ev_shelf := EvidenceShelf3D.new()
+		ev_shelf.position = Vector3(1.44, 0.0, 0.36)
+		ev_shelf.rotation_degrees = Vector3(0.0, -90.0, 0.0)
+		ev_shelf.bind_inspector(ev_inspector)
+		safe_room_n.add_child(ev_shelf)
 	var ev_mgr := EvidenceManager.new()
 	ev_mgr.name = \"EvidenceManager\"
 	get_node(\"Systems\").add_child(ev_mgr)
 	ev_mgr.bind_refs(sv, _note, player)
+	ev_mgr.bind_inspector(ev_inspector)
 	if gs != null:
 		ev_mgr.spawn_for_shift(gs.seed_val, 5)
 	if _hud != null:
