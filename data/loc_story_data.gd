@@ -2,6 +2,12 @@ class_name LocStoryData
 extends RefCounted
 
 const STRINGS := {
+	&"VERIFY_PHONE_LOCKED": {&"vi": "Chỉ gọi lên căn hộ xác minh sau hai giờ sáng.", &"en": "Apartment verification calls open at two in the morning."},
+	&"VERIFY_PHONE_NO_VISITOR": {&"vi": "Chưa ai gõ cửa. Để dành cuộc gọi cho lúc cần.", &"en": "Nobody is at the door. Save the calls for when they count."},
+	&"VERIFY_PHONE_EMPTY": {&"vi": "Hết lượt gọi xác minh ca này rồi.", &"en": "I've used all the verification calls for this shift."},
+	&"VERIFY_PHONE_ALREADY": {&"vi": "Mình đã gọi xác minh người này rồi.", &"en": "I've already called about this visitor."},
+	&"VERIFY_PHONE_HOME": {&"vi": "A lô? Tôi vẫn đang ở trong căn hộ. Ai đó đang gõ cửa chỗ anh à?", &"en": "Hello? I'm still in my apartment. Is someone at your door?"},
+	&"VERIFY_PHONE_OUT": {&"vi": "Họ vừa ra ngoài và xuống thẳng chỗ anh trực. Anh xem thử ngoài cửa nhé.", &"en": "They just left and went straight down to your booth. Check the door."},
 	&"ENDING_ENTITY_MIMIC": {&"vi": "GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Chốt cửa sắt phòng trực được chính bảo vệ mở từ bên trong lúc nửa đêm.\n• Gợi ý sống sót: Đối chiếu kỹ bằng chứng trên CH-1..4, bóng lưng trên CH-2 và Tờ Giấy Quy Tắc trước khi mở chốt.", &"en": "SCENE NOTES (06:18 AM):\n• The heavy iron bolt was unlatched from the inside past midnight.\n• Survival tip: Cross-check CH-1..4 evidence, CH-2 hallway shadow, and Night Rules before unbolting."},
 	&"ENDING_ENTITY_GLITCH": {&"vi": "GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Đèn hình CRT nổ khét ở dải tần âm [-13.4 MHz].\n• Gợi ý sống sót: Khi nghe tiếng rít đỏ Tọa Độ Âm, phải vặn núm tần số lướt qua ngay dưới 1.5 giây.", &"en": "SCENE NOTES (06:18 AM):\n• The CRT picture tube imploded while locked onto [-13.4 MHz].\n• Survival tip: Sweep rapidly past red Negative Coordinate static in under 1.5 seconds."},
 	&"ENDING_ENTITY_DROWNED": {&"vi": "GHI NHẬN HIỆN TRƯỜNG (06:18 AM):\n• Bát hương cầu thang tắt ngúm, vũng nước bùn đen từ hầm B1 tràn ngập hành lang.\n• Gợi ý sống sót: Giữ nhang DP2 luôn cháy; khi nhang tắt phải rọi Đèn Pin [F] thẳng vào vũng nước đen để ép đôi tay lặn xuống!", &"en": "SCENE NOTES (06:18 AM):\n• Stairwell incense burned out; black Basement B1 silt water pooled across the hall.\n• Survival tip: Keep DP2 lit; if it dies, shine Flashlight [F] onto the black puddle to force those hands down!"},

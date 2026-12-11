@@ -11,6 +11,7 @@ var _door: DoorController = null
 var _social: SocialDeduction = null
 var _dm: DefenseManager = null
 var _ring_elapsed: float = 0.0
+var _verify: VerifyPhone = null
 
 
 func bind_refs(radar: RadarController, door: DoorController, social: SocialDeduction, dm: DefenseManager) -> void:
@@ -18,6 +19,17 @@ func bind_refs(radar: RadarController, door: DoorController, social: SocialDeduc
 	_door = door
 	_social = social
 	_dm = dm
+	if _verify == null:
+		_verify = VerifyPhone.new()
+		_verify.name = "VerifyPhone"
+		add_child(_verify)
+	_verify.bind_door(door)
+
+
+func try_verify_current_visitor() -> bool:
+	if not completed or _verify == null:
+		return false
+	return _verify.call_current_apartment()
 
 
 func _process(delta: float) -> void:

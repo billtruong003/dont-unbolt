@@ -41,6 +41,7 @@ var best_endless_hours: float = 0.0
 var incense_sticks: int = INCENSE_STICKS_PER_BUNDLE
 var spare_fuses: int = 0
 var last_door_sabotage: StringName = &""
+var verification_calls_left: int = 0
 
 var unlocked_lore: Array[StringName] = []
 var muddy_log_found: bool = false
@@ -137,6 +138,13 @@ func permits_phone_verification() -> bool:
 	return not ftue_safety_lock and get_verification_stage() >= ShiftConfig.VerificationStage.PHONE
 
 
+func spend_verification_call() -> bool:
+	if not shift_active or not permits_phone_verification() or verification_calls_left <= 0:
+		return false
+	verification_calls_left -= 1
+	return true
+
+
 func unlock_lore(lore_id: StringName) -> bool:
 	if lore_id.is_empty() or unlocked_lore.has(lore_id):
 		return false
@@ -171,6 +179,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	incense_sticks = INCENSE_STICKS_PER_BUNDLE
 	spare_fuses = 0
 	last_door_sabotage = &""
+	verification_calls_left = 3 if difficulty == &"easy" else 2
 	unlocked_lore = [&"LORE_DIARY_0"]
 	muddy_log_found = false
 	real_residents_helped = 0
