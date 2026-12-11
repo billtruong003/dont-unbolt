@@ -311,6 +311,16 @@ func _physics_process(delta: float) -> void:
 						hit_mirror = true
 		_drowned_ref.accumulate_flashlight(delta, hit_drowned)
 		_drowned_ref.accumulate_mirror_flash(delta, hit_mirror)
+		if _drowned_ref.puddle_trap_active and camera_rig != null and camera_rig.camera != null:
+			var hit_puddle := hit_mirror
+			if flashlight_on and not hit_puddle:
+				var cam_pos := camera_rig.camera.global_position
+				var cam_fwd := -camera_rig.camera.global_basis.z.normalized()
+				var to_pud := (_drowned_ref.puddle_world_pos + Vector3(0.0, 0.25, 0.0)) - cam_pos
+				var dist_pud := to_pud.length()
+				if dist_pud <= 7.8 and dist_pud > 0.1 and cam_fwd.dot(to_pud / dist_pud) >= 0.84:
+					hit_puddle = true
+			_drowned_ref.accumulate_puddle_flashlight(delta, hit_puddle)
 		if flashlight_spot != null and flashlight_on:
 			if _drowned_ref.grace_warning_active:
 				_sputter_clock += delta * 24.0

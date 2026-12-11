@@ -79,6 +79,9 @@ var _dp2_glow: OmniLight3D = null
 var _dp2_smoke: GPUParticles3D = null
 var _ending_stage: Node3D = null
 var _wet_puddle: MeshInstance3D = null
+var _rising_puddle_root: Node3D = null
+var _rising_drowned_body: Node3D = null
+var _door_seep_puddle: MeshInstance3D = null
 var _mirror_materials: Array[ShaderMaterial] = []
 
 func _strip_duplicate_v4_nodes(shell: Node) -> void:
@@ -317,6 +320,7 @@ func _wire_systems() -> void:
 		js.bind_world_refs(crt_rig, _door, _desk, _radar)
 	if drowned != null:
 		drowned.bind_mirror_and_tea(mirror_vp, _tc, player)
+		drowned.enable_incense_seal_mode(_dm == null or _dm.dp2_on)
 		player.bind_drowned(drowned)
 		var dr_rim := OmniLight3D.new()
 		dr_rim.name = \"DrownedMirrorRim\"
@@ -359,6 +363,14 @@ func _wire_systems() -> void:
 					_desk.set_bonus_coffee_visible(true)
 		)
 		eb2.dp_state_changed.connect(_on_dp_visuals_changed)
+		if eb2.has_signal(\"dp2_prewarning\"):
+			eb2.dp2_prewarning.connect(func(_sec: float) -> void:
+				var loc_pw := get_node_or_null(\"/root/Loc\")
+				var pw_msg := \"Đèn báo Bát Hương (DP2) nháy vàng rồi — gió lạnh sắp thổi tắt nhang dưới cầu thang!\"
+				if loc_pw != null:
+					pw_msg = loc_pw.tr_pair(pw_msg, \"Shrine Incense (DP2) light is blinking amber—cold drafts are about to snuff out the stairwell incense!\")
+				_say(pw_msg, 1)
+			)
 		eb2.shift_started.connect(func(_m: StringName, _s: int) -> void: _reset_3d_ending())
 		eb2.shift_ended.connect(func(eid: StringName, st: Dictionary) -> void: stage_3d_ending(eid, st))
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
@@ -405,7 +417,22 @@ func _process(delta: float) -> void:
 				_wet_puddle.global_position = Vector3(_drowned.global_position.x, 0.012, _drowned.global_position.z)
 				var p_scale := 1.0 + 0.08 * sin(_fx_time * 4.5)
 				_wet_puddle.scale = Vector3(p_scale, 1.0, p_scale)
-		var danger_p := (0.65 + 0.35 * sin(_fx_time * 6.0)) if (_drowned.active and _drowned.step_pos <= 2) else 0.0
+		if _rising_puddle_root != null:
+			_rising_puddle_root.visible = _drowned.puddle_trap_active
+			if _rising_puddle_root.visible:
+				_rising_puddle_root.global_position = Vector3(_drowned.puddle_world_pos.x, 0.011, _drowned.puddle_world_pos.z)
+				var pulse_s := 1.0 + 0.07 * sin(_fx_time * 5.5)
+				_rising_puddle_root.scale = Vector3(pulse_s, 1.0, pulse_s)
+				if _rising_drowned_body != null:
+					var target_y := -1.85 if _drowned.is_puddle_submerged() else (-0.82 + 0.06 * sin(_fx_time * 3.4))
+					_rising_drowned_body.position.y = move_toward(_rising_drowned_body.position.y, target_y, delta * 2.4)
+					_rising_drowned_body.visible = _rising_drowned_body.position.y > -1.78
+		if _door_seep_puddle != null:
+			_door_seep_puddle.visible = _drowned.door_seep_active
+			if _door_seep_puddle.visible:
+				var seep_s := 1.0 + 0.09 * sin(_fx_time * 4.0)
+				_door_seep_puddle.scale = Vector3(seep_s, 1.0, seep_s)
+		var danger_p := (0.65 + 0.35 * sin(_fx_time * 6.0)) if ((_drowned.active and _drowned.step_pos <= 2) or (_drowned.puddle_trap_active and not _drowned.is_puddle_submerged())) else 0.0
 		for sm in _mirror_materials:
 			if sm != null:
 				sm.set_shader_parameter(\"flash_glare\", _drowned.mirror_glare_flash)
@@ -651,6 +678,64 @@ func _setup_tactical_mirrors_and_puddle(sv: Node, drowned: DrownedStalker, playe
 	_wet_puddle.mesh = cyl
 	_wet_puddle.visible = false
 	sv.add_child(_wet_puddle)
+
+	# 1B. Incense-Sealed Rising Black Puddle Trap (Layer 1 — 100% visible hair & arms rising out of hallway floor when DP2 OFF!)
+	_rising_puddle_root = Node3D.new()
+	_rising_puddle_root.name = \"RisingPuddleTrap\"
+	_rising_puddle_root.position = Vector3(drowned.puddle_world_pos.x, 0.011, drowned.puddle_world_pos.z)
+	_rising_puddle_root.visible = false
+	var rp_disc := MeshInstance3D.new()
+	rp_disc.name = \"PuddleWaterDisc\"
+	rp_disc.layers = 1
+	var rp_cyl := CylinderMesh.new()
+	rp_cyl.top_radius = 0.88
+	rp_cyl.bottom_radius = 0.94
+	rp_cyl.height = 0.010
+	rp_cyl.material = p_mat
+	rp_disc.mesh = rp_cyl
+	_rising_puddle_root.add_child(rp_disc)
+	var dr_packed := load(\"res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb\") as PackedScene
+	if dr_packed != null:
+		_rising_drowned_body = dr_packed.instantiate() as Node3D
+		_rising_drowned_body.name = \"EmergingDrownedVisual\"
+		_rising_drowned_body.position = Vector3(0.0, -0.82, 0.0)
+		_rising_drowned_body.rotation.y = deg_to_rad(18.0)
+		_rising_puddle_root.add_child(_rising_drowned_body)
+		var sd_rp := get_node_or_null(\"/root/ShaderDirector\")
+		if sd_rp != null:
+			sd_rp.apply_psx_to_tree(_rising_drowned_body)
+		var stk_rp: Array[Node] = [_rising_drowned_body]
+		while not stk_rp.is_empty():
+			var cur_rp: Node = stk_rp.pop_back()
+			if cur_rp is MeshInstance3D:
+				(cur_rp as MeshInstance3D).layers = 1
+			for ch_rp in cur_rp.get_children():
+				stk_rp.append(ch_rp)
+		var ap_rp := _rising_drowned_body.find_child(\"AnimationPlayer\", true, false) as AnimationPlayer
+		if ap_rp != null and ap_rp.has_animation(\"03_Flashlight_Recoil\"):
+			ap_rp.play(\"03_Flashlight_Recoil\")
+	var rp_glow := OmniLight3D.new()
+	rp_glow.name = \"PuddleEerieGlow\"
+	rp_glow.light_color = Color(0.32, 0.72, 0.86)
+	rp_glow.light_energy = 0.75
+	rp_glow.omni_range = 2.4
+	rp_glow.position = Vector3(0.0, 0.35, 0.0)
+	_rising_puddle_root.add_child(rp_glow)
+	sv.add_child(_rising_puddle_root)
+
+	# 1C. Stage-2 Black Water Seeping Under SafeRoom Iron Door when DP2 ignored > 20s
+	_door_seep_puddle = MeshInstance3D.new()
+	_door_seep_puddle.name = \"DoorSeepPuddle\"
+	_door_seep_puddle.layers = 1
+	var seep_cyl := CylinderMesh.new()
+	seep_cyl.top_radius = 0.62
+	seep_cyl.bottom_radius = 0.66
+	seep_cyl.height = 0.009
+	seep_cyl.material = p_mat
+	_door_seep_puddle.mesh = seep_cyl
+	_door_seep_puddle.position = Vector3(0.0, 0.011, -1.56)
+	_door_seep_puddle.visible = false
+	sv.add_child(_door_seep_puddle)
 
 	# 2. Second Tactical Convex Mirror at T-Junction North Wall facing down Main Hallway & Both Branches!
 	var hall := sv.get_node_or_null(\"Hallway\") as Node3D

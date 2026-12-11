@@ -39,6 +39,7 @@ var _phone_ringing: bool = false
 var _phone_off_hook: bool = false
 var _dp1_on: bool = true
 var _dp2_on: bool = true
+var _dp2_prewarn: bool = false
 var _led1_mat: StandardMaterial3D = null
 var _led2_mat: StandardMaterial3D = null
 var _mug_base_pos: Vector3 = Vector3.ZERO
@@ -98,8 +99,14 @@ func _ready() -> void:
 				set_dp_led(1, is_on)
 				_sync_lamp_light()
 			else:
+				_dp2_prewarn = false
 				set_dp_led(2, is_on)
 		)
+		if eb.has_signal("dp2_prewarning"):
+			eb.dp2_prewarning.connect(func(_sec: float) -> void:
+				if _dp2_on:
+					_dp2_prewarn = true
+			)
 		eb.player_mode_changed.connect(func(m: StringName) -> void:
 			if _chair_interact != null:
 				_chair_interact.enabled = (m == &"WALKING")
@@ -142,6 +149,8 @@ func _process(delta: float) -> void:
 		_led1_mat.albedo_color = Color(1.0, 0.12, 0.10) if pulse_on else Color(0.28, 0.04, 0.04)
 	if _led2_mat != null and not _dp2_on:
 		_led2_mat.albedo_color = Color(1.0, 0.12, 0.10) if pulse_on else Color(0.28, 0.04, 0.04)
+	elif _led2_mat != null and _dp2_prewarn:
+		_led2_mat.albedo_color = Color(1.0, 0.72, 0.14) if pulse_on else Color(0.32, 0.22, 0.04)
 	if _alarm_glow != null:
 		var any_off := (not _dp1_on) or (not _dp2_on)
 		_alarm_glow.visible = any_off
