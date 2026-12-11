@@ -134,6 +134,9 @@ func _ready() -> void:
 				_refresh_vhs_objective()
 				_on_mode_changed(_player_mode)
 			)
+	var hint_devices := get_node_or_null("/root/InputDeviceManager")
+	if hint_devices != null:
+		hint_devices.device_changed.connect(_on_hint_device_changed)
 	_on_mode_changed(&"SEATED")
 	_refresh_vhs_objective()
 	var devices := get_node_or_null("/root/InputDeviceManager")
@@ -366,7 +369,6 @@ func _refresh_stand_hint() -> void:
 	var show_it: bool = (_player_mode == &"SEATED") and not cold_open_active and not _inspect_open and (not _has_stood_once or urgent_outside)
 	_stand_hint_lbl.visible = show_it
 	if show_it:
-		_stand_hint_lbl.text = _t(&"HUD_STAND")
 		_stand_hint_lbl.modulate.a = 0.72 + 0.28 * absf(sin(Time.get_ticks_msec() * 0.004))
 
 
@@ -377,16 +379,38 @@ func _on_mode_changed(m: StringName) -> void:
 	_refresh_stand_hint()
 	if _reticle_canvas != null:
 		_reticle_canvas.queue_redraw()
+	_refresh_control_hints()
+
+
+func _on_hint_device_changed(_gamepad: bool) -> void:
+	_refresh_control_hints()
+
+
+func _refresh_control_hints() -> void:
 	if _micro_hint == null:
 		return
-	match m:
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	var gamepad: bool = devices != null and devices.is_gamepad
+	var keys := {
+		"interact": _keycap_prompt.label_for(&"interact", "E"),
+		"stand": _keycap_prompt.label_for(&"stand_toggle", "SPACE"),
+		"watch": _keycap_prompt.label_for(&"watch_view", "TAB"),
+		"flashlight": _keycap_prompt.label_for(&"flashlight", "F"),
+		"manual": _keycap_prompt.label_for(&"manual_open", "H"),
+		"channel": _keycap_prompt.label_for(&"channel_next", "RB"),
+		"left": _keycap_prompt.label_for(&"tune_left", "←"),
+		"right": _keycap_prompt.label_for(&"tune_right", "→"),
+		"back": _keycap_prompt.label_for(&"ui_cancel", "ESC"),
+	}
+	_stand_hint_lbl.text = _t(&"HUD_STAND_PAD" if gamepad else &"HUD_STAND").format(keys)
+	var controls: String = ""
+	match _player_mode:
 		&"SEATED":
-			_micro_hint.text = _t(&"HUD_HINT_SEATED") + _t(&"HUD_MANUAL_SUFFIX")
+			controls = _t(&"HUD_HINT_SEATED_PAD" if gamepad else &"HUD_HINT_SEATED") + _t(&"HUD_MANUAL_SUFFIX")
 		&"CRT_FOCUS":
-			_micro_hint.text = _t(&"HUD_HINT_CRT")
+			controls = _t(&"HUD_HINT_CRT_PAD" if gamepad else &"HUD_HINT_CRT")
 		&"WALKING":
-			_micro_hint.text = _t(&"HUD_HINT_WALK") + _t(&"HUD_MANUAL_SUFFIX")
+			controls = _t(&"HUD_HINT_WALK_PAD" if gamepad else &"HUD_HINT_WALK") + _t(&"HUD_MANUAL_SUFFIX")
 		&"PEEPHOLE":
-			_micro_hint.text = _t(&"HUD_HINT_PEEP")
-		_:
-			_micro_hint.text = ""
+			controls = _t(&"HUD_HINT_PEEP_PAD" if gamepad else &"HUD_HINT_PEEP")
+	_micro_hint.text = controls.format(keys)

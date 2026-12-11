@@ -73,8 +73,9 @@ const STRINGS := {
 	&"CCTV_3_ODD": {&"vi": "CẦU THANG · Chiếu nghỉ trống", &"en": "STAIRS · Landing empty"},
 	&"CCTV_4_CLEAR": {&"vi": "CỔNG CHÍNH · Vừa có người qua cổng", &"en": "MAIN GATE · Someone just came through"},
 	&"CCTV_4_ODD": {&"vi": "CỔNG CHÍNH · Chốt cổng còn nguyên", &"en": "MAIN GATE · Gate still locked"},
-	&"HUD_MANUAL_SUFFIX": {&"vi": "  ·  [H] Sổ Tay", &"en": "  ·  [H] Manual"},
-	&"HUD_STAND": {&"vi": "[SPACE hoặc W]  Đứng dậy rời khỏi bàn", &"en": "[SPACE or W]  Stand up from desk"},
+	&"HUD_MANUAL_SUFFIX": {&"vi": "  ·  [{manual}] Sổ tay", &"en": "  ·  [{manual}] Manual"},
+	&"HUD_STAND": {&"vi": "[{stand} hoặc W]  Đứng dậy rời khỏi bàn", &"en": "[{stand} or W]  Stand up from desk"},
+	&"HUD_STAND_PAD": {&"vi": "[{stand}]  Đứng dậy rời khỏi bàn", &"en": "[{stand}]  Stand up from desk"},
 	&"HUD_DROWSY_EMPTY": {&"vi": "Ngáp... Cơn buồn ngủ kéo tới mà phích trà cạn rồi, phải xách phích ra sảnh hứng nước thôi.", &"en": "Yawn... Getting drowsy and the thermos is dry—gotta carry it out to the lobby water cooler."},
 	&"HUD_DROWSY_TEA": {&"vi": "Ngáp... Cay mắt quá. Làm ngụm trà trên bàn cho tỉnh thôi.", &"en": "Yawn... Eyes burning. Better take a sip of tea from the desk."},
 	&"HUD_DROWSY_CRITICAL": {&"vi": "Mắt díp cứng lại rồi... Không uống trà hay châm điếu thuốc ngay là gục trên bàn mất!", &"en": "Eyelids turning to lead... Drink tea or light a cigarette right now or I'll pass out on the desk!"},
@@ -303,20 +304,36 @@ const STRINGS := {
 		&"en": "● ON DUTY  •  Growing drowsy — Drink tea or smoke now",
 	},
 	&"HUD_HINT_SEATED": {
-		&"vi": "[E / Chuột Trái] Tương tác  ·  [SPACE] Đứng dậy  ·  [Giữ TAB] Đồng hồ",
-		&"en": "[E / L-Click] Interact  ·  [SPACE] Stand up  ·  [Hold TAB] Wristwatch",
+		&"vi": "[{interact} / Chuột trái] Tương tác  ·  [{stand}] Đứng dậy  ·  [{watch}] Đồng hồ",
+		&"en": "[{interact} / L-Click] Interact  ·  [{stand}] Stand up  ·  [{watch}] Wristwatch",
+	},
+	&"HUD_HINT_SEATED_PAD": {
+		&"vi": "[{interact}] Tương tác  ·  [{stand}] Đứng dậy  ·  [{watch}] Đồng hồ",
+		&"en": "[{interact}] Interact  ·  [{stand}] Stand up  ·  [{watch}] Wristwatch",
 	},
 	&"HUD_HINT_CRT": {
 		&"vi": "[1-4] Đổi kênh  ·  [Cuộn / A-D] Vặn sóng  ·  [Chuột Phải] Rời màn hình",
 		&"en": "[1-4] Channel  ·  [Wheel / A-D] Tune dial  ·  [R-Click] Step back",
 	},
+	&"HUD_HINT_CRT_PAD": {
+		&"vi": "[{channel}] Đổi kênh  ·  [{left} / {right}] Vặn sóng  ·  [{back}] Rời màn hình",
+		&"en": "[{channel}] Next channel  ·  [{left} / {right}] Tune dial  ·  [{back}] Step back",
+	},
 	&"HUD_HINT_WALK": {
-		&"vi": "[E / Chuột Trái] Tương tác  ·  [F] Đèn pin  ·  [Giữ TAB] Đồng hồ",
-		&"en": "[E / L-Click] Interact  ·  [F] Flashlight  ·  [Hold TAB] Wristwatch",
+		&"vi": "[{interact} / Chuột trái] Tương tác  ·  [{flashlight}] Đèn pin  ·  [{watch}] Đồng hồ",
+		&"en": "[{interact} / L-Click] Interact  ·  [{flashlight}] Flashlight  ·  [{watch}] Wristwatch",
+	},
+	&"HUD_HINT_WALK_PAD": {
+		&"vi": "[{interact}] Tương tác  ·  [{flashlight}] Đèn pin  ·  [{watch}] Đồng hồ",
+		&"en": "[{interact}] Interact  ·  [{flashlight}] Flashlight  ·  [{watch}] Wristwatch",
 	},
 	&"HUD_HINT_PEEP": {
 		&"vi": "[Chuột Phải] Rút mắt khỏi lỗ nhìn trộm",
 		&"en": "[R-Click] Pull back from peephole",
+	},
+	&"HUD_HINT_PEEP_PAD": {
+		&"vi": "[{back}] Rút mắt khỏi lỗ nhìn trộm",
+		&"en": "[{back}] Pull back from peephole",
 	},
 	&"INTRO_SHOT_1": {
 		&"vi": "Chung cư Hoàng Hôn — Lô C. Đêm 13 tháng 11 năm 1998.\nCa trực thử việc đầu tiên: 00:00 – 06:00 sáng.",
