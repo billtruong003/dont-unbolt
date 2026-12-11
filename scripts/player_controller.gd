@@ -285,16 +285,24 @@ func _physics_process(delta: float) -> void:
 	if mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK"]:
 		return
 	var speed_ratio: float = 0.0
+	var input_device := get_node_or_null("/root/InputDeviceManager")
+	if input_device != null and input_device.is_gamepad and mode in [&"WALKING", &"SEATED"]:
+		var aim: Vector2 = -input_device.aim_axis() * float(input_device.AIM_RADIANS_PER_SECOND) * delta
+		_look_frame_delta += aim
+		apply_look_delta(aim.x, aim.y)
 	if mode == &"WALKING":
 		var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+		if input_device != null and input_device.is_gamepad:
+			input_dir = input_device.move_axis()
 		var move_dir := (Basis(Vector3.UP, yaw) * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 		var want_sprint := Input.is_action_pressed("sprint") and stamina > 1.0 and move_dir.length() > 0.1
 		step_stamina(delta, want_sprint, move_dir.length() > 0.1)
 		var sprint_taper := clampf(stamina / 20.0, 0.15, 1.0) if want_sprint else 0.0
 		var spd := lerpf(WALK_SPEED, SPRINT_SPEED, sprint_taper)
 		_knockback_vel = _knockback_vel.move_toward(Vector3.ZERO, delta * 11.0)
-		velocity.x = move_dir.x * spd + _knockback_vel.x
-		velocity.z = move_dir.z * spd + _knockback_vel.z
+		var throttle: float = minf(input_dir.length(), 1.0)
+		velocity.x = move_dir.x * spd * throttle + _knockback_vel.x
+		velocity.z = move_dir.z * spd * throttle + _knockback_vel.z
 		velocity.y = 0.0 if is_on_floor() else (velocity.y - 9.8 * delta)
 		move_and_slide()
 		global_position = clamp_to_valid_map_bounds(global_position, global_position.z < -2.02)
