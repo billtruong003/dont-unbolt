@@ -644,11 +644,39 @@
      "at": "2026-12-11T20:13:44",
      "base": "388fbc9c1af05c0f48760b8faeb938f58538bba1",
      "event": "start"
+    },
+    {
+     "at": "2026-12-11T20:19:31",
+     "event": "post",
+     "overall": "green"
+    },
+    {
+     "at": "2026-12-11T20:20:04",
+     "event": "post",
+     "overall": "green"
+    },
+    {
+     "at": "2026-12-11T20:21:33",
+     "event": "post",
+     "overall": "green"
+    },
+    {
+     "at": "2026-12-11T20:22:26",
+     "event": "post",
+     "overall": "green"
     }
    ],
-   "posts": 0,
+   "last_check": {
+    "at": "2026-12-11T20:22:26",
+    "dir": "harness/logs/T-P10-01/4",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "2b9bd08e9366eb036dad789497fed35168d0ffeb"
+   },
+   "posts": 4,
    "started_at": "2026-12-11T20:13:44",
-   "status": "running"
+   "status": "green"
   },
   "T-P10-02": {
    "attempts": 0,

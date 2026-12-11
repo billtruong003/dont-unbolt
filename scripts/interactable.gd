@@ -68,6 +68,8 @@ func set_hovered(hovered: bool) -> void:
 	is_hovered = hovered
 	if not _meshes_resolved:
 		_visual_meshes = _resolve_visual_meshes()
+		for mi in _visual_meshes:
+			SmoothOutlineBaker.ensure_smooth_normals(mi)
 		_meshes_resolved = true
 	var mat := _get_outline_material() if hovered else null
 	for mi in _visual_meshes:
