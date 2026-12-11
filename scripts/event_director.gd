@@ -50,6 +50,9 @@ var _returning_mimic_due_sec: float = 0.0
 var _return_rng := RandomNumberGenerator.new()
 var _intensity := IntensityDirectorScript.new()
 var _decoy_delay: float = 80.0
+var _stuck_key: StringName = &""
+var _stuck_elapsed: float = 0.0
+var _last_stuck_hint: StringName = &""
 
 
 func bind_refs(ftue: FtuePhone, radar: RadarController, door: DoorController, social: SocialDeduction, dm: DefenseManager) -> void:
@@ -82,6 +85,9 @@ func _ready() -> void:
 			_return_rng.seed = seed_value ^ 13003
 			_intensity.reset(seed_value ^ 14005)
 			_decoy_delay = 80.0
+			_stuck_key = &""
+			_stuck_elapsed = 0.0
+			_last_stuck_hint = &""
 			_returning_mimic_id = &""
 			_returning_mimic_due_sec = 0.0
 			triggered_micro_scares.clear()
@@ -201,6 +207,7 @@ func step(delta: float) -> void:
 	if _ftue != null and not _ftue.completed and gs.in_game_hours >= 1.0:
 		_ftue.finish_ftue()
 	_step_booth_intrusion(eff_dt, gs)
+	_step_stuck_hint(eff_dt, gs)
 
 	if gs.in_game_hours >= 4.0 and not drift_4am_applied:
 		drift_4am_applied = true
@@ -270,7 +277,10 @@ func _reserve_primary(kind: StringName, activate: Callable) -> void:
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio == null:
 		return
-	var cues := {&"phone_bait": &"radio_static", &"breaker": &"breaker_clunk", &"broadcast": &"ghost_whisper", &"incense": &"wooden_moktak"}
+	if kind == &"breaker" or kind == &"incense":
+		audio.play_threat_cue(kind)
+		return
+	var cues := {&"phone_bait": &"radio_static", &"broadcast": &"ghost_whisper"}
 	audio.play_sfx(cues[kind], -5.0)
 
 
@@ -279,6 +289,33 @@ func _play_decoy() -> void:
 	if audio != null:
 		var cues := {&"pipe_echo": &"puddle_bubble", &"relay_click": &"switch_click", &"distant_steps": &"footstep"}
 		audio.play_sfx(cues[_intensity.next_decoy()], -12.0)
+
+
+func _step_stuck_hint(delta: float, gs: Node) -> void:
+	var key: StringName = &""
+	if gs.difficulty != &"hard" and not gs.ftue_safety_lock and _jumpscare_cooldown <= 0.0:
+		if gs.fear >= 78.0 and not gs.in_hallway:
+			key = &"HINT_STUCK_PANIC"
+		elif _dm != null and not _dm.dp2_on:
+			key = &"HINT_STUCK_INCENSE"
+		elif _dm != null and not _dm.dp1_on:
+			key = &"HINT_STUCK_BREAKER"
+		elif _door != null and not _door.active_case.is_empty() and not bool(_door.active_case.get("tv_checked", false)):
+			key = &"HINT_STUCK_VISITOR"
+	if key != _stuck_key:
+		_stuck_key = key
+		_stuck_elapsed = 0.0
+		if key.is_empty():
+			_last_stuck_hint = &""
+	if key.is_empty() or key == _last_stuck_hint:
+		return
+	_stuck_elapsed += delta
+	if _stuck_elapsed >= 18.0:
+		var eb := get_node_or_null("/root/EventBus")
+		if eb != null:
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), _t(key), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.4)
+		_last_stuck_hint = key
+
 
 
 func _step_booth_intrusion(delta: float, gs: Node) -> void:
@@ -310,7 +347,7 @@ func _step_booth_intrusion(delta: float, gs: Node) -> void:
 	gs.booth_intrusions += 1
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
-		audio.play_sfx_3d(&"iron_door_creak", Vector3(0.0, 0.8, -2.02), -4.0)
+		audio.play_threat_cue(&"intrusion")
 	if _world_root != null:
 		_hidden_mimic = BOOTH_MIMIC_MODEL.instantiate() as Node3D
 		_world_root.add_child(_hidden_mimic)

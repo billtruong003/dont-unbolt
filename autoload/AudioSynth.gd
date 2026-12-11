@@ -1,5 +1,7 @@
 extends Node
 
+const THREAT_CUES := {&"breaker": &"breaker_clunk", &"incense": &"wooden_moktak", &"intrusion": &"iron_door_creak"}
+
 const SAMPLE_RATE: int = 22050
 const HALLWAY_BUS: StringName = &"World3D_Hallway"
 const OCCLUDED_CUTOFF_HZ: float = 720.0
@@ -351,6 +353,12 @@ func _connect_events() -> void:
 
 func play_sfx(clip_id: StringName, vol_db: float = 0.0) -> void:
 	play_sfx_varied(clip_id, vol_db, 1.0, 1.0)
+
+
+func play_threat_cue(threat: StringName) -> void:
+	if THREAT_CUES.has(threat):
+		play_sfx(THREAT_CUES[threat], -4.0)
+
 
 
 func play_sfx_varied(clip_id: StringName, vol_db: float = 0.0, pitch_min: float = 0.88, pitch_max: float = 1.12) -> float:

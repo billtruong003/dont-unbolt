@@ -2,6 +2,10 @@ class_name LocStoryData
 extends RefCounted
 
 const STRINGS := {
+	&"HINT_STUCK_VISITOR": {&"vi": "Người đó vẫn đợi. Soi màn hình theo phiếu khách trước khi đụng vào chốt cửa.", &"en": "They're still waiting. Check the CCTV against the visitor slip before touching the bolt."},
+	&"HINT_STUCK_PANIC": {&"vi": "Tay run quá rồi. Uống trà trên bàn hoặc châm một điếu để bình tĩnh lại.", &"en": "My hands won't stop shaking. The tea or a cigarette might steady them."},
+	&"HINT_STUCK_BREAKER": {&"vi": "Cầu dao vẫn cúp. Mang đèn pin tới ga-ra bên trái để gạt lên.", &"en": "The breaker is still down. Bring the flashlight to the garage on the left and reset it."},
+	&"HINT_STUCK_INCENSE": {&"vi": "Nhang tắt ở chiếu nghỉ bên phải. Kiểm tra nhang dự trữ trên bàn rồi xuống thắp lại.", &"en": "The incense is out on the right landing. Check the spare sticks on the desk and go relight it."},
 	&"VERIFY_PHONE_LOCKED": {&"vi": "Chỉ gọi lên căn hộ xác minh sau hai giờ sáng.", &"en": "Apartment verification calls open at two in the morning."},
 	&"VERIFY_PHONE_NO_VISITOR": {&"vi": "Chưa ai gõ cửa. Để dành cuộc gọi cho lúc cần.", &"en": "Nobody is at the door. Save the calls for when they count."},
 	&"VERIFY_PHONE_EMPTY": {&"vi": "Hết lượt gọi xác minh ca này rồi.", &"en": "I've used all the verification calls for this shift."},
@@ -59,11 +63,11 @@ const STRINGS := {
 	&"ENDING_MENU": {&"vi": "VỀ MÀN HÌNH CHÍNH", &"en": "MAIN MENU"},
 	&"ENDING_RETRY": {&"vi": "CHƠI LẠI CA ĐÊM", &"en": "PLAY AGAIN"},
 	&"FTUE_SKIP": {&"vi": " (Bấm [R] để bỏ qua bàn giao)", &"en": " (Press [R] to skip the handover)"},
-	&"FTUE_HANDOVER": {&"vi": "Alo chú em tới rồi hả? Anh phải về gấp! Nhặt cây Đèn Pin trên bàn, coi tờ Giấy Quy Tắc, rồi bật CRT dò nét kênh CH-1 lẹ đi!", &"en": "Hello, new kid? I gotta leave right now! Grab the Flashlight on the desk, read the Rules Note, and tune CRT channel CH-1 clear!"},
-	&"FTUE_WARNING": {&"vi": "Ổn rồi! Nghe kỹ lời cuối nè: đêm nay 13/11 giỗ đầu vụ ngập hầm B1... Đừng để nhang cầu thang tắt, và sau 1h sáng dù nghe đúng giọng anh gọi cũng ĐỪNG MỞ— *RÈÈÈ... TÚT...*", &"en": "Good! Last warning: tonight is Nov 13, anniversary of the Basement B1 flood... Keep the stairwell incense lit, and after 1 AM even if my voice calls you, DO NOT OPEN— *BZZZT...*"},
+	&"FTUE_HANDOVER": {&"vi": "Tuấn đây. Cầm đèn pin và đọc tờ nội quy trên bàn trước nhé. Sau đó nhìn vào màn hình, chọn kênh 1 và vặn đến khi hình rõ. Anh đợi máy.", &"en": "Tuan here. Pick up the flashlight and read the rules on the desk. Then look at the monitor, select channel 1, and tune until the picture clears. I'll stay on the line."},
+	&"FTUE_WARNING": {&"vi": "Cầu dao lên rồi. Đèn bảng báo bên cửa cho em biết khi nhang sắp tắt. Sau một giờ, cứ đối chiếu người gõ cửa với màn hình. Nghe cả giọng anh cũng đừng vội mở... *rè rè*", &"en": "Power's back. The panel by the door tells you when the incense is low. After one, check every visitor against the monitor. Even if you hear my voice, keep the bolt shut until you know... *static*"},
 	&"FTUE_TUAN": {&"vi": "Anh Tuấn Ca Trước", &"en": "Tuan (Prev. Guard)"},
-	&"FTUE_BREAKER": {&"vi": "Mưa bão làm cầu dao tổng dưới Nhà Xe sập rồi! Cầm Đèn Pin mở Cửa Sắt ra hành lang, quẹo trái xuống cuối Nhà Xe gạt cầu dao lên!", &"en": "Storm dampness just tripped the Garage breaker! Take your Flashlight out the Iron Door, turn left into the Garage, and pull the lever up!"},
-	&"FTUE_VISITOR": {&"vi": "Đó, thằng Hậu mới dựng chiếc Dream ngoài cổng gõ cửa kìa! Đứng dậy soi Lỗ Nhìn Trộm nhìn mặt nó rồi bấm [E] mở chốt nhận cà phê đi.", &"en": "There—Hau just parked his Dream bike outside CH-1 and knocked! Check the Peephole, verify his face, and press [E] to unbolt the door."},
+	&"FTUE_BREAKER": {&"vi": "Nghe tiếng rụp không? Cầu dao cúp rồi. Cầm đèn pin ra cửa, rẽ trái xuống cuối ga-ra và gạt cầu dao lên. Anh chờ em quay lại.", &"en": "Hear that clunk? The breaker tripped. Take your flashlight out the door, turn left, and reset the lever at the far end of the garage. I'll wait for you to get back."},
+	&"FTUE_VISITOR": {&"vi": "Hình rõ rồi. Thấy chiếc Dream ở nhà xe không? Hậu mang cà phê tới. Đứng dậy, soi qua lỗ cửa rồi mở chốt cho cậu ấy.", &"en": "The picture's clear. See the Dream bike in the garage? Hau brought coffee. Stand up, check through the peephole, and let him in."},
 	&"FTUE_SKIP_GOODBYE": {&"vi": "Rành việc rồi thì anh dọt trước đây! Nhớ đêm 13/11 đừng để nhang cầu thang tắt... *tút... tút...*", &"en": "You know the drill—I'm out of here! Remember, Nov 13: never let the stairwell incense die... *click...*"},
 	&"FTUE_RING": {&"vi": "Chuông điện thoại bàn reo dồn dập lúc nửa đêm 13/11... Nhìn vào điện thoại bấm [E] nhận bàn giao ca.", &"en": "The desk phone rings frantically at midnight, Nov 13... Aim at the phone and press [E] for shift handover."},
 	&"PHONE_DESK": {&"vi": "Điện Thoại Bàn", &"en": "Desk Phone"},
