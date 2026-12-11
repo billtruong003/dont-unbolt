@@ -165,6 +165,8 @@ static func instantiate_evidence_mesh(ev_id: StringName, target_max_dim: float =
 					inst.scale = Vector3.ONE * sc
 					var center := bounds.position + bounds.size * 0.5
 					inst.position = Vector3(-center.x * sc, -bounds.position.y * sc, -center.z * sc)
+				var psx_applier := preload("res://scripts/psx_material_applier.gd")
+				psx_applier.apply_locale_textures(inst, psx_applier._get_active_lang())
 				return holder
 	# Fallback distinct colored 3D placeholder if GLB unavailable
 	var mi := MeshInstance3D.new()

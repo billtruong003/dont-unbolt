@@ -22,6 +22,13 @@ var _psx_shader: Shader = null
 func _ready() -> void:
 	_psx_shader = load(PSX_SURFACE_SHADER_PATH) as Shader
 	_apply_globals()
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("locale_changed"):
+		eb.locale_changed.connect(func(lang: StringName) -> void:
+			var tree := get_tree()
+			if tree != null and tree.current_scene != null:
+				PsxMaterialApplier.apply_locale_textures(tree.current_scene, lang)
+		)
 
 
 func _unhandled_input(event: InputEvent) -> void:

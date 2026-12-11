@@ -151,7 +151,7 @@ func _build_ui() -> void:
 
 
 func open_evidence(ev_id: StringName, list_ids: Array[StringName] = []) -> void:
-	browse_list = list_ids.duplicate() if not list_ids.is_empty() else [ev_id]
+	browse_list.assign(list_ids if not list_ids.is_empty() else [ev_id])
 	browse_index = maxi(0, browse_list.find(ev_id))
 	if not is_open:
 		if _player != null:

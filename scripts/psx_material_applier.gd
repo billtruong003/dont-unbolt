@@ -4,6 +4,64 @@ extends RefCounted
 static var _default_grain_tex: ImageTexture = null
 
 
+static func _get_active_lang() -> StringName:
+	var loop := Engine.get_main_loop()
+	if loop is SceneTree:
+		var loc := (loop as SceneTree).root.get_node_or_null("Loc")
+		if loc != null and "lang" in loc:
+			return loc.lang as StringName
+	return &"vi"
+
+
+static func resolve_locale_texture(tex: Texture2D, lang: StringName) -> Texture2D:
+	if tex == null or tex.resource_path.is_empty():
+		return tex
+	var p: String = tex.resource_path
+	var base_p: String = p.substr(0, p.length() - 7) + ".png" if p.ends_with("_EN.png") else p
+	if lang == &"en":
+		var en_p: String = base_p.get_basename() + "_EN.png"
+		if ResourceLoader.exists(en_p):
+			var en_tex := load(en_p) as Texture2D
+			if en_tex != null:
+				return en_tex
+	elif p != base_p and ResourceLoader.exists(base_p):
+		var vi_tex := load(base_p) as Texture2D
+		if vi_tex != null:
+			return vi_tex
+	return tex
+
+
+static func apply_locale_textures(root: Node, lang: StringName) -> int:
+	if root == null:
+		return 0
+	var swapped: int = 0
+	if root is MeshInstance3D:
+		var mi := root as MeshInstance3D
+		if mi.mesh != null:
+			for i in range(mi.mesh.get_surface_count()):
+				var mat: Material = mi.get_surface_override_material(i)
+				if mat == null:
+					mat = mi.mesh.surface_get_material(i)
+				if mat is ShaderMaterial:
+					var sm := mat as ShaderMaterial
+					var cur := sm.get_shader_parameter("albedo_tex") as Texture2D
+					var next_t := resolve_locale_texture(cur, lang)
+					if next_t != null and next_t != cur:
+						sm.set_shader_parameter("albedo_tex", next_t)
+						swapped += 1
+				elif mat is StandardMaterial3D:
+					var std := mat as StandardMaterial3D
+					var next_std := resolve_locale_texture(std.albedo_texture, lang)
+					if next_std != null and next_std != std.albedo_texture:
+						var dup := std.duplicate() as StandardMaterial3D
+						dup.albedo_texture = next_std
+						mi.set_surface_override_material(i, dup)
+						swapped += 1
+	for child in root.get_children():
+		swapped += apply_locale_textures(child, lang)
+	return swapped
+
+
 static func _get_grain_tex() -> ImageTexture:
 	if _default_grain_tex == null:
 		var img: Image = Image.create(32, 32, false, Image.FORMAT_RGBA8)
@@ -62,9 +120,10 @@ static func _convert_mesh_instance(mi: MeshInstance3D, psx_shader: Shader) -> in
 			var std := src_mat as StandardMaterial3D
 			var tex_path := ""
 			if std.albedo_texture != null:
-				sm.set_shader_parameter("albedo_tex", std.albedo_texture)
-				tex_w = std.albedo_texture.get_width()
-				tex_path = std.albedo_texture.resource_path
+				var loc_tex := resolve_locale_texture(std.albedo_texture, _get_active_lang())
+				sm.set_shader_parameter("albedo_tex", loc_tex)
+				tex_w = loc_tex.get_width()
+				tex_path = loc_tex.resource_path
 			var tag := (std.resource_name + " " + tex_path).to_lower()
 			is_char_surface = tag.contains("npc_") or tag.contains("mon_")
 			var tint := _resolve_character_tint(tag, std.albedo_color)
