@@ -2727,10 +2727,19 @@
   },
   "T-P9-05": {
    "attempts": 0,
+   "base": "123ce83f2191deb53775124d1471fddce4dec40b",
    "extra_attempts": 0,
-   "history": [],
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T19:55:21",
+     "base": "123ce83f2191deb53775124d1471fddce4dec40b",
+     "event": "start"
+    }
+   ],
    "posts": 0,
-   "status": "todo"
+   "started_at": "2026-12-11T19:55:21",
+   "status": "running"
   },
   "T-P9-GATE": {
    "attempts": 0,

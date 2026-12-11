@@ -119,6 +119,7 @@ TASKS = [
       owns=[
           "scripts/main_menu.gd",
           "scenes/main_menu.tscn",
+          "assets/models_v4/props/saferoom/**",
       ],
       work="Nang cap MainMenu tro nen song dong & am anh tinh te (khong jumpscare/khong het): them Mouse Parallax nhe cho MenuCam; them 3 su kien ma luot qua khi o menu lau (bong Crawler du tran nha bo ngang qua bong toi; den tuyp nhay do 0.22s lo guong mat khong mat nhin thang ong kinh roi bien mat; bong Co Thuy lap lo mep cua xa); kiem chung unit test & chup Contact Sheet 4 khung qa_artifacts/sheet_P9_MENU_HAUNT.png.",
       criteria=[
