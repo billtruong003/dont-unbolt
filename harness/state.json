@@ -636,10 +636,19 @@
   },
   "T-P10-01": {
    "attempts": 0,
+   "base": "388fbc9c1af05c0f48760b8faeb938f58538bba1",
    "extra_attempts": 0,
-   "history": [],
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T20:13:44",
+     "base": "388fbc9c1af05c0f48760b8faeb938f58538bba1",
+     "event": "start"
+    }
+   ],
    "posts": 0,
-   "status": "todo"
+   "started_at": "2026-12-11T20:13:44",
+   "status": "running"
   },
   "T-P10-02": {
    "attempts": 0,

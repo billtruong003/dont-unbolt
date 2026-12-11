@@ -21,6 +21,7 @@ TASKS = [
       owns=[
           "shaders/hover_outline.gdshader",
           "scripts/interactable.gd",
+          "assets/models_v4/props/evidence/**",
       ],
       work="Xay dung bo bake Smooth Averaged Normals (SmoothOutlineBaker) gom dinh trung toa do de trung binh phap tuyen luu cache 1 lan duy nhat; nang cap shaders/hover_outline.gdshader theo ky thuat MinionsArt (cull_disabled + Clip-Space Z-Offset day sau camera + procedural ink noise modulation); do benchmark hieu nang < 0.2ms/frame va chup Live Vulkan doi chieu qa_artifacts/sheet_P10_OUTLINE.png.",
       criteria=[
