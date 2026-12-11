@@ -217,5 +217,14 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p6_det", expect="ALL_QUALITY_GATES_PASS")),
       ]),
 
-    gate_task("P6", 12, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
+    T("T-P6-12", "Snap CameraRig to PeepholeAnchor in qa_quality_gate.gd for FPS-Independent Determinism", "P6", 12, "S",
+      deps=["T-P6-11"],
+      owns=["tools/qa_quality_gate.gd"],
+      work="Snap truc tiep camera_rig.global_transform ve peephole_anchor ngay khi chuyen sang PEEPHOLE trong qa_quality_gate.gd de loai bo do tre lerp phu thuoc FPS khi do NPC dau tien (di_nam).",
+      criteria=[
+          C("100% FPS-Independent Quality Gate PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p6_snap", expect="ALL_QUALITY_GATES_PASS")),
+      ]),
+
+    gate_task("P6", 13, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
 ]
