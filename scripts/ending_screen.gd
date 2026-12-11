@@ -32,6 +32,7 @@ var _typing_active: bool = false
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_apply_retro_paper_fonts()
 	_retro_canvas.draw.connect(_draw_vhs_overlay)
 	_paper.draw.connect(_draw_torn_paper)
 	_stamp_pivot.draw.connect(_draw_red_rubber_stamp)
@@ -66,6 +67,35 @@ func _ready() -> void:
 		)
 		if eb.has_signal("locale_changed"):
 			eb.locale_changed.connect(func(_l: StringName) -> void: _refresh_button_labels())
+
+
+func _apply_retro_paper_fonts() -> void:
+	SketchUi.style_retro_label(_osd, 15, Color(0.93, 0.90, 0.78, 0.96), 4)
+	SketchUi.style_retro_label(_caption, 14, Color(0.92, 0.88, 0.76, 0.96), 4)
+	var f := SketchUi.get_retro_font()
+	for entry: Array in [
+		[_org, 12, Color(0.28, 0.23, 0.18, 0.92)],
+		[_title, 15, Color(0.09, 0.09, 0.12, 0.98)],
+		[_body, 13, Color(0.13, 0.15, 0.20, 0.96)],
+		[_stamp, 14, Color(0.76, 0.08, 0.08, 0.92)],
+	]:
+		var lbl := entry[0] as Label
+		if lbl != null:
+			if f != null:
+				lbl.add_theme_font_override("font", f)
+			lbl.add_theme_font_size_override("font_size", int(entry[1]))
+			lbl.add_theme_color_override("font_color", entry[2] as Color)
+			lbl.add_theme_constant_override("outline_size", 0)
+	var empty := StyleBoxEmpty.new()
+	for btn: Button in [_btn_retry, _btn_menu]:
+		if btn != null:
+			btn.flat = true
+			for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+				btn.add_theme_stylebox_override(st, empty)
+			if f != null:
+				btn.add_theme_font_override("font", f)
+			btn.add_theme_font_size_override("font_size", 14)
+			btn.add_theme_constant_override("outline_size", 0)
 
 
 func _tr(vi_s: String, en_s: String) -> String:

@@ -1029,7 +1029,12 @@ func _run_cold_open(ftue: FtuePhone, gs: Node) -> void:
 	var cod := ColdOpenDirector.new()
 	cod.name = \"ColdOpenDirector\"
 	fx.add_child(cod)
+	cod.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _hud != null:
+		_hud.visible = false
 	await cod.play_sequence(pl, _door, _hud, ftue)
+	if _hud != null:
+		_hud.visible = true
 
 func _input(event: InputEvent) -> void:
 	if get_tree().paused:
