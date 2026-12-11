@@ -1,6 +1,18 @@
 class_name NpcCatalog
 extends RefCounted
 
+const CCTV_CLEAR: Array[StringName] = [&"CCTV_1_CLEAR", &"CCTV_2_CLEAR", &"CCTV_3_CLEAR", &"CCTV_4_CLEAR"]
+const CCTV_ODD: Array[StringName] = [&"CCTV_1_ODD", &"CCTV_2_ODD", &"CCTV_3_ODD", &"CCTV_4_ODD"]
+
+
+static func get_cctv_clue(channel: int, case_data: Dictionary) -> StringName:
+	var profile := case_data.get("npc") as NpcProfile
+	if profile == null or (channel != 2 and channel != profile.cam_channel):
+		return &""
+	var has_mismatch: bool = not bool(case_data.get("is_real", false))
+	var clues: Array[StringName] = CCTV_ODD if has_mismatch else CCTV_CLEAR
+	return clues[clampi(channel, 1, 4) - 1]
+
 
 static func get_all_npcs() -> Array[NpcProfile]:
 	var res: Array[NpcProfile] = []

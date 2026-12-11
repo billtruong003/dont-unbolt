@@ -17,6 +17,14 @@ const LEGACY_PROMPT_KEYS := {
 }
 
 const STRINGS := {
+	&"CCTV_1_CLEAR": {&"vi": "NHÀ XE · Xe giao hàng đã đỗ", &"en": "GARAGE · Delivery bike parked"},
+	&"CCTV_1_ODD": {&"vi": "NHÀ XE · Vạch giao hàng trống", &"en": "GARAGE · Delivery bay empty"},
+	&"CCTV_2_CLEAR": {&"vi": "HÀNH LANG · Bóng khớp bước chân", &"en": "HALLWAY · Shadow follows the steps"},
+	&"CCTV_2_ODD": {&"vi": "HÀNH LANG · Bóng đứng yên", &"en": "HALLWAY · Shadow stands still"},
+	&"CCTV_3_CLEAR": {&"vi": "CẦU THANG · Có người qua chiếu nghỉ", &"en": "STAIRS · Someone crossed the landing"},
+	&"CCTV_3_ODD": {&"vi": "CẦU THANG · Chiếu nghỉ trống", &"en": "STAIRS · Landing empty"},
+	&"CCTV_4_CLEAR": {&"vi": "CỔNG CHÍNH · Vừa có người qua cổng", &"en": "MAIN GATE · Someone just came through"},
+	&"CCTV_4_ODD": {&"vi": "CỔNG CHÍNH · Chốt cổng còn nguyên", &"en": "MAIN GATE · Gate still locked"},
 	&"HUD_MANUAL_SUFFIX": {&"vi": "  ·  [H] Sổ Tay", &"en": "  ·  [H] Manual"},
 	&"HUD_STAND": {&"vi": "[SPACE hoặc W]  Đứng dậy rời khỏi bàn", &"en": "[SPACE or W]  Stand up from desk"},
 	&"HUD_DROWSY_EMPTY": {&"vi": "Ngáp... Cơn buồn ngủ kéo tới mà phích trà cạn rồi, phải xách phích ra sảnh hứng nước thôi.", &"en": "Yawn... Getting drowsy and the thermos is dry—gotta carry it out to the lobby water cooler."},

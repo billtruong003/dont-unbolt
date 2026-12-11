@@ -7,6 +7,7 @@ const LOCK_RADIUS: float = 15.0
 const NEG_HALF_WIDTH: float = 3.0
 const NEG_DWELL_TRIGGER: float = 1.5
 const GLITCH_DURATION: float = 12.0
+const CLUE_DWELL_SEC: float = 0.65
 
 var active_channel: int = 1
 var frequency: float = 50.0
@@ -20,12 +21,23 @@ var _neg_dwell: float = 0.0
 var _neg_cooldown: float = 0.0
 var _drifted_4am: bool = false
 var _rng := RandomNumberGenerator.new()
+var _visitor: Dictionary = {}
+var _focused: bool = false
+var _clue_time: float = 0.0
 @onready var _stage := get_node_or_null("../DioramaStage") as DioramaStage
 @onready var _relief := get_node_or_null("../../../../../Systems/TeaCigaretteController") as TeaCigaretteController
+@onready var _clue_label := get_node_or_null("../DioramaStage/SubViewport/VerificationOverlay/ClueLabel") as Label
 
 
 func _ready() -> void:
 	init_seed(12345)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.crt_glitch_requested.connect(func(sec: float) -> void: glitch_timer = maxf(glitch_timer, sec))
+		eb.door_knock_started.connect(set_visitor_case)
+		eb.door_decision_made.connect(func(_o: bool, _r: bool, _id: StringName) -> void: set_visitor_case({}))
+		eb.shift_started.connect(func(_m: StringName, _s: int) -> void: set_visitor_case({}))
+		eb.player_mode_changed.connect(func(mode: StringName) -> void: _focused = mode == &"CRT_FOCUS")
 
 
 func _process(delta: float) -> void:
@@ -74,6 +86,7 @@ func init_seed(seed_val: int) -> void:
 func set_channel(ch: int) -> void:
 	active_channel = clampi(ch, 1, 4)
 	_neg_dwell = 0.0
+	_clue_time = 0.0
 	_recompute_signal()
 
 
@@ -107,8 +120,10 @@ func step(delta: float) -> void:
 		glitch_timer = maxf(0.0, glitch_timer - delta)
 	if _neg_cooldown > 0.0:
 		_neg_cooldown = maxf(0.0, _neg_cooldown - delta)
-	if _stage != null:
+	var gs_fx := get_node_or_null("/root/GameState")
+	if _stage != null and (gs_fx == null or not gs_fx.shift_ended_flag):
 		_stage.update_crt_fx(get_screen_clarity(), in_negative_coord, glitch_timer)
+	_update_clue(delta)
 
 	if in_negative_coord and _neg_cooldown <= 0.0:
 		var gs := get_node_or_null("/root/GameState")
@@ -126,6 +141,36 @@ func get_screen_clarity() -> float:
 	var panic: float = gs.get_panic_intensity() if gs != null else 0.0
 	var smoke: float = _relief.get_smoke_density() if _relief != null else 0.0
 	return clampf(clarity * (1.0 - 0.85 * panic) - 0.45 * smoke, 0.0, 1.0)
+
+
+func set_visitor_case(data: Dictionary) -> void:
+	_visitor = data
+	_clue_time = 0.0
+
+
+func inspect_channel_clue() -> StringName:
+	if not _focused or clarity < 0.85 or get_screen_clarity() < 0.55 or in_negative_coord or glitch_timer > 0.0:
+		return &""
+	if int(_visitor.get("verification_stage", 0)) < ShiftConfig.VerificationStage.CRT:
+		return &""
+	var door := get_node_or_null("../../IronDoor") as DoorController
+	if door != null and not is_same(door.active_case, _visitor):
+		return &""
+	return NpcCatalog.get_cctv_clue(active_channel, _visitor)
+
+
+func _update_clue(delta: float) -> void:
+	var key: StringName = inspect_channel_clue()
+	_clue_time = _clue_time + delta if not key.is_empty() else 0.0
+	var visible_clue: bool = _clue_time >= CLUE_DWELL_SEC
+	if visible_clue:
+		_visitor["tv_checked"] = true
+	if _clue_label != null:
+		_clue_label.visible = visible_clue
+		if visible_clue:
+			var loc := get_node_or_null("/root/Loc")
+			if loc != null:
+				_clue_label.text = loc.t(key)
 
 
 func _trigger_negative_coord() -> void:

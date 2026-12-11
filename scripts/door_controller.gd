@@ -131,12 +131,9 @@ func present_case(case_data: Dictionary) -> void:
 	var npc := case_data.get("npc") as NpcProfile
 	if npc != null:
 		last_visitor_model_path = npc.model_path
-		var fast := bool(case_data.get("fast_knock", false))
-		var m_type: StringName = case_data.get("mimic_type", &"") as StringName
-		var layer_mask: int = 4 if m_type == &"ch2_phantom" else 1
-		var anim: StringName = &"04_Knock_Fast_Fake" if fast else (&"05_Hold_Item_Idle" if npc.npc_id == &"anh_hau" else &"01_Idle_Creepy")
+		var visual: Dictionary = get_visitor_appearance(case_data)
 		if _npc_actor != null:
-			_npc_actor.show_npc(npc.model_path, anim, layer_mask)
+			_npc_actor.show_npc(npc.model_path, visual["animation"], visual["layer"])
 		var dlg := str(case_data.get("dialogue_override", npc.dialogue))
 		var loc := get_node_or_null("/root/Loc")
 		var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
@@ -145,6 +142,19 @@ func present_case(case_data: Dictionary) -> void:
 		if eb != null:
 			eb.door_knock_started.emit(case_data)
 			eb.voice_requested.emit(sp_name, dlg, VisualVoiceBox.P0_CRITICAL, &"", 6.5)
+
+
+func get_visitor_appearance(case_data: Dictionary) -> Dictionary:
+	var npc := case_data.get("npc") as NpcProfile
+	if npc == null:
+		return {"animation": &"01_Idle_Creepy", "layer": 1}
+	var stage: int = int(case_data.get("verification_stage", 0))
+	var standard_pose: StringName = &"05_Hold_Item_Idle" if npc.npc_id == &"anh_hau" else &"01_Idle_Creepy"
+	if stage >= ShiftConfig.VerificationStage.CRT:
+		return {"animation": standard_pose, "layer": 1}
+	var fast: bool = bool(case_data.get("fast_knock", false))
+	var layer: int = 4 if case_data.get("mimic_type") == &"ch2_phantom" else 1
+	return {"animation": &"04_Knock_Fast_Fake" if fast else standard_pose, "layer": layer}
 
 
 func _on_peephole_interacted(actor: Node) -> void:
