@@ -17,6 +17,7 @@ const KNOCK_TIMEOUT_SEC: float = 28.0
 var is_open: bool = false
 var active_case: Dictionary = {}
 var ftue_protect_visitor: bool = false
+var last_visitor_model_path: String = "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 
 var _v4_leaf_pivot: Node3D = null
 var _v4_bolt: Node3D = null
@@ -95,6 +96,7 @@ func present_case(case_data: Dictionary) -> void:
 		_handle_interact.prompt_text = "[E] Kiểm Tra Người Đang Gõ Cửa"
 	var npc := case_data.get("npc") as NpcProfile
 	if npc != null:
+		last_visitor_model_path = npc.model_path
 		var fast := bool(case_data.get("fast_knock", false))
 		var m_type: StringName = case_data.get("mimic_type", &"") as StringName
 		var layer_mask: int = 4 if m_type == &"ch2_phantom" else 1

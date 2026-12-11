@@ -861,6 +861,8 @@ func _reset_3d_ending() -> void:
 		we.environment.ambient_light_energy = 0.32
 	var pl := sv.get_node_or_null(\"Player\") as PlayerController
 	if pl != null:
+		if pl.camera_rig != null and pl.camera_rig.camera != null:
+			pl.camera_rig.camera.fov = 72.0
 		if pl.hands != null:
 			pl.hands.visible = true
 		if pl.mode == &\"JUMPSCARE\":
