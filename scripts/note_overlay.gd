@@ -146,12 +146,30 @@ func open_discipline_sheet(complain_val: float) -> void:
 		_close_btn.text = _tr("[E / Chuột Phải] Đóng Sổ Trực", "[E / R-Click] Close Logbook")
 	_clear_box()
 
+	var explain_txt := _tr(
+		"KỶ LUẬT CA TRỰC: Chưa bị cư dân khiếu nại (0/%d lỗi — Nhốt nhầm cư dân thật ngoài cửa đủ %d lần sẽ bị sa thải):" % [max_strikes, max_strikes],
+		"SHIFT DISCIPLINE: 0/%d resident complaints (Locking real residents out %d times = Fired immediately):" % [max_strikes, max_strikes]
+	) if strikes == 0 else _tr(
+		"KỶ LUẬT CA TRỰC: Đã bị cư dân khiếu nại %d/%d lần! (Đủ %d lỗi = Bị sa thải ngay trong đêm):" % [strikes, max_strikes, max_strikes],
+		"SHIFT DISCIPLINE: %d/%d resident complaints logged! (Reaching %d strikes = Fired immediately):" % [strikes, max_strikes, max_strikes]
+	)
+	_rules_box.add_child(_make_ink_label(explain_txt, 12, Color(0.68, 0.07, 0.07) if strikes > 0 else Color(0.16, 0.24, 0.18)))
+
 	var marks: PackedStringArray = []
 	for i in range(max_strikes):
-		marks.append(("[ ✕ %s %d ]" % [_tr("LỖI", "STRIKE"), i + 1]) if i < strikes else _tr("[  SẠCH  ]", "[ CLEAR ]"))
-	var row_lbl := _make_ink_label("  ".join(marks), 15, Color(0.70, 0.07, 0.07) if strikes > 0 else Color(0.14, 0.26, 0.17))
-	row_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if i < strikes:
+			marks.append(_tr("Lần %d: [✕ BỊ KHIẾU NẠI]" % (i + 1), "Strike %d: [✕ REPORTED]" % (i + 1)))
+		else:
+			marks.append(_tr("Lần %d: [ Chưa bị ]" % (i + 1), "Strike %d: [ None ]" % (i + 1)))
+	var row_lbl := _make_ink_label("  ".join(marks), 12, Color(0.72, 0.07, 0.07) if strikes > 0 else Color(0.15, 0.27, 0.19))
 	_rules_box.add_child(row_lbl)
+
+	var div_lbl := _make_ink_label(
+		_tr("── GHI CHÉP & MANH MỐI VỤ NGẬP HẦM B1 (13/11/1997) ──", "── BASEMENT B1 FLOOD DIARY & CLUES (NOV 13, 1997) ──"),
+		12,
+		Color(0.36, 0.22, 0.16)
+	)
+	_rules_box.add_child(div_lbl)
 
 	# Show unlocked Basement B1 Lore fragments!
 	var loc := get_node_or_null("/root/Loc")
@@ -212,6 +230,7 @@ func _draw_torn_notebook_page() -> void:
 	_paper.draw_line(Vector2(32, 8), Vector2(32, h - 12), Color(0.74, 0.20, 0.18, 0.38), 1.5)
 	_paper.draw_arc(Vector2(w - 68, h - 78), 36.0, 0.4, 5.8, 22, Color(0.42, 0.25, 0.10, 0.16), 3.2)
 	_paper.draw_line(Vector2(14, 18), Vector2(34, 12), Color(0.24, 0.17, 0.14, 0.88), 2.5)
-	if _flip_btn != null:
-		var fr := Rect2(_flip_btn.position + _flip_btn.get_parent().position + Vector2(42, 24), _flip_btn.size)
-		SketchUi.draw_boiling_underline(_paper, fr, _boil_frame, Color(0.68, 0.12, 0.10, 0.55))
+	if _flip_btn != null and _flip_btn.size.x > 10.0:
+		var fr := Rect2(_flip_btn.global_position - _paper.global_position, _flip_btn.size)
+		if fr.position.y > h * 0.65:
+			SketchUi.draw_boiling_underline(_paper, fr, _boil_frame, Color(0.68, 0.12, 0.10, 0.55))

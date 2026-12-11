@@ -34,7 +34,7 @@ func _ready() -> void:
 	if sd != null and stage_sv != null:
 		sd.apply_psx_to_tree(stage_sv)
 
-	SketchUi.style_retro_label(_title_lbl, 34, Color(0.95, 0.24, 0.18, 1.0), 6)
+	SketchUi.style_title_label(_title_lbl, 46, Color(0.96, 0.21, 0.15, 1.0))
 	SketchUi.style_retro_label(_sub_lbl, 14, Color(0.88, 0.84, 0.74, 0.92), 4)
 	SketchUi.style_retro_label(_record_lbl, 13, Color(0.95, 0.78, 0.38, 0.94), 4)
 	SketchUi.style_retro_label(_diff_desc, 13, Color(0.74, 0.84, 0.78, 0.88), 3)
@@ -259,10 +259,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _draw_menu_sketches() -> void:
-	SketchUi.draw_ink_smudge(_sketch_canvas, Rect2(38, 42, 620, 620), _boil_frame, 0.85)
-	# Hand-scratched crimson double underline beneath Game Title
-	var title_rect := Rect2(_title_lbl.global_position, Vector2(280.0, _title_lbl.size.y + 4.0))
-	SketchUi.draw_boiling_underline(_sketch_canvas, title_rect, _boil_frame, Color(0.88, 0.16, 0.14, 0.92))
+	SketchUi.draw_ink_smudge(_sketch_canvas, Rect2(38, 42, 636, 626), _boil_frame, 0.85)
+	# Hand-scratched crimson double rule beneath Slab-Serif Horror Title (no button chevron)
+	var tw := clampf(_title_lbl.get_minimum_size().x + 8.0, 290.0, 540.0)
+	var title_rect := Rect2(_title_lbl.global_position, Vector2(tw, _title_lbl.size.y + 4.0))
+	SketchUi.draw_title_double_rule(_sketch_canvas, title_rect, _boil_frame, Color(0.88, 0.14, 0.12, 0.94))
 
 	if _hovered_btn != null and _hovered_btn.is_visible_in_tree():
 		var r := Rect2(_hovered_btn.global_position, _hovered_btn.size)

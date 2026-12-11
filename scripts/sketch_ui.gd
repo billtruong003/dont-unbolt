@@ -2,6 +2,7 @@ class_name SketchUi
 extends RefCounted
 
 static var _cached_font: FontFile = null
+static var _cached_title_font: Font = null
 
 
 static func get_retro_font() -> FontFile:
@@ -13,6 +14,54 @@ static func get_retro_font() -> FontFile:
 			f.hinting = TextServer.HINTING_NORMAL
 			_cached_font = f
 	return _cached_font
+
+
+static func get_title_font() -> Font:
+	if _cached_title_font == null:
+		var base := load("res://assets/fonts/horror_title_typewriter.ttf") as FontFile
+		if base != null:
+			base.antialiasing = TextServer.FONT_ANTIALIASING_GRAY
+			base.subpixel_positioning = TextServer.SUBPIXEL_POSITIONING_DISABLED
+			var fv := FontVariation.new()
+			fv.base_font = base
+			fv.spacing_glyph = 3
+			fv.variation_embolden = 0.14
+			_cached_title_font = fv
+		else:
+			_cached_title_font = get_retro_font()
+	return _cached_title_font
+
+
+static func style_title_label(lbl: Label, font_sz: int = 46, col: Color = Color(0.96, 0.21, 0.15, 1.0)) -> void:
+	if lbl == null:
+		return
+	var tf := get_title_font()
+	if tf != null:
+		lbl.add_theme_font_override("font", tf)
+	lbl.add_theme_font_size_override("font_size", font_sz)
+	lbl.add_theme_color_override("font_color", col)
+	lbl.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.98))
+	lbl.add_theme_constant_override("outline_size", 8)
+	lbl.add_theme_color_override("font_shadow_color", Color(0.32, 0.02, 0.02, 0.92))
+	lbl.add_theme_constant_override("shadow_offset_x", 4)
+	lbl.add_theme_constant_override("shadow_offset_y", 4)
+
+
+static func draw_title_double_rule(canvas: Control, rect: Rect2, boil_frame: int, col: Color) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 8819 + boil_frame * 61
+	var y_base := rect.position.y + rect.size.y - 1.0
+	var x0 := rect.position.x
+	var x1 := rect.position.x + minf(rect.size.x, 540.0)
+	for pass_i in range(2):
+		var segs := 16
+		var y_off := float(pass_i) * 3.2
+		var prev := Vector2(x0, y_base + y_off)
+		for s in range(1, segs + 1):
+			var px := lerpf(x0, x1 - float(pass_i) * 18.0, float(s) / float(segs))
+			var py := y_base + y_off + rng.randf_range(-1.5, 1.5)
+			canvas.draw_line(prev, Vector2(px, py), col, 2.4 if pass_i == 0 else 1.3)
+			prev = Vector2(px, py)
 
 
 static func style_text_button(btn: Button, font_sz: int = 17, col_idle: Color = Color(0.91, 0.88, 0.79, 0.96), col_hot: Color = Color(0.96, 0.25, 0.18, 1.0)) -> void:

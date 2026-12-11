@@ -9,8 +9,10 @@ func _initialize() -> void:
 
 	# 1. Verify crisp 1-bit retro typewriter font has antialiasing disabled
 	var f := SketchUi.get_retro_font()
+	var tf := SketchUi.get_title_font()
 	t.assert_true(f != null and f.antialiasing == TextServer.FONT_ANTIALIASING_NONE,
 		"Retro font loaded with 1-bit crisp bitmap pixel antialiasing disabled")
+	t.assert_true(tf != null and tf != f, "Distinct slab-serif horror title font loaded separately from body UI font")
 
 	# 2. Verify Retro Hand-Sketched MainMenu: zero DvrPanel box, Difficulty cycling, Settings page & VI/EN live hot-swap!
 	var menu := (load("res://scenes/main_menu.tscn") as PackedScene).instantiate() as MainMenu
@@ -38,6 +40,12 @@ func _initialize() -> void:
 	t.assert_eq(note.current_doc_kind, &"rules", "NoteOverlay opens on Night Rules page")
 	note._flip_page()
 	t.assert_eq(note.current_doc_kind, &"logbook", "NoteOverlay flips to Discipline Log & Basement B1 Diary")
+	var all_log_txt := ""
+	for ch in (note.get_node("%RulesBox") as Control).get_children():
+		if ch is Label:
+			all_log_txt += (ch as Label).text + "\n"
+	t.assert_true(all_log_txt.contains("KỶ LUẬT CA TRỰC") and all_log_txt.contains("Chưa bị") and not all_log_txt.contains("[  SẠCH  ]"),
+		"Discipline logbook clearly explains complaint strikes without cryptic [ SẠCH ] boxes")
 	note.close_doc()
 
 	# 4. Verify Retro PauseMenu with inline hand-sketched sliders

@@ -2521,10 +2521,32 @@
   },
   "T-P8-09": {
    "attempts": 0,
+   "base": "d05c6dd033ccaf5fc64cef7d0d8cd1eede8d80d3",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T18:45:01",
+     "base": "d05c6dd033ccaf5fc64cef7d0d8cd1eede8d80d3",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T18:48:11",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T18:48:11",
+    "dir": "harness/logs/T-P8-09/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "c7f5c86c6c9366860a585d26dad9090b5453ba06"
+   },
+   "posts": 1,
+   "started_at": "2026-12-11T18:45:01",
+   "status": "green"
   },
   "T-P8-GATE": {
    "attempts": 0,
