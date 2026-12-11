@@ -849,6 +849,8 @@
   "T-P10-04": {
    "attempts": 0,
    "base": "4ca269739582788a9dc644e4ac642ee84db27340",
+   "commit": "968cd6da2b9c6132cd3073d18bbf47556713b2c9",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -866,8 +868,14 @@
      "at": "2026-12-11T20:37:17",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T20:37:19",
+     "commit": "968cd6da2b9c6132cd3073d18bbf47556713b2c9",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T20:37:19",
    "last_check": {
     "at": "2026-12-11T20:37:17",
     "dir": "harness/logs/T-P10-04/2",
@@ -878,7 +886,7 @@
    },
    "posts": 2,
    "started_at": "2026-12-11T20:34:19",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P10-05": {
    "attempts": 0,
