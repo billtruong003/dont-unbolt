@@ -84,6 +84,10 @@ func tune_frequency(delta_freq: float) -> void:
 	set_frequency(frequency + delta_freq)
 
 
+func get_neg_dwell_ratio() -> float:
+	return clampf(_neg_dwell / NEG_DWELL_TRIGGER, 0.0, 1.0)
+
+
 func apply_4am_drift() -> void:
 	if _drifted_4am:
 		return

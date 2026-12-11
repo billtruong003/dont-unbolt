@@ -5,8 +5,9 @@ uniform sampler2D screen_tex : source_color, filter_linear;
 uniform float static_amount : hint_range(0.0, 1.0) = 0.12;
 uniform float red_tint : hint_range(0.0, 1.0) = 0.0;
 uniform float glitch_burst : hint_range(0.0, 1.0) = 0.0;
+uniform float negative_inversion : hint_range(0.0, 1.0) = 0.0;
 uniform float scanline_strength : hint_range(0.0, 1.0) = 0.14;
-uniform float barrel_k : hint_range(0.0, 0.5) = 0.07;
+uniform float barrel_k : hint_range(0.0, 0.5) = 0.06;
 
 float hash12(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -23,15 +24,20 @@ void fragment() {
 	if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) {
 		ALBEDO = vec3(0.015, 0.018, 0.02);
 	} else {
-		float shift = (glitch_burst * 0.04 + red_tint * 0.012) * sin(TIME * 46.0 + uv.y * 24.0);
+		float shift = (glitch_burst * 0.04 + red_tint * 0.014 + negative_inversion * 0.022) * sin(TIME * 46.0 + uv.y * 24.0);
 		float r = texture(screen_tex, vec2(clamp(uv.x + shift, 0.0, 1.0), uv.y)).r;
 		float g = texture(screen_tex, uv).g;
 		float b = texture(screen_tex, vec2(clamp(uv.x - shift, 0.0, 1.0), uv.y)).b;
 		vec3 col = vec3(r, g, b);
 
-		// Crisp CCTV security contrast + mild phosphor lift so dark details stay legible
 		col = clamp((col - 0.02) * 1.18 + 0.04, 0.0, 1.0);
 		col *= vec3(0.94, 1.04, 0.96);
+
+		if (negative_inversion > 0.01) {
+			float luma = dot(col, vec3(0.299, 0.587, 0.114));
+			vec3 neg_frame = vec3(pow(clamp(1.0 - luma, 0.0, 1.0), 1.35)) * vec3(1.25, 0.10, 0.08);
+			col = mix(col, neg_frame, clamp(negative_inversion, 0.0, 1.0));
+		}
 
 		float noise = hash12(floor(uv * vec2(240.0, 180.0)) + vec2(TIME * 61.0, TIME * 37.0));
 		col = mix(col, vec3(noise), clamp(static_amount + glitch_burst * 0.45, 0.0, 0.92));

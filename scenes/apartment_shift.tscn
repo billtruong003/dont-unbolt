@@ -295,7 +295,7 @@ func _wire_systems() -> void:
 	if js != null:
 		js.bind_refs(player, social, _dm)
 	if drowned != null:
-		drowned.bind_mirror_and_tea(mirror_vp, _tc)
+		drowned.bind_mirror_and_tea(mirror_vp, _tc, player)
 		player.bind_drowned(drowned)
 	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
 	if note_int != null and _note != null:
@@ -361,6 +361,9 @@ func _wire_systems() -> void:
 
 func _process(delta: float) -> void:
 	_fx_time += delta
+	if _stage != null and _radar != null:
+		var dios_n := get_node_or_null(\"SubViewportContainer/SubViewport/Dioramas\") as Node3D
+		_stage.set_negative_subliminal(_radar.get_neg_dwell_ratio(), dios_n)
 	if _power_dip_timer > 0.0:
 		_power_dip_timer = maxf(0.0, _power_dip_timer - delta)
 		if _saferoom_light != null:
