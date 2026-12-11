@@ -2769,6 +2769,13 @@
    "started_at": "2026-12-11T19:55:21",
    "status": "integrated"
   },
+  "T-P9-06": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P9-GATE": {
    "attempts": 0,
    "extra_attempts": 0,

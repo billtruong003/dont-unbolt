@@ -129,5 +129,24 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p8_retro_ui.gd"], name="test_p9_05_p8ui", expect="PASS:")),
       ]),
 
-    gate_task("P9", 6, "Full regression P1..P9 + 3D Spatial Audio + Slow-Burn Pacing & 3-Layer Onboarding + 12 Evidence Collection + Gaze-Triggered Jumpscares + Haunted Menu 100% PASS — Bill choi thu va duyet!"),
+    T("T-P9-06", "Universal 3D Inverted-Hull Hover Outline Shader on All Interactable Objects", "P9", 6, "S",
+      deps=["T-P9-05"],
+      new=[
+          "shaders/hover_outline.gdshader",
+          "tests/test_p9_hover_outline.gd",
+          "tools/capture_p9_hover.gd",
+      ],
+      owns=[
+          "scripts/interactable.gd",
+          "scripts/player_controller.gd",
+      ],
+      work="Viet shader PSX inverted-hull shaders/hover_outline.gdshader (unshaded, cull_front, vien vang am nhip 6-FPS) gan qua material_overlay; tich hop set_hovered() & auto-resolver trong Interactable va noi voi PlayerController._process_interaction() de moi vat the tuong tac (NotePaper, Logbook, Phich Tra, Dien Thoai, Den Pin, Cau Dao, Bat Huong, Vat Chung, Cua Sat...) deu sang vien 3D ro rang khi lia chuot vao.",
+      criteria=[
+          C("Universal 3D Hover Outline Unit Test PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p9_hover_outline.gd"], name="test_p9_06_hover", expect="PASS:")),
+          C("Regression P9 Pacing & Onboarding PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p9_pacing_onboarding.gd"], name="test_p9_06_pace", expect="PASS:")),
+      ]),
+
+    gate_task("P9", 7, "Full regression P1..P9 + 3D Spatial Audio + Slow-Burn Pacing + 12 Evidence Collection + Gaze-Triggered Jumpscares + Haunted Menu + 3D Hover Outlines 100% PASS — Bill choi thu va duyet!"),
 ]
