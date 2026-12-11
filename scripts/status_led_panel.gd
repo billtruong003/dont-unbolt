@@ -99,9 +99,10 @@ func _refresh_labels() -> void:
 		_labels[row].text = get_label(row)
 
 
-func _make_mesh(mesh: Mesh, finish: Material, offset: Vector3) -> void:
+func _make_mesh(mesh: PrimitiveMesh, finish: Material, offset: Vector3) -> void:
+	var geometry := mesh.duplicate() as PrimitiveMesh
+	geometry.material = finish
 	var part := MeshInstance3D.new()
-	part.mesh = mesh
-	part.material_override = finish
+	part.mesh = geometry
 	part.position = offset
 	add_child(part)
