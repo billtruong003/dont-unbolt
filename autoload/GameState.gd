@@ -56,6 +56,18 @@ var shifts_played: int = 0
 func _ready() -> void:
 	load_best_record()
 	load_settings()
+	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
+		var k := event as InputEventKey
+		if k.physical_keycode == KEY_F11 or (k.physical_keycode == KEY_ENTER and k.alt_pressed):
+			var cur := DisplayServer.window_get_mode()
+			var nxt := DisplayServer.WINDOW_MODE_WINDOWED if (cur == DisplayServer.WINDOW_MODE_FULLSCREEN or cur == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN) else DisplayServer.WINDOW_MODE_FULLSCREEN
+			DisplayServer.window_set_mode(nxt)
+			get_viewport().set_input_as_handled()
 
 
 func _process(delta: float) -> void:
