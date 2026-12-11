@@ -164,8 +164,10 @@ func _check_npcs(player: PlayerController, door: DoorController, social: SocialD
 		npc_actor.hide_npc()
 	door.set_door_open(false)
 	player.set_mode(&"PEEPHOLE")
+	if player.camera_rig != null and player.peephole_anchor != null:
+		player.camera_rig.global_transform = player.peephole_anchor.global_transform
 	peep_ov.visible = false
-	await _wait_frames(18)
+	await _wait_frames(8)
 	var empty_img := root.get_texture().get_image()
 
 	for idx in range(social.npcs.size()):
