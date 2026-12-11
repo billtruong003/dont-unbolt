@@ -1906,6 +1906,8 @@
   "T-P14-05": {
    "attempts": 0,
    "base": "db9f2d7137d7d6b57fa5c89bd7936373b26e1efc",
+   "commit": "b4742e3c36be77bb73bc83ea1efe7df6bc30ee34",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -1918,8 +1920,14 @@
      "at": "2026-12-12T02:57:09",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-12T02:57:11",
+     "commit": "b4742e3c36be77bb73bc83ea1efe7df6bc30ee34",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-12T02:57:11",
    "last_check": {
     "at": "2026-12-12T02:57:09",
     "dir": "harness/logs/T-P14-05/1",
@@ -1930,7 +1938,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-12T02:55:58",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P2-01": {
    "attempts": 0,
