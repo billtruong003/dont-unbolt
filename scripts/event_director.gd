@@ -9,6 +9,7 @@ const MIMIC_RETURN_CHANCE: float = 0.35
 const MIMIC_RETURN_DELAY_SEC: float = 95.0
 const BOOTH_INTRUSION_DELAY: float = 18.0
 const BOOTH_MIMIC_MODEL := preload("res://assets/models_v4/monsters_rigged/MON_04_MimicTwisted_Rigged.glb")
+const IntensityDirectorScript = preload("res://scripts/intensity_director.gd")
 const SHADOW_MODEL_PATH := "res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb"
 
 var knock_cooldown: float = FIRST_VISITOR_DELAY_SEC
@@ -47,6 +48,8 @@ var _last_endless_drift_hour: int = 4
 var _returning_mimic_id: StringName = &""
 var _returning_mimic_due_sec: float = 0.0
 var _return_rng := RandomNumberGenerator.new()
+var _intensity := IntensityDirectorScript.new()
+var _decoy_delay: float = 80.0
 
 
 func bind_refs(ftue: FtuePhone, radar: RadarController, door: DoorController, social: SocialDeduction, dm: DefenseManager) -> void:
@@ -77,6 +80,8 @@ func _ready() -> void:
 			_player_in_hallway = false
 			_clear_hidden_mimic()
 			_return_rng.seed = seed_value ^ 13003
+			_intensity.reset(seed_value ^ 14005)
+			_decoy_delay = 80.0
 			_returning_mimic_id = &""
 			_returning_mimic_due_sec = 0.0
 			triggered_micro_scares.clear()
@@ -207,15 +212,7 @@ func step(delta: float) -> void:
 		if _radar != null:
 			_radar.apply_4am_drift()
 
-	if gs.in_game_hours >= 2.20 and gs.in_game_hours <= 2.85 and not triggered_micro_scares.has(&"ms07_tuan_bait_call"):
-		trigger_micro_scare(&"ms07_tuan_bait_call")
-	if gs.in_game_hours >= 2.50 and not triggered_act_peaks.has(&"act1_230_surge"):
-		trigger_act_peak(&"act1_230_surge")
-	if gs.in_game_hours >= 3.52 and not ch0_broadcast_fired:
-		trigger_ch0_basement_broadcast()
-	if gs.in_game_hours >= 4.75 and not triggered_act_peaks.has(&"act3_445_tremor"):
-		trigger_act_peak(&"act3_445_tremor")
-	_check_ambient_micro_scares(gs)
+	_step_intensity(eff_dt, gs)
 
 	# Final pre-dawn calm window (5:55 AM -> 6:00 AM)
 	if gs.shift_mode != &"endless" and gs.in_game_hours >= 5.91:
@@ -225,12 +222,63 @@ func step(delta: float) -> void:
 	if gs.in_game_hours >= 3.15 and gs.in_game_hours <= 3.42:
 		return
 
-	if not pending_visitor and _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
+	if not pending_visitor and _intensity.current.is_empty() and _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
 		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
 			_spawn_door_knock(gs)
 			var tension: float = clampf(float(gs.get_hourly_tension_mult()), 0.90, 1.18)
 			var climax: bool = gs.get_verification_stage() == ShiftConfig.VerificationStage.CLIMAX
 			knock_cooldown = (86.0 if climax else 110.0) / tension
+
+
+func _step_intensity(delta: float, gs: Node) -> void:
+	if _world_root == null:
+		_step_scripted_peaks(gs.in_game_hours)
+		return
+	var occupied: bool = pending_visitor or _jumpscare_cooldown > 0.0 or dead_phone_armed
+	occupied = occupied or (_door != null and not _door.active_case.is_empty())
+	occupied = occupied or (_dm != null and (not _dm.dp1_on or not _dm.dp2_on))
+	_intensity.step(delta, occupied)
+	if occupied or not _intensity.current.is_empty():
+		return
+	var hour: float = gs.in_game_hours
+	_step_scripted_peaks(hour)
+	if _intensity.current.is_empty():
+		_check_ambient_micro_scares(gs)
+		_decoy_delay -= delta
+		if hour >= 1.0 and _decoy_delay <= 0.0:
+			_play_decoy()
+			_decoy_delay = 92.0
+
+
+func _step_scripted_peaks(hour: float) -> void:
+	if hour >= 2.2 and hour <= 2.85 and not triggered_micro_scares.has(&"ms07_tuan_bait_call"):
+		_reserve_primary(&"phone_bait", trigger_micro_scare.bind(&"ms07_tuan_bait_call"))
+	if hour >= 2.50 and not triggered_act_peaks.has(&"act1_230_surge"):
+		_reserve_primary(&"breaker", trigger_act_peak.bind(&"act1_230_surge"))
+	if hour >= 3.52 and not ch0_broadcast_fired:
+		_reserve_primary(&"broadcast", trigger_ch0_basement_broadcast)
+	if hour >= 4.75 and not triggered_act_peaks.has(&"act3_445_tremor"):
+		_reserve_primary(&"incense", trigger_act_peak.bind(&"act3_445_tremor"))
+
+
+func _reserve_primary(kind: StringName, activate: Callable) -> void:
+	if _world_root == null:
+		activate.call()
+		return
+	if not _intensity.reserve(kind, 6.5, 7.0, activate):
+		return
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio == null:
+		return
+	var cues := {&"phone_bait": &"radio_static", &"breaker": &"breaker_clunk", &"broadcast": &"ghost_whisper", &"incense": &"wooden_moktak"}
+	audio.play_sfx(cues[kind], -5.0)
+
+
+func _play_decoy() -> void:
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		var cues := {&"pipe_echo": &"puddle_bubble", &"relay_click": &"switch_click", &"distant_steps": &"footstep"}
+		audio.play_sfx(cues[_intensity.next_decoy()], -12.0)
 
 
 func _step_booth_intrusion(delta: float, gs: Node) -> void:
