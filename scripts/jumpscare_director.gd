@@ -205,18 +205,26 @@ func _choreo_drowned(sd: Node, audio: Node) -> bool:
 	var back_dir := Vector3(-fwd.x, 0.0, -fwd.z).normalized()
 	if back_dir.length_squared() < 0.01:
 		back_dir = Vector3(0.0, 0.0, -1.0)
+	var slide_dir := back_dir
 	if _player != null:
-		_player.apply_knockback(back_dir * 5.2)
+		var test_target := PlayerController.clamp_to_valid_map_bounds(start_pos + back_dir * 1.4, true)
+		if test_target.distance_to(start_pos) < 0.45:
+			# Back was against a wall — slide along the open corridor axis instead of clipping through walls!
+			for cand_dir: Vector3 in [Vector3(0.0, 0.0, 1.0), Vector3(0.0, 0.0, -1.0), Vector3(1.0, 0.0, 0.0), Vector3(-1.0, 0.0, 0.0)]:
+				var alt := PlayerController.clamp_to_valid_map_bounds(start_pos + cand_dir * 1.5, true)
+				if alt.distance_to(start_pos) > test_target.distance_to(start_pos):
+					test_target = alt
+					slide_dir = (alt - start_pos).normalized()
+		_player.apply_knockback(slide_dir * 5.2)
 		if _player.camera_rig != null:
 			_player.camera_rig.add_trauma(0.92)
 	for step_i in range(6):
 		if _player != null:
 			if _player.flashlight_spot != null:
 				_player.flashlight_spot.visible = (step_i % 2 == 0)
-			_player.velocity = back_dir * 5.1
+			_player.velocity = slide_dir * 5.1
 			_player.move_and_slide()
-			if _player.global_position.z > -2.35:
-				_player.global_position.z = -2.35
+			_player.global_position = PlayerController.clamp_to_valid_map_bounds(_player.global_position, true)
 			if _player.camera_rig != null:
 				_player.camera_rig.update_rig(0.03, 0.5, _player.pitch, _player.yaw)
 		if not await _wait(0.11):
@@ -224,11 +232,7 @@ func _choreo_drowned(sd: Node, audio: Node) -> bool:
 	last_scare_beats += 1
 	if _player != null:
 		if _player.global_position.distance_to(start_pos) < 0.45:
-			_player.global_position = Vector3(
-				clampf(start_pos.x + back_dir.x * 1.45, -4.2, 4.2),
-				0.0,
-				minf(-2.45, start_pos.z + back_dir.z * 1.45)
-			)
+			_player.global_position = PlayerController.clamp_to_valid_map_bounds(start_pos + slide_dir * 1.35, true)
 		last_knockback_applied = _player.global_position.distance_to(start_pos)
 		_player.set_flashlight(_player.flashlight_on)
 	last_scare_beats += 1

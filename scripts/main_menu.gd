@@ -58,6 +58,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_t += delta
 	if _menu_light != null:
 		var flick := (sin(_t * 17.0) + sin(_t * 31.0)) < -1.65

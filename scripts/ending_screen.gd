@@ -49,6 +49,11 @@ func _ready() -> void:
 		)
 
 
+func _process(_delta: float) -> void:
+	if visible and DisplayServer.get_name() != "headless" and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
 func _apply_card_style(bg_col: Color, border_col: Color) -> void:
 	if _card == null:
 		return
@@ -73,8 +78,11 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 	var neg_hits := int(stats.get("neg_coord_hits", 0))
 	secret_stinger_active = (ending_id == &"dawn_6am" and neg_hits >= 2)
 	visible = true
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if has_node("%BtnRetry"):
+		(%BtnRetry as Button).grab_focus()
 
 	match ending_id:
 		&"dawn_6am":

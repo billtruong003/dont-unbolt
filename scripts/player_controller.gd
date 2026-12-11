@@ -13,6 +13,13 @@ const INTERACT_RANGE_WALK: float = 2.38
 const INTERACT_RANGE_SEAT: float = 2.12
 const SEATED_YAW_LIMIT: float = deg_to_rad(125.0)
 const SEATED_PITCH_LIMIT: float = deg_to_rad(46.0)
+const MAP_SAFE_ZONES: Array[Rect2] = [
+	Rect2(-1.62, -1.66, 3.24, 3.28),  # 0: SafeRoom
+	Rect2(-1.60, -9.64, 3.20, 7.34),  # 1: Main Hallway
+	Rect2(-5.60, -9.64, 4.05, 3.30),  # 2: LobbyLeft
+	Rect2(-5.60, -13.62, 3.22, 4.05), # 3: GarageDP1
+	Rect2(1.55, -9.64, 4.05, 3.30),   # 4: StairLanding DP2
+]
 
 @export var mouse_sensitivity: float = 0.0022
 
@@ -172,6 +179,10 @@ func set_mode(new_mode: StringName) -> void:
 func _sync_mouse_capture() -> void:
 	if not is_inside_tree() or DisplayServer.get_name() == "headless":
 		return
+	var gs := get_node_or_null("/root/GameState")
+	if get_tree().paused or (gs != null and bool(gs.shift_ended_flag)):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	if mode in [&"SEATED", &"WALKING", &"CRT_FOCUS", &"PEEPHOLE"]:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -195,7 +206,8 @@ func set_flashlight(on: bool) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK", &"INSPECT"] or (is_inside_tree() and get_tree().paused):
+	var gs := get_node_or_null("/root/GameState")
+	if (gs != null and bool(gs.shift_ended_flag)) or mode in [&"JUMPSCARE", &"COLD_OPEN", &"DOOR_BLINK", &"INSPECT"] or (is_inside_tree() and get_tree().paused):
 		return
 	if event is InputEventMouseMotion:
 		var mm := event as InputEventMouseMotion
@@ -261,6 +273,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = move_dir.z * spd + _knockback_vel.z
 		velocity.y = 0.0 if is_on_floor() else (velocity.y - 9.8 * delta)
 		move_and_slide()
+		global_position = clamp_to_valid_map_bounds(global_position, global_position.z < -2.02)
 		var horiz_spd := Vector2(velocity.x, velocity.z).length()
 		speed_ratio = clampf(horiz_spd / SPRINT_SPEED, 0.0, 1.0)
 		if horiz_spd > 0.55 and is_on_floor():
@@ -353,3 +366,22 @@ func _cancel_hold() -> void:
 		_active_interactable.on_interact_cancel()
 	_holding = false
 	_hold_elapsed = 0.0
+
+
+static func clamp_to_valid_map_bounds(pos: Vector3, in_hallway_zone: bool) -> Vector3:
+	var p2 := Vector2(pos.x, pos.z)
+	var start_idx := 1 if in_hallway_zone else 0
+	var end_idx := MAP_SAFE_ZONES.size() if in_hallway_zone else 1
+	for idx in range(start_idx, end_idx):
+		if MAP_SAFE_ZONES[idx].has_point(p2) and pos.y >= -0.08 and pos.y <= 0.25:
+			return Vector3(pos.x, clampf(pos.y, 0.0, 0.15), pos.z)
+	var best_pt := p2
+	var best_d2 := INF
+	for idx in range(start_idx, end_idx):
+		var r := MAP_SAFE_ZONES[idx]
+		var cand := Vector2(clampf(p2.x, r.position.x, r.end.x), clampf(p2.y, r.position.y, r.end.y))
+		var d2 := p2.distance_squared_to(cand)
+		if d2 < best_d2:
+			best_d2 = d2
+			best_pt = cand
+	return Vector3(best_pt.x, 0.0, best_pt.y)
