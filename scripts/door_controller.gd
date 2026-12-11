@@ -85,13 +85,13 @@ func _pin_visitor_claim_at_peephole() -> void:
 	var npc := active_case.get("npc") as NpcProfile
 	if npc == null:
 		return
+	active_case["peephole_checked"] = true
 	var loc := get_node_or_null("/root/Loc")
 	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
 	var dlg := str(active_case.get("dialogue_override", npc.dialogue))
-	var ch_hint := " [CH-%d]" % npc.cam_channel
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		eb.voice_requested.emit(npc.get_name_localized(is_en) + ch_hint, dlg, VisualVoiceBox.P0_CRITICAL, &"", 18.0)
+		eb.voice_requested.emit(npc.get_name_localized(is_en), dlg, VisualVoiceBox.P0_CRITICAL, &"", 18.0)
 
 
 func _process(delta: float) -> void:

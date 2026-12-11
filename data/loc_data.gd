@@ -17,6 +17,18 @@ const LEGACY_PROMPT_KEYS := {
 }
 
 const STRINGS := {
+	&"CCTV_FEED_1": {&"vi": "CAM-01 · NHÀ XE", &"en": "CAM-01 · GARAGE"},
+	&"CCTV_FEED_2": {&"vi": "CAM-02 · HÀNH LANG", &"en": "CAM-02 · HALLWAY"},
+	&"CCTV_FEED_3": {&"vi": "CAM-03 · CHIẾU NGHỈ", &"en": "CAM-03 · LANDING"},
+	&"CCTV_FEED_4": {&"vi": "CAM-04 · CỔNG CHÍNH", &"en": "CAM-04 · MAIN GATE"},
+	&"CCTV_NEGATIVE": {&"vi": "DẢI TẦN ÂM · MẤT TÍN HIỆU", &"en": "NEGATIVE BAND · SIGNAL LOST"},
+	&"VISITOR_SLIP_TITLE": {&"vi": "PHIẾU KHÁCH", &"en": "VISITOR SLIP"},
+	&"VISITOR_SLIP_CLAIM": {&"vi": "Tự xưng: %s", &"en": "Claimed name: %s"},
+	&"VISITOR_SLIP_ROOM": {&"vi": "Phòng: %s", &"en": "Room: %s"},
+	&"VISITOR_SLIP_ROOM_NONE": {&"vi": "Không khai", &"en": "Not stated"},
+	&"VISITOR_SLIP_PEEP": {&"vi": "Lỗ cửa", &"en": "Peephole"},
+	&"VISITOR_SLIP_CRT": {&"vi": "Màn hình", &"en": "CCTV"},
+	&"VISITOR_SLIP_PHONE": {&"vi": "Điện thoại", &"en": "Phone"},
 	&"VERIFY_PHONE": {&"vi": "Điện thoại xác minh", &"en": "Verification call"},
 	&"VERIFY_PHONE_PROMPT": {&"vi": "[E] Gọi xác minh (%d lượt)", &"en": "[E] Call to verify (%d left)"},
 	&"CCTV_1_CLEAR": {&"vi": "NHÀ XE · Xe giao hàng đã đỗ", &"en": "GARAGE · Delivery bike parked"},

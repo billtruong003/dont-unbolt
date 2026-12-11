@@ -24,12 +24,15 @@ var _rng := RandomNumberGenerator.new()
 var _visitor: Dictionary = {}
 var _focused: bool = false
 var _clue_time: float = 0.0
+var _hint_phase: float = 0.0
+var _last_hint_channel: int = 0
 @onready var _stage := get_node_or_null("../DioramaStage") as DioramaStage
 @onready var _relief := get_node_or_null("../../../../../Systems/TeaCigaretteController") as TeaCigaretteController
 @onready var _clue_label := get_node_or_null("../DioramaStage/SubViewport/VerificationOverlay/ClueLabel") as Label
 
 
 func _ready() -> void:
+	process_priority = 5
 	init_seed(12345)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -124,6 +127,8 @@ func step(delta: float) -> void:
 	if _stage != null and (gs_fx == null or not gs_fx.shift_ended_flag):
 		_stage.update_crt_fx(get_screen_clarity(), in_negative_coord, glitch_timer)
 	_update_clue(delta)
+	_update_channel_hint(delta)
+	_refresh_feed_header()
 
 	if in_negative_coord and _neg_cooldown <= 0.0:
 		var gs := get_node_or_null("/root/GameState")
@@ -171,6 +176,47 @@ func _update_clue(delta: float) -> void:
 			var loc := get_node_or_null("/root/Loc")
 			if loc != null:
 				_clue_label.text = loc.t(key)
+
+
+func _refresh_feed_header() -> void:
+	if _stage == null or _stage._osd_cam_lbl == null:
+		return
+	var loc := get_node_or_null("/root/Loc")
+	if loc != null:
+		var key := &"CCTV_NEGATIVE" if _stage._neg_subliminal > 0.35 else StringName("CCTV_FEED_%d" % active_channel)
+		_stage._osd_cam_lbl.text = loc.t(key)
+		if _stage._neg_subliminal > 0.35:
+			_stage._osd_time_lbl.text = "%.2f MHz" % -frequency
+		elif not loc.is_en():
+			_stage._osd_time_lbl.text = _stage._osd_time_lbl.text.replace("REC", "GHI")
+
+
+func get_hint_channel() -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs == null or gs.get_verification_stage() != ShiftConfig.VerificationStage.CRT:
+		return 0
+	if _visitor.is_empty() or bool(_visitor.get("tv_checked", false)):
+		return 0
+	var door := get_node_or_null("../../IronDoor") as DoorController
+	if door != null and not is_same(door.active_case, _visitor):
+		return 0
+	var npc := _visitor.get("npc") as NpcProfile
+	return npc.cam_channel if npc != null else 0
+
+
+func _update_channel_hint(delta: float) -> void:
+	if _stage == null:
+		return
+	var hint: int = get_hint_channel()
+	if hint == 0 and _last_hint_channel == 0:
+		return
+	_stage.update_tuner_hardware(active_channel, frequency, clarity, in_negative_coord)
+	_last_hint_channel = hint
+	if hint > 0 and hint <= _stage._btn_mats.size():
+		_hint_phase = fmod(_hint_phase + delta, 2.0)
+		var tint: Color = _stage._btn_mats[hint - 1].albedo_color
+		var pulse: float = 0.25 + 0.35 * (0.5 + 0.5 * sin(_hint_phase * PI))
+		_stage._btn_mats[hint - 1].albedo_color = tint.lerp(Color(0.95, 0.82, 0.32), pulse)
 
 
 func _trigger_negative_coord() -> void:

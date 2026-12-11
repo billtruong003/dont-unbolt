@@ -8,6 +8,7 @@ extends Control
 
 var voice_box: VisualVoiceBox = null
 var wristwatch: WristwatchOverlay = null
+var visitor_slip: VisitorSlipUi = null
 var cold_open_active: bool = false
 
 var _dm: DefenseManager = null
@@ -41,6 +42,8 @@ func bind_systems(dm: DefenseManager, ftue: FtuePhone, door: DoorController, rad
 	_radar = radar
 	_drowned = drowned
 	_tc = tc
+	if visitor_slip != null:
+		visitor_slip.bind_door(door)
 	_refresh_vhs_objective()
 
 
@@ -63,6 +66,10 @@ func _ready() -> void:
 	wristwatch = WristwatchOverlay.new()
 	wristwatch.name = "WristwatchOverlay"
 	add_child(wristwatch)
+	visitor_slip = VisitorSlipUi.new()
+	visitor_slip.name = "VisitorSlip"
+	add_child(visitor_slip)
+	visitor_slip.bind_door(_door)
 
 	_stand_hint_lbl = Label.new()
 	_stand_hint_lbl.name = "StandUpHintLabel"
