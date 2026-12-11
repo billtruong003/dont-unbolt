@@ -10,6 +10,8 @@ var voice_box: VisualVoiceBox = null
 var wristwatch: WristwatchOverlay = null
 var visitor_slip: VisitorSlipUi = null
 var _keycap_prompt: KeycapPromptUi = null
+var _sound_captions: SfxCaptionsUi = null
+var _door_lines: PackedStringArray = []
 var cold_open_active: bool = false
 
 var _dm: DefenseManager = null
@@ -60,6 +62,8 @@ func _ready() -> void:
 	_keycap_prompt.offset_top = 20.0
 	_keycap_prompt.offset_bottom = 50.0
 	_keycap_prompt.visible = false
+	_sound_captions = SfxCaptionsUi.new()
+	add_child(_sound_captions)
 
 	voice_box = VisualVoiceBox.new()
 	voice_box.name = "VisualVoiceBox"
@@ -109,7 +113,8 @@ func _ready() -> void:
 			voice_box.enqueue_voice(sp, tx, prio, blip, dur)
 		)
 		eb.door_choices_changed.connect(func(vis: bool, acc: String, rej: String) -> void:
-			voice_box.set_door_choices(vis, acc, rej)
+			_door_lines = PackedStringArray([acc, rej]) if vis else PackedStringArray()
+			_refresh_door_lines()
 		)
 		eb.document_inspect_changed.connect(func(is_open: bool, _k: StringName) -> void:
 			_inspect_open = is_open
@@ -131,6 +136,21 @@ func _ready() -> void:
 			)
 	_on_mode_changed(&"SEATED")
 	_refresh_vhs_objective()
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if devices != null:
+		devices.device_changed.connect(func(_pad: bool) -> void: _refresh_door_lines())
+
+
+func _refresh_door_lines() -> void:
+	voice_box.set_door_choices(not _door_lines.is_empty())
+	if _door_lines.is_empty():
+		return
+	var confirm: String = _door_lines[0] if not _door_lines[0].is_empty() else _t(&"DOOR_ACCEPT")
+	var reject: String = _door_lines[1] if not _door_lines[1].is_empty() else _t(&"DOOR_REJECT")
+	confirm = confirm.replace("[E]", "[%s]" % _keycap_prompt.label_for(&"interact", "E"))
+	reject = reject.replace("[R]", "[%s]" % _keycap_prompt.label_for(&"reject_visitor", "R"))
+	voice_box._choice_label.text = "%s\n%s" % [confirm, reject]
+	voice_box._choice_bar.custom_minimum_size.y = 58.0
 
 
 func _t(k: StringName) -> String:
@@ -191,6 +211,7 @@ func _process(delta: float) -> void:
 			_reticle_canvas.queue_redraw()
 	if _ui_tick >= 0.2:
 		_ui_tick = 0.0
+		_apply_subtitle_style()
 		_refresh_vhs_objective()
 		_refresh_stand_hint()
 		if wristwatch != null and _drowned != null:
@@ -220,7 +241,8 @@ func set_interact_prompt(text: String, progress: float) -> void:
 	_prompt_label.text = _localized_prompt(text)
 	_prompt_label.visible = false
 	_keycap_prompt.set_prompt(_prompt_label.text)
-	_keycap_prompt.visible = _has_target
+	var gs := get_node_or_null("/root/GameState")
+	_keycap_prompt.visible = _has_target and (gs == null or gs.user_show_prompts)
 	if _reticle_canvas != null:
 		_reticle_canvas.queue_redraw()
 
@@ -236,6 +258,14 @@ func _localized_prompt(text: String) -> String:
 		if not key.is_empty():
 			return _t(key) + text.substr(suffix)
 	return text
+
+
+func _apply_subtitle_style() -> void:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and voice_box != null:
+		if voice_box._text_label.get_theme_font_size("normal_font_size") != gs.user_subtitle_size:
+			voice_box._text_label.add_theme_font_size_override("normal_font_size", gs.user_subtitle_size)
+		voice_box._voice_panel.self_modulate.a = gs.user_subtitle_bg
 
 
 func _draw_reticle() -> void:

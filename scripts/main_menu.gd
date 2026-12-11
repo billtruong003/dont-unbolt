@@ -88,6 +88,7 @@ func _ready() -> void:
 	_build_sketch_sliders()
 	mount_controls_button(_settings_box)
 	mount_video_button(_settings_box)
+	mount_accessibility_button(_settings_box)
 	_sketch_canvas.draw.connect(_draw_menu_sketches)
 
 	%BtnStandard.pressed.connect(func() -> void: _launch(&"standard", false))
@@ -330,6 +331,46 @@ func open_settings(open_flag: bool) -> void:
 
 static func mount_video_button(holder: Control) -> void:
 	_mount_settings_button(holder, "VideoOptions", &"SET_VIDEO", _open_video_window)
+
+
+static func mount_accessibility_button(holder: Control) -> void:
+	_mount_settings_button(holder, "AccessibilityOptions", &"SET_ACCESSIBILITY", _open_accessibility_window)
+
+
+static func _open_accessibility_window(origin: Button) -> void:
+	var loc := origin.get_node_or_null("/root/Loc")
+	var gs := origin.get_node_or_null("/root/GameState")
+	if loc == null or gs == null:
+		return
+	var dialog := AcceptDialog.new()
+	dialog.name = "AccessibilitySettings"
+	dialog.title = loc.t(&"SET_ACCESSIBILITY")
+	dialog.ok_button_text = loc.t(&"MENU_CLOSE")
+	dialog.process_mode = Node.PROCESS_MODE_ALWAYS
+	var items := VBoxContainer.new()
+	items.custom_minimum_size.x = 420.0
+	items.add_theme_constant_override("separation", 7)
+	dialog.add_child(items)
+	origin.add_child(dialog)
+	_add_control_option(items, loc.t(&"SET_SHOW_PROMPTS"), gs.user_show_prompts, func(value: bool) -> void:
+		gs.user_show_prompts = value
+		gs.save_settings()
+	)
+	_add_range_option(items, loc.t(&"SET_SUBTITLE_SIZE"), 14.0, 26.0, 1.0, gs.user_subtitle_size, func(value: float) -> void:
+		gs.user_subtitle_size = int(value)
+		gs.save_settings()
+	)
+	_add_range_option(items, loc.t(&"SET_SUBTITLE_BG"), 0.0, 1.0, 0.05, gs.user_subtitle_bg, func(value: float) -> void:
+		gs.user_subtitle_bg = value
+		gs.save_settings()
+	)
+	_add_control_option(items, loc.t(&"SET_SFX_CAPTIONS"), gs.user_sfx_captions, func(value: bool) -> void:
+		gs.user_sfx_captions = value
+		gs.save_settings()
+	)
+	dialog.close_requested.connect(dialog.queue_free)
+	dialog.confirmed.connect(dialog.queue_free)
+	dialog.popup_centered()
 
 
 static func mount_controls_button(holder: Control) -> void:

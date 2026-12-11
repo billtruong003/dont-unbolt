@@ -67,6 +67,10 @@ var user_reduce_flashing: bool = false
 var user_fullscreen: bool = true
 var user_frame_cap: int = 0
 var user_vsync: bool = true
+var user_show_prompts: bool = true
+var user_subtitle_size: int = 16
+var user_subtitle_bg: float = 0.86
+var user_sfx_captions: bool = false
 var user_shake_enabled: bool = true
 var user_lang: StringName = &"vi"
 var shifts_played: int = 0
@@ -493,6 +497,10 @@ func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", user_fullscreen)
 	cfg.set_value("video", "frame_cap", user_frame_cap)
 	cfg.set_value("video", "vsync", user_vsync)
+	cfg.set_value("accessibility", "prompts", user_show_prompts)
+	cfg.set_value("accessibility", "subtitle_size", user_subtitle_size)
+	cfg.set_value("accessibility", "subtitle_background", user_subtitle_bg)
+	cfg.set_value("accessibility", "sfx_captions", user_sfx_captions)
 	cfg.set_value("settings", "shake", user_shake_enabled)
 	cfg.set_value("settings", "lang", String(user_lang))
 	cfg.set_value("settings", "difficulty", String(difficulty))
@@ -523,6 +531,10 @@ func load_settings() -> void:
 		user_fullscreen = bool(cfg.get_value("video", "fullscreen", true))
 		user_frame_cap = int(cfg.get_value("video", "frame_cap", 0))
 		user_vsync = bool(cfg.get_value("video", "vsync", true))
+		user_show_prompts = bool(cfg.get_value("accessibility", "prompts", true))
+		user_subtitle_size = clampi(int(cfg.get_value("accessibility", "subtitle_size", 16)), 14, 26)
+		user_subtitle_bg = clampf(float(cfg.get_value("accessibility", "subtitle_background", 0.86)), 0.0, 1.0)
+		user_sfx_captions = bool(cfg.get_value("accessibility", "sfx_captions", false))
 		user_shake_enabled = bool(cfg.get_value("settings", "shake", true))
 		var saved_lang := StringName(str(cfg.get_value("settings", "lang", "vi")))
 		user_lang = &"en" if saved_lang == &"en" else &"vi"

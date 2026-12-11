@@ -17,6 +17,19 @@ const LEGACY_PROMPT_KEYS := {
 }
 
 const STRINGS := {
+	&"SET_ACCESSIBILITY": {&"vi": "TRỢ NĂNG", &"en": "ACCESSIBILITY"},
+	&"SET_SHOW_PROMPTS": {&"vi": "Hiện lời nhắc tương tác", &"en": "Show interaction prompts"},
+	&"SET_SUBTITLE_SIZE": {&"vi": "Cỡ chữ phụ đề", &"en": "Subtitle size"},
+	&"SET_SUBTITLE_BG": {&"vi": "Độ đậm nền phụ đề", &"en": "Subtitle background opacity"},
+	&"SET_SFX_CAPTIONS": {&"vi": "Hiện phụ đề âm thanh", &"en": "Show sound captions"},
+	&"SFX_CAPTION_KNOCK": {&"vi": "Có tiếng gõ cửa", &"en": "Knocking at the door"},
+	&"SFX_CAPTION_PHONE": {&"vi": "Điện thoại reo", &"en": "Phone rings"},
+	&"SFX_CAPTION_BREAKER": {&"vi": "Cầu dao kêu rụp", &"en": "Breaker clunks"},
+	&"SFX_CAPTION_INCENSE": {&"vi": "Tiếng mõ gỗ", &"en": "Wooden clapper sounds"},
+	&"SFX_CAPTION_CREAK": {&"vi": "Cửa sắt kéo két", &"en": "Iron door creaks"},
+	&"SFX_CAPTION_PUDDLE": {&"vi": "Nước sủi bọt", &"en": "Water bubbling"},
+	&"SFX_CAPTION_STATIC": {&"vi": "Màn hình xì nhiễu", &"en": "CRT static"},
+	&"SFX_CAPTION_STEPS": {&"vi": "Tiếng bước chân bì bõm", &"en": "Wet footsteps"},
 	&"SET_VIDEO": {&"vi": "HÌNH ẢNH VÀ MÀN HÌNH", &"en": "GRAPHICS AND DISPLAY"},
 	&"SET_FOV": {&"vi": "Góc nhìn", &"en": "Field of view"},
 	&"SET_PSX_STRENGTH": {&"vi": "Cường độ hiệu ứng PSX", &"en": "PSX effect intensity"},

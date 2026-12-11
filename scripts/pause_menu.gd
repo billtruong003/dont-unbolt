@@ -26,6 +26,7 @@ func _ready() -> void:
 	_build_pause_sliders()
 	MainMenu.mount_controls_button(_holder)
 	MainMenu.mount_video_button(_holder)
+	MainMenu.mount_accessibility_button(_holder)
 	_canvas.draw.connect(_draw_pause_retro)
 
 	%BtnResume.pressed.connect(_resume)

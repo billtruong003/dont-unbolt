@@ -1,5 +1,7 @@
 extends Node
 
+signal sound_played(clip_id: StringName)
+
 const THREAT_CUES := {&"breaker": &"breaker_clunk", &"incense": &"wooden_moktak", &"intrusion": &"iron_door_creak"}
 
 const SAMPLE_RATE: int = 22050
@@ -362,6 +364,7 @@ func play_threat_cue(threat: StringName) -> void:
 
 
 func play_sfx_varied(clip_id: StringName, vol_db: float = 0.0, pitch_min: float = 0.88, pitch_max: float = 1.12) -> float:
+	sound_played.emit(clip_id)
 	var chosen_pitch: float = 1.0 if absf(pitch_max - pitch_min) < 0.001 else _rng.randf_range(pitch_min, pitch_max)
 	last_pitch_played = chosen_pitch
 	if DisplayServer.get_name() == "headless":
@@ -430,6 +433,7 @@ func _spawn_bus_layer(cid: StringName, bus_name: StringName, db: float, pitch: f
 
 
 func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0, pitch_jitter: float = 0.06) -> void:
+	sound_played.emit(clip_id)
 	if DisplayServer.get_name() == "headless":
 		return
 	if world_audio_root == null or not is_instance_valid(world_audio_root) or not world_audio_root.is_inside_tree():
