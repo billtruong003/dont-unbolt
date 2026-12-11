@@ -1534,6 +1534,8 @@
   "T-P13-06": {
    "attempts": 0,
    "base": "c722859548dc3c21c2cf98777d335d9fa66bac11",
+   "commit": "017e3825d9ef803f22078f979d839a5941c592ff",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -1546,8 +1548,14 @@
      "at": "2026-12-12T02:24:32",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-12T02:24:34",
+     "commit": "017e3825d9ef803f22078f979d839a5941c592ff",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-12T02:24:34",
    "last_check": {
     "at": "2026-12-12T02:24:32",
     "dir": "harness/logs/T-P13-06/1",
@@ -1558,7 +1566,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-12T02:19:51",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P2-01": {
    "attempts": 0,
