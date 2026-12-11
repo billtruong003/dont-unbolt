@@ -34,6 +34,7 @@ var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
 var incense_sticks: int = INCENSE_STICKS_PER_BUNDLE
 var spare_fuses: int = 0
+var last_door_sabotage: StringName = &""
 
 var unlocked_lore: Array[StringName] = []
 var muddy_log_found: bool = false
@@ -143,6 +144,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	neg_coord_hits = 0
 	incense_sticks = INCENSE_STICKS_PER_BUNDLE
 	spare_fuses = 0
+	last_door_sabotage = &""
 	unlocked_lore = [&"LORE_DIARY_0"]
 	muddy_log_found = false
 	real_residents_helped = 0

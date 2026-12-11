@@ -350,13 +350,26 @@ func set_door_open(open_state: bool) -> void:
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.door_choices_changed.emit(false, "", "")
-		if _social != null:
+		if not was_real:
+			_resolve_mimic_entry(data, npc)
+		elif _social != null:
 			var left_supplies: bool = was_real and npc != null and _receive_resident_supply(npc.reward_id)
 			_social.resolve_decision(data, true, null if left_supplies else _dm)
 		if was_real and is_inside_tree() and _npc_actor != null and DisplayServer.get_name() != "headless":
 			_play_real_visitor_greeting_and_leave(seq, npc)
 		elif _npc_actor != null:
 			_npc_actor.hide_npc()
+
+
+func _resolve_mimic_entry(case_data: Dictionary, npc: NpcProfile) -> void:
+	var gs := get_node_or_null("/root/GameState") as GameStateScript
+	if gs != null and _dm != null:
+		gs.last_door_sabotage = _dm.sabotage_from_mimic(StringName(case_data.get("mimic_type", &"")))
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.door_decision_made.emit(true, false, npc.npc_id if npc != null else &"")
+		eb.jumpscare_requested.emit(&"mimic", false)
+	set_door_open(false)
 
 
 func _receive_resident_supply(reward: StringName) -> bool:

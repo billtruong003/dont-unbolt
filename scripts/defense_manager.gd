@@ -148,6 +148,27 @@ func trip_dp(dp_id: StringName) -> void:
 		_emit_state(&"dp2", false, 0.0)
 
 
+func sabotage_from_mimic(mimic_type: StringName) -> StringName:
+	var tea := get_node_or_null("../TeaCigaretteController") as TeaCigaretteController
+	if mimic_type == &"wrong_evidence" and tea != null and tea.tea_cups > 0:
+		tea.spill_half_tea()
+		return &"tea"
+	if dp2_on and (mimic_type != &"ch2_phantom" or not dp1_on):
+		trip_dp(&"dp2")
+		return &"dp2"
+	if dp1_on:
+		trip_dp(&"dp1")
+		return &"dp1"
+	if tea != null and tea.tea_cups > 0:
+		tea.spill_half_tea()
+		return &"tea"
+	var gs := get_node_or_null("/root/GameState") as GameStateScript
+	if gs != null and gs.take_incense_stick():
+		_emit_state(&"dp2", false, 0.0)
+		return &"incense_stock"
+	return &""
+
+
 func _emit_state(dp_id: StringName, is_on: bool, durability: float) -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:

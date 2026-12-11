@@ -5,6 +5,8 @@ const MAX_SIMULTANEOUS_EVENTS: int = 2
 const JUMPSCARE_LOCK_SEC: float = 10.0
 const MICRO_SCARE_MIN_GAP_SEC: float = 65.0
 const FIRST_VISITOR_DELAY_SEC: float = 90.0
+const MIMIC_RETURN_CHANCE: float = 0.35
+const MIMIC_RETURN_DELAY_SEC: float = 95.0
 const SHADOW_MODEL_PATH := "res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb"
 
 var knock_cooldown: float = FIRST_VISITOR_DELAY_SEC
@@ -38,6 +40,9 @@ var _micro_scare_cooldown: float = 35.0
 var _dead_phone_window: float = 0.0
 var _player_in_hallway: bool = false
 var _last_endless_drift_hour: int = 4
+var _returning_mimic_id: StringName = &""
+var _returning_mimic_due_sec: float = 0.0
+var _return_rng := RandomNumberGenerator.new()
 
 
 func bind_refs(ftue: FtuePhone, radar: RadarController, door: DoorController, social: SocialDeduction, dm: DefenseManager) -> void:
@@ -60,10 +65,13 @@ func bind_scare_refs(world_root: Node, player: PlayerController, drowned: Drowne
 func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
+		eb.shift_started.connect(func(_m: StringName, seed_value: int) -> void:
 			knock_cooldown = FIRST_VISITOR_DELAY_SEC
 			pending_visitor = false
 			_return_ambush_timer = -1.0
+			_return_rng.seed = seed_value ^ 13003
+			_returning_mimic_id = &""
+			_returning_mimic_due_sec = 0.0
 			triggered_micro_scares.clear()
 			triggered_near_misses.clear()
 			triggered_act_peaks.clear()
@@ -85,9 +93,11 @@ func _ready() -> void:
 			if _ftue != null:
 				_ftue.notify_radar(ch, cl)
 		)
-		eb.door_decision_made.connect(func(opened: bool, was_real: bool, _id: StringName) -> void:
+		eb.door_decision_made.connect(func(opened: bool, was_real: bool, npc_id: StringName) -> void:
 			var gs_b := get_node_or_null("/root/GameState")
 			_breathing_timer = 26.0 if (gs_b != null and gs_b.difficulty == &"easy") else 20.0
+			if not opened and was_real and gs_b != null and gs_b.shift_active:
+				_schedule_mimic_return(npc_id, gs_b.elapsed_real_sec)
 			if _ftue != null:
 				_ftue.notify_door_opened(opened, was_real)
 		)
@@ -521,5 +531,37 @@ func is_inside_valid_light(l: OmniLight3D) -> bool:
 func _spawn_door_knock(gs: Node) -> void:
 	if _social == null or _door == null or _dm == null:
 		return
-	var c := _social.generate_case(gs.in_game_hours, _dm.dp1_on, _dm.dp2_on, not _dm.dp2_on)
+	var c := _take_returning_mimic(gs.elapsed_real_sec)
+	if c.is_empty():
+		c = _social.generate_case(gs.in_game_hours, _dm.dp1_on, _dm.dp2_on, not _dm.dp2_on)
 	_door.present_case(c)
+
+
+func _schedule_mimic_return(npc_id: StringName, elapsed_sec: float) -> void:
+	if npc_id.is_empty() or not _returning_mimic_id.is_empty() or _return_rng.randf() >= MIMIC_RETURN_CHANCE:
+		return
+	_returning_mimic_id = npc_id
+	_returning_mimic_due_sec = elapsed_sec + MIMIC_RETURN_DELAY_SEC
+
+
+func _take_returning_mimic(elapsed_sec: float) -> Dictionary:
+	if _returning_mimic_id.is_empty() or elapsed_sec < _returning_mimic_due_sec:
+		return {}
+	var npc_id: StringName = _returning_mimic_id
+	_returning_mimic_id = &""
+	for profile: NpcProfile in _social.npcs:
+		if profile.npc_id != npc_id:
+			continue
+		var loc: Node = get_node_or_null("/root/Loc")
+		var lines: PackedStringArray = profile.get_dialogues_localized(loc != null and bool(loc.is_en()))
+		return {
+			"npc": profile,
+			"dialogue_override": lines[0] if not lines.is_empty() else profile.dialogue,
+			"is_real": false,
+			"mimic_type": &"doppelganger",
+			"fast_knock": false,
+			"evidence_ok": true,
+			"doppelganger": true,
+			"rule_violated": false,
+		}
+	return {}
