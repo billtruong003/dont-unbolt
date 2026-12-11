@@ -79,6 +79,12 @@ func _ready() -> void:
 		)
 
 	_hovered_btn = %BtnStandard
+	var input_device := get_node_or_null("/root/InputDeviceManager")
+	if input_device != null:
+		input_device.device_changed.connect(func(using_pad: bool) -> void:
+			if using_pad and get_viewport().gui_get_focus_owner() == null:
+				_hovered_btn.grab_focus()
+		)
 	_build_sketch_sliders()
 	_sketch_canvas.draw.connect(_draw_menu_sketches)
 
@@ -313,6 +319,8 @@ func open_settings(open_flag: bool) -> void:
 	_cover_box.visible = not open_flag
 	_settings_box.visible = open_flag
 	_hovered_btn = %BtnBackCover if open_flag else %BtnStandard
+	if DisplayServer.get_name() != "headless":
+		_hovered_btn.grab_focus()
 	_play_scribble_sfx()
 	_refresh_texts()
 	_sketch_canvas.queue_redraw()
@@ -351,6 +359,7 @@ func _build_sketch_sliders() -> void:
 		row.add_child(lbl)
 		var track := Control.new()
 		track.custom_minimum_size = Vector2(360.0, 26.0)
+		track.focus_mode = Control.FOCUS_ALL
 		track.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		row.add_child(track)
 		_settings_box.add_child(row)
@@ -360,16 +369,24 @@ func _build_sketch_sliders() -> void:
 		var s_idx := idx
 		track.mouse_entered.connect(func() -> void: _sliders[s_idx]["hot"] = true; track.queue_redraw())
 		track.mouse_exited.connect(func() -> void: _sliders[s_idx]["hot"] = false; track.queue_redraw())
+		track.focus_entered.connect(track.queue_redraw)
+		track.focus_exited.connect(track.queue_redraw)
 		track.gui_input.connect(func(ev: InputEvent) -> void: _on_slider_input(s_idx, ev))
 		track.draw.connect(func() -> void:
 			var e: Dictionary = _sliders[s_idx]
 			var ratio := (float(e["val"]) - float(e["min"])) / maxf(0.001, float(e["max"]) - float(e["min"]))
-			SketchUi.draw_sketch_slider(track, Rect2(Vector2.ZERO, track.size), ratio, _boil_frame, bool(e["hot"]) or _dragging_slider == s_idx)
+			SketchUi.draw_sketch_slider(track, Rect2(Vector2.ZERO, track.size), ratio, _boil_frame, track.has_focus() or bool(e["hot"]) or _dragging_slider == s_idx)
 		)
 
 
 func _on_slider_input(idx: int, ev: InputEvent) -> void:
 	var track := _sliders[idx]["track"] as Control
+	if ev.is_action_pressed(&"ui_left") or ev.is_action_pressed(&"ui_right"):
+		var values: Dictionary = _sliders[idx]
+		var fraction: float = inverse_lerp(float(values["min"]), float(values["max"]), float(values["val"]))
+		_set_slider_from_x(idx, fraction + (0.05 if ev.is_action_pressed(&"ui_right") else -0.05))
+		track.accept_event()
+		return
 	if ev is InputEventMouseButton:
 		var mb := ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:

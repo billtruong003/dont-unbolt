@@ -9,6 +9,7 @@ extends Control
 var voice_box: VisualVoiceBox = null
 var wristwatch: WristwatchOverlay = null
 var visitor_slip: VisitorSlipUi = null
+var _keycap_prompt: KeycapPromptUi = null
 var cold_open_active: bool = false
 
 var _dm: DefenseManager = null
@@ -51,6 +52,14 @@ func _ready() -> void:
 	SketchUi.style_retro_label(_vhs_objective, 15, Color(0.93, 0.90, 0.80, 0.95), 4)
 	SketchUi.style_retro_label(_prompt_label, 15, Color(0.97, 0.91, 0.76, 0.98), 5)
 	SketchUi.style_retro_label(_micro_hint, 12, Color(0.80, 0.77, 0.69, 0.65), 3)
+	_keycap_prompt = KeycapPromptUi.new()
+	add_child(_keycap_prompt)
+	_keycap_prompt.set_anchors_preset(Control.PRESET_CENTER)
+	_keycap_prompt.offset_left = -290.0
+	_keycap_prompt.offset_right = 290.0
+	_keycap_prompt.offset_top = 20.0
+	_keycap_prompt.offset_bottom = 50.0
+	_keycap_prompt.visible = false
 
 	voice_box = VisualVoiceBox.new()
 	voice_box.name = "VisualVoiceBox"
@@ -154,8 +163,13 @@ func _find_player_watch() -> Watch3DController:
 func _input(event: InputEvent) -> void:
 	if is_inside_tree() and get_tree().paused:
 		return
-	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_TAB and not (event as InputEventKey).echo:
-		var pressed: bool = (event as InputEventKey).pressed
+	if event.is_action_pressed(&"watch_view") or event.is_action_released(&"watch_view"):
+		if event.device == -77:
+			return
+		var pressed: bool = event.is_pressed()
+		var devices := get_node_or_null("/root/InputDeviceManager")
+		if devices != null and devices.has_method("request_watch"):
+			pressed = devices.request_watch(pressed)
 		var w3d := _find_player_watch()
 		if w3d != null and not cold_open_active:
 			w3d.set_peek_held(pressed)
@@ -197,13 +211,16 @@ func set_interact_prompt(text: String, progress: float) -> void:
 		_has_target = false
 		_hold_progress = 0.0
 		_prompt_label.visible = false
+		_keycap_prompt.visible = false
 		if _reticle_canvas != null:
 			_reticle_canvas.queue_redraw()
 		return
 	_has_target = not text.is_empty()
 	_hold_progress = clampf(progress, 0.0, 1.0)
 	_prompt_label.text = _localized_prompt(text)
-	_prompt_label.visible = _has_target
+	_prompt_label.visible = false
+	_keycap_prompt.set_prompt(_prompt_label.text)
+	_keycap_prompt.visible = _has_target
 	if _reticle_canvas != null:
 		_reticle_canvas.queue_redraw()
 

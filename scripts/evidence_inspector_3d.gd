@@ -263,6 +263,12 @@ func _apply_pivot_transform() -> void:
 func _process(delta: float) -> void:
 	if not is_open:
 		return
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if devices != null and devices.is_gamepad:
+		var aim: Vector2 = devices.aim_axis()
+		if not aim.is_zero_approx():
+			rotate_by(aim.x * delta * 320.0, aim.y * delta * 320.0)
+			return
 	if not _dragging:
 		rot_yaw += delta * 0.32
 		_apply_pivot_transform()
@@ -274,6 +280,14 @@ func _input(event: InputEvent) -> void:
 	if PlayerController.is_back_input(event):
 		close_inspector()
 		get_viewport().set_input_as_handled()
+		return
+	if event is InputEventJoypadButton and event.is_pressed():
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			step_browse(-1 if event.is_action_pressed("ui_left") else 1)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			zoom_by(-0.05 if event.is_action_pressed("ui_up") else 0.05)
+			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton

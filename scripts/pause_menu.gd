@@ -81,12 +81,20 @@ func _build_pause_sliders() -> void:
 		row.add_child(lbl)
 		var track := Control.new()
 		track.custom_minimum_size = Vector2(320.0, 22.0)
+		track.focus_mode = Control.FOCUS_ALL
 		row.add_child(track)
 		_holder.add_child(row)
 		_sliders.append({"key": d[0], "min": float(d[1]), "max": float(d[2]), "val": float(d[3]), "id": str(d[4]), "lbl": lbl, "track": track})
 		var s_idx := idx
+		track.focus_entered.connect(track.queue_redraw)
+		track.focus_exited.connect(track.queue_redraw)
 		track.gui_input.connect(func(ev: InputEvent) -> void:
-			if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
+			if ev.is_action_pressed(&"ui_left") or ev.is_action_pressed(&"ui_right"):
+				var values: Dictionary = _sliders[s_idx]
+				var fraction: float = inverse_lerp(float(values["min"]), float(values["max"]), float(values["val"]))
+				_apply_slider(s_idx, fraction + (0.05 if ev.is_action_pressed(&"ui_right") else -0.05))
+				track.accept_event()
+			elif ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 				_dragging_idx = s_idx if (ev as InputEventMouseButton).pressed else -1
 				if (ev as InputEventMouseButton).pressed:
 					_apply_slider(s_idx, (ev as InputEventMouseButton).position.x / maxf(1.0, track.size.x))
@@ -96,7 +104,7 @@ func _build_pause_sliders() -> void:
 		track.draw.connect(func() -> void:
 			var e: Dictionary = _sliders[s_idx]
 			var r := (float(e["val"]) - float(e["min"])) / maxf(0.001, float(e["max"]) - float(e["min"]))
-			SketchUi.draw_sketch_slider(track, Rect2(Vector2.ZERO, track.size), r, _boil_frame, _dragging_idx == s_idx)
+			SketchUi.draw_sketch_slider(track, Rect2(Vector2.ZERO, track.size), r, _boil_frame, track.has_focus() or _dragging_idx == s_idx)
 		)
 
 
