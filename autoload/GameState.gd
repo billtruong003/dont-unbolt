@@ -276,7 +276,8 @@ func try_show_first_hint(hint_id: StringName, vi_msg: String, en_msg: String) ->
 	var loc := get_node_or_null("/root/Loc")
 	if eb != null:
 		var txt: String = str(loc.tr_pair(vi_msg, en_msg)) if loc != null else vi_msg
-		eb.voice_requested.emit("Bảo Vệ", txt, 1, &"blip_guard", 5.5)
+		var spk: String = str(loc.t(&"SPEAKER_GUARD")) if loc != null else "Guard"
+		eb.voice_requested.emit(spk, txt, 1, &"blip_guard", 5.5)
 	return true
 
 

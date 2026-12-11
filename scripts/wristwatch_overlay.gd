@@ -22,7 +22,14 @@ func _ready() -> void:
 	_header_label.size = Vector2(144.0, 18.0)
 	_header_label.add_theme_font_size_override("font_size", 11)
 	_header_label.add_theme_color_override("font_color", Color(0.06, 0.16, 0.13, 0.92))
-	_header_label.text = "CA ĐÊM · T6      ((•))"
+	var loc := get_node_or_null("/root/Loc")
+	_header_label.text = str(loc.t(&"WATCH_HEADER")) if loc != null else "NIGHT · FRI     ((•))"
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("locale_changed"):
+		eb.locale_changed.connect(func(_l: StringName) -> void:
+			if is_instance_valid(_header_label) and loc != null:
+				_header_label.text = str(loc.t(&"WATCH_HEADER"))
+		)
 	add_child(_header_label)
 
 	_ghost_label = Label.new()

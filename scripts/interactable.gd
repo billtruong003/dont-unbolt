@@ -6,7 +6,7 @@ signal interact_started(actor: Node)
 signal interact_progressed(ratio: float)
 signal interact_canceled()
 
-@export var prompt_text: String = "[E] Tương tác"
+@export var prompt_text: String = "[E] Interact"
 @export var hold_duration: float = 0.0
 @export var enabled: bool = true
 @export var decay_on_cancel: bool = false

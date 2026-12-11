@@ -182,7 +182,7 @@ func _sync_lamp_light() -> void:
 	if _desk_lamp_light != null:
 		_desk_lamp_light.visible = lamp_on and power_available
 	if _lamp_interact != null:
-		_lamp_interact.prompt_text = "[E] Tắt Đèn Bàn Xanh" if (lamp_on and power_available) else "[E] Bật Đèn Bàn Xanh"
+		_lamp_interact.prompt_text = _t(&"DESK_LAMP_OFF") if (lamp_on and power_available) else _t(&"DESK_LAMP_ON")
 
 
 func set_phone_off_hook(off_hook: bool) -> void:
@@ -205,11 +205,11 @@ func _refresh_thermos_prompt() -> void:
 		return
 	var on_desk := _thermos == null or _thermos.visible
 	if not on_desk:
-		_thermos_interact.prompt_text = "[E] Đặt Phích Rạng Đông Lên Bàn (%d/%d)" % [_last_cups, _last_max_cups]
+		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_PLACE") % [_last_cups, _last_max_cups]
 	elif _last_cups < _last_max_cups:
-		_thermos_interact.prompt_text = "[E] Xách Phích Rạng Đông Đi Hứng Nước (%d/%d)" % [_last_cups, _last_max_cups]
+		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_CARRY") % [_last_cups, _last_max_cups]
 	else:
-		_thermos_interact.prompt_text = "[E] Rót Uống Trà Từ Phích (2/2)"
+		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_POUR")
 
 
 func set_bonus_coffee_visible(vis: bool) -> void:
@@ -251,9 +251,9 @@ func set_tea_cups(cups: int, max_cups: int) -> void:
 			_tea_liquid.scale.y = 1.0 if cups >= 2 else 0.55
 	if _tea_interact != null:
 		if cups > 0:
-			_tea_interact.prompt_text = "[E] Uống Trà Đá (%d/%d)" % [cups, max_cups]
+			_tea_interact.prompt_text = _t(&"DESK_TEA_DRINK") % [cups, max_cups]
 		else:
-			_tea_interact.prompt_text = "[E] Xách Phích Rạng Đông Đi Hứng Nước"
+			_tea_interact.prompt_text = _t(&"DESK_TEA_REFILL")
 	_refresh_thermos_prompt()
 
 
@@ -262,9 +262,14 @@ func set_cigarettes_left(left: int) -> void:
 		_cigs[i].visible = i < left
 	if _cig_interact != null:
 		if left > 0:
-			_cig_interact.prompt_text = "[E] Đốt Điếu Thuốc Con Ngựa (%d/3)" % left
+			_cig_interact.prompt_text = _t(&"DESK_CIG_SMOKE") % left
 		else:
-			_cig_interact.prompt_text = "[E] Bao Thuốc Đã Cạn (0/3)"
+			_cig_interact.prompt_text = _t(&"DESK_CIG_EMPTY")
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)
 
 
 func set_blood_stain_visible(vis: bool) -> void:

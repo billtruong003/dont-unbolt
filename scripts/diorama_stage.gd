@@ -1,11 +1,11 @@
 class_name DioramaStage
 extends Node3D
 
-const OSD_NAMES := {
-	1: "CAM-01 [CỔNG NHÀ XE]",
-	2: "CAM-02 [HÀNH LANG TRỰC]",
-	3: "CAM-03 [SÂN PHƠI LẦU 3]",
-	4: "CAM-04 [MIẾU THỜ CẦU THANG]",
+const OSD_KEYS := {
+	1: &"CAM_OSD_1",
+	2: &"CAM_OSD_2",
+	3: &"CAM_OSD_3",
+	4: &"CAM_OSD_4",
 }
 
 @onready var _sub_viewport: SubViewport = get_node_or_null("SubViewport")
@@ -54,7 +54,7 @@ func _build_cctv_osd() -> void:
 	_osd_cam_lbl.add_theme_font_size_override("font_size", 14)
 	_osd_cam_lbl.add_theme_color_override("font_color", Color(0.92, 0.96, 0.90, 0.92))
 	_osd_cam_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.95))
-	_osd_cam_lbl.text = "CAM-01 [CỔNG NHÀ XE]"
+	_osd_cam_lbl.text = _t(&"CAM_OSD_1")
 	layer.add_child(_osd_cam_lbl)
 
 	_osd_time_lbl = Label.new()
@@ -81,10 +81,11 @@ func _process(delta: float) -> void:
 		_drying_rack.rotation.z = sin(_anim_t * 1.35) * 0.022
 	if _osd_cam_lbl != null and _osd_time_lbl != null:
 		if _neg_subliminal > 0.35:
-			_osd_cam_lbl.text = "⚠ TỌA ĐỘ ÂM [-%02d.%d]" % [int(_anim_t * 13.0) % 99, int(_anim_t * 70.0) % 10]
-			_osd_time_lbl.text = "ERR // TÍN HIỆU DỊ THƯỜNG"
+			_osd_cam_lbl.text = _t(&"CAM_OSD_ANOMALY_LBL") % [int(_anim_t * 13.0) % 99, int(_anim_t * 70.0) % 10]
+			_osd_time_lbl.text = _t(&"CAM_OSD_ANOMALY_ERR")
 		else:
-			_osd_cam_lbl.text = str(OSD_NAMES.get(_active_channel, "CAM-0%d" % _active_channel))
+			var k: StringName = OSD_KEYS.get(_active_channel, &"")
+			_osd_cam_lbl.text = _t(k) if not k.is_empty() else ("CAM-0%d" % _active_channel)
 			var gs := get_node_or_null("/root/GameState")
 			var clk: String = gs.get_formatted_clock() if gs != null else "12:00 AM"
 			var rec_dot := "●" if int(_anim_t * 2.0) % 2 == 0 else "○"
@@ -262,3 +263,8 @@ func _sync_camera() -> void:
 	var marker: Node3D = _channel_markers.get(_active_channel, null)
 	if marker != null:
 		_cam.global_transform = marker.global_transform
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

@@ -359,4 +359,124 @@ const STRINGS := {
 		&"vi": "VỀ BĂNG CHÍNH",
 		&"en": "RETURN TO MAIN TAPE",
 	},
+	&"SPEAKER_GUARD": {
+		&"vi": "Bảo Vệ",
+		&"en": "Guard",
+	},
+	&"DESK_LAMP_OFF": {
+		&"vi": "[E] Tắt Đèn Bàn Xanh",
+		&"en": "[E] Turn Off Desk Lamp",
+	},
+	&"DESK_LAMP_ON": {
+		&"vi": "[E] Bật Đèn Bàn Xanh",
+		&"en": "[E] Turn On Desk Lamp",
+	},
+	&"DESK_THERMOS_PLACE": {
+		&"vi": "[E] Đặt Phích Rạng Đông Lên Bàn (%d/%d)",
+		&"en": "[E] Place Thermos on Desk (%d/%d)",
+	},
+	&"DESK_THERMOS_CARRY": {
+		&"vi": "[E] Xách Phích Rạng Đông Đi Hứng Nước (%d/%d)",
+		&"en": "[E] Carry Thermos for Water (%d/%d)",
+	},
+	&"DESK_THERMOS_POUR": {
+		&"vi": "[E] Rót Uống Trà Từ Phích (2/2)",
+		&"en": "[E] Pour Iced Tea from Thermos (2/2)",
+	},
+	&"DESK_TEA_DRINK": {
+		&"vi": "[E] Uống Trà Đá (%d/%d)",
+		&"en": "[E] Drink Iced Tea (%d/%d)",
+	},
+	&"DESK_TEA_REFILL": {
+		&"vi": "[E] Xách Phích Rạng Đông Đi Hứng Nước",
+		&"en": "[E] Carry Thermos to Water Cooler",
+	},
+	&"DESK_CIG_SMOKE": {
+		&"vi": "[E] Đốt Điếu Thuốc Con Ngựa (%d/3)",
+		&"en": "[E] Light Cigarette (%d/3)",
+	},
+	&"DESK_CIG_EMPTY": {
+		&"vi": "[E] Bao Thuốc Đã Cạn (0/3)",
+		&"en": "[E] Cigarette Pack Empty (0/3)",
+	},
+	&"CAM_OSD_1": {
+		&"vi": "CAM-01 [CỔNG NHÀ XE]",
+		&"en": "CAM-01 [GARAGE GATE]",
+	},
+	&"CAM_OSD_2": {
+		&"vi": "CAM-02 [HÀNH LANG TRỰC]",
+		&"en": "CAM-02 [GUARD CORRIDOR]",
+	},
+	&"CAM_OSD_3": {
+		&"vi": "CAM-03 [SÂN PHƠI LẦU 3]",
+		&"en": "CAM-03 [3F DRYING YARD]",
+	},
+	&"CAM_OSD_4": {
+		&"vi": "CAM-04 [MIẾU THỜ CẦU THANG]",
+		&"en": "CAM-04 [STAIRWELL SHRINE]",
+	},
+	&"CAM_OSD_ANOMALY_LBL": {
+		&"vi": "⚠ TỌA ĐỘ ÂM [-%02d.%d]",
+		&"en": "⚠ NEG-COORD [-%02d.%d]",
+	},
+	&"CAM_OSD_ANOMALY_ERR": {
+		&"vi": "ERR // TÍN HIỆU DỊ THƯỜNG",
+		&"en": "ERR // ABNORMAL SIGNAL",
+	},
+	&"DROWNED_SHrine_OUT": {
+		&"vi": "Bát hương cầu thang tắt lạnh rồi... Nước đen dưới hầm B1 đang trào lên giữa hành lang, nhớ rọi đèn pin ép nó lặn xuống!",
+		&"en": "The stairwell incense went cold... Black water from Basement B1 is seeping into the hall — shine your flashlight to drive it back!",
+	},
+	&"DROWNED_PINNED": {
+		&"vi": "Chùm đèn pin đốt làm đôi tay dưới vũng nước đen thụt xuống gạch rồi — tranh thủ chạy qua thắp lại nhang!",
+		&"en": "The flashlight beam forced the hands back under the tiles — hurry and relight the incense!",
+	},
+	&"DROWNED_BOOTH_SEEP": {
+		&"vi": "Nước đen từ tầng hầm đã rỉ tràn qua gầm cửa sắt vào phòng trực rồi! Phải ra châm lại bát hương cầu thang ngay!",
+		&"en": "Black basement water is seeping under the iron door into the booth! Go relight the stairwell incense now!",
+	},
+	&"DROWNED_BEHIND": {
+		&"vi": "Đèn pin chập chờn — hơi lạnh sát gáy rồi, QUAY LẠI RỌI ĐÈN NGAY!",
+		&"en": "Flashlight's flickering — freezing breath behind my neck! TURN AROUND AND SHINE THE LIGHT!",
+	},
+	&"DROWNED_MIRROR_REPEL": {
+		&"vi": "Chùm đèn pin phản chiếu qua gương cầu lồi làm bóng đen chói mắt lùi tít ra xa rồi!",
+		&"en": "The convex mirror bounced the beam straight into it — the shadow recoiled down the hall!",
+	},
+	&"DROWNED_VANISH": {
+		&"vi": "Nó rít lên tan mất rồi! Tranh thủ làm cho xong rồi rút về phòng ngay!",
+		&"en": "It shrieked and dissolved! Finish up and get back inside the booth!",
+	},
+	&"JS_FAKE_KNOCK": {
+		&"vi": "Ủa... Nãy rõ ràng có người đứng gõ ngoài lỗ cửa mà sao trống không vậy?! ... Khoan, tiếng thở sau lưng?!",
+		&"en": "Wait... someone was just knocking outside, how is the hall empty?! ... Hold on, breathing behind me?!",
+	},
+	&"JS_CRT_GLITCH": {
+		&"vi": "Á!! Tín hiệu nhiễu phóng thứ gì ra khỏi màn hình vậy?! Đầu óc quay cuồng...",
+		&"en": "Ah!! What just lunged out of that static?! My head is spinning...",
+	},
+	&"JS_SLEEPER_WAKE": {
+		&"vi": "Hộc... Vừa gục ngủ mất nửa tiếng! Tờ giấy quy tắc trên bàn mới rướm máu thêm dòng chữ đỏ kìa!",
+		&"en": "Gasp... I dozed off for half an hour! A fresh red line just bled onto the rules sheet!",
+	},
+	&"JS_DROWNED_CHOKE": {
+		&"vi": "Khụ... Sặc nước bùn lạnh buốt! Rọi đèn pin ép vũng nước lặn xuống rồi thắp lại bát hương cầu thang ngay!",
+		&"en": "Cough... freezing black mud! Drive the puddle back with the flashlight and relight the incense!",
+	},
+	&"DOOR_CHOICE_LINE": {
+		&"vi": "[E] Mở chốt tiếp nhận\n[R] Từ chối",
+		&"en": "[E] Unbolt & Admit\n[R] Turn Away",
+	},
+	&"WATCH_HEADER": {
+		&"vi": "CA ĐÊM · T6      ((•))",
+		&"en": "NIGHT · FRI     ((•))",
+	},
+	&"ARCHIVE_HEADER_FMT": {
+		&"vi": "HỒ SƠ VẬT CHỨNG VỤ ÁN LÔ C  [ %d / %d ]",
+		&"en": "BLOCK C CASE EVIDENCE ARCHIVE  [ %d / %d ]",
+	},
+	&"ARCHIVE_HINT": {
+		&"vi": "• Mỗi ca trực xuất hiện ngẫu nhiên 5 vật chứng mới ngoài hành lang/sảnh/nhà xe/cầu thang.\n• Quét Đèn Pin [F] vào các góc tối để thấy ánh phản quang vàng nhặt lên!",
+		&"en": "• Each shift spawns 5 randomized evidence items across the hall, lobby, garage, and stairwell.\n• Sweep your Flashlight [F] through dark corners to spot the amber glint and collect them!",
+	},
 }

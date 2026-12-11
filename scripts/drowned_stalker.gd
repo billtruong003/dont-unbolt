@@ -129,10 +129,10 @@ func _sync_seal_state(dp2_is_on: bool, silent: bool) -> void:
 		if eb != null:
 			eb.drowned_puddle_state_changed.emit(true, false, false)
 			if not silent:
-				var msg := "Bát hương cầu thang tắt lạnh rồi... Nước đen dưới hầm B1 đang trào lên giữa hành lang, nhớ rọi đèn pin ép nó lặn xuống!"
+				var msg := _t(&"DROWNED_SHrine_OUT")
 				if loc != null:
 					msg = loc.tr_pair(msg, "The stairwell incense died... Black Basement B1 water is bubbling up in the hallway—shine your flashlight on the puddle to force it down!")
-				eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.6)
+				eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.6)
 
 
 func is_puddle_submerged() -> bool:
@@ -169,10 +169,10 @@ func banish_rising_puddle() -> bool:
 	var loc := get_node_or_null("/root/Loc")
 	if eb != null:
 		eb.drowned_puddle_state_changed.emit(true, true, door_seep_active)
-		var msg := "Chùm đèn pin đốt làm đôi tay dưới vũng nước đen thụt xuống gạch rồi — tranh thủ chạy qua thắp lại nhang!"
+		var msg := _t(&"DROWNED_PINNED")
 		if loc != null:
 			msg = loc.tr_pair(msg, "The flashlight beam forced those pale hands back beneath the tiles—sprint past and relight the incense now!")
-		eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P1_STORY, &"blip_guard", 2.9)
+		eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), msg, VisualVoiceBox.P1_STORY, &"blip_guard", 2.9)
 	return true
 
 
@@ -223,10 +223,10 @@ func _process(delta: float) -> void:
 			var loc := get_node_or_null("/root/Loc")
 			if eb_s != null:
 				eb_s.drowned_puddle_state_changed.emit(true, is_puddle_submerged(), true)
-				var smsg := "Nước đen từ tầng hầm đã rỉ tràn qua gầm cửa sắt vào phòng trực rồi! Phải ra châm lại bát hương cầu thang ngay!"
+				var smsg := _t(&"DROWNED_BOOTH_SEEP")
 				if loc != null:
 					smsg = loc.tr_pair(smsg, "Black basement water is oozing right under the iron door into the booth! Take your flashlight and relight the stairwell incense now!")
-				eb_s.voice_requested.emit("Bảo Vệ", smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.8)
+				eb_s.voice_requested.emit(_t(&"SPEAKER_GUARD"), smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.8)
 		if _player_ref != null and is_instance_valid(_player_ref):
 			check_player_puddle_step(_player_ref.global_position)
 	if grace_warning_active:
@@ -340,7 +340,7 @@ func _start_grace_warning() -> void:
 		audio.play_sfx(&"wet_footstep", 2.5)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		eb.voice_requested.emit("Bảo Vệ", "Đèn pin chập chờn — hơi lạnh sát gáy rồi, QUAY LẠI RỌI ĐÈN NGAY!", VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.2)
+		eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), _t(&"DROWNED_BEHIND"), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.2)
 
 
 func accumulate_flashlight(delta: float, is_hitting: bool) -> void:
@@ -403,7 +403,7 @@ func recoil_from_mirror_flash() -> bool:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.drowned_step_changed.emit(step_pos)
-		eb.voice_requested.emit("Bảo Vệ", "Chùm đèn pin phản chiếu qua gương cầu lồi làm bóng đen chói mắt lùi tít ra xa rồi!", VisualVoiceBox.P1_STORY, &"blip_guard", 2.8)
+		eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), _t(&"DROWNED_MIRROR_REPEL"), VisualVoiceBox.P1_STORY, &"blip_guard", 2.8)
 	return true
 
 
@@ -419,7 +419,7 @@ func stun() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.drowned_stunned.emit()
-		eb.voice_requested.emit("Bảo Vệ", "Nó rít lên tan mất rồi! Tranh thủ làm cho xong rồi rút về phòng ngay!", VisualVoiceBox.P1_STORY, &"blip_guard", 2.8)
+		eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), _t(&"DROWNED_VANISH"), VisualVoiceBox.P1_STORY, &"blip_guard", 2.8)
 
 
 func _trigger_swipe() -> void:
@@ -513,3 +513,8 @@ static func apply_mirror_only_layer(node: Node) -> void:
 			mi.layers = 2
 		for c in cur.get_children():
 			stack.append(c)
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

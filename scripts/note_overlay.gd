@@ -133,7 +133,7 @@ func open_rules_note() -> void:
 			var r_txt: String = str(loc.t(r.rule_id)) if (loc != null and LocStoryData.STRINGS.has(r.rule_id)) else r.text
 			parts.append("(%d) %s" % [i + 1, r_txt])
 		var prefix := _tr("Để đọc kỹ tờ giấy ca trước ghim lại: ", "Let's read the pinned shift rules carefully: ")
-		eb.voice_requested.emit("Bảo Vệ", prefix + "  ".join(parts), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.5)
+		eb.voice_requested.emit(_tr("Bảo Vệ", "Guard"), prefix + "  ".join(parts), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.5)
 
 
 func open_discipline_sheet(complain_val: float) -> void:
@@ -188,7 +188,7 @@ func open_discipline_sheet(complain_val: float) -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		var msg := _tr("Sổ trực đang sạch (%d mảnh bí mật hầm B1 đã ghi nhận)." % lore_list.size(), "Logbook is clean (%d Basement B1 clues recorded)." % lore_list.size()) if strikes == 0 else _tr("Đã bị gạch %d/%d dấu đỏ cảnh cáo rồi!" % [strikes, max_strikes], "Marked with %d/%d red warning strikes!" % [strikes, max_strikes])
-		eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
+		eb.voice_requested.emit(_tr("Bảo Vệ", "Guard"), msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 
 
 func open_manual_page(standalone_menu: bool = false) -> void:

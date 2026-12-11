@@ -426,10 +426,10 @@ func _choreo_mimic(vid: StringName, sd: Node, audio: Node) -> bool:
 		var eb := get_node_or_null("/root/EventBus")
 		var loc := get_node_or_null("/root/Loc")
 		if eb != null:
-			var fmsg := "Ủa... Nãy rõ ràng có người đứng gõ ngoài lỗ cửa mà sao trống không vậy?! ... Khoan, tiếng thở sau lưng?!"
+			var fmsg := _t(&"JS_FAKE_KNOCK")
 			if loc != null:
 				fmsg = loc.tr_pair(fmsg, "Wait... Someone was right outside the peephole—why is it empty?! ...Wait, breathing behind me?!")
-			eb.voice_requested.emit("Bảo Vệ", fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.4)
+			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.4)
 		_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.16, 0.12), 3.8, 2.8)
 		if _stage_pivot != null:
 			_stage_pivot.global_position = ambush_pos
@@ -501,10 +501,10 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 		if _player != null:
 			_player.set_mode(&"SEATED")
 		if eb != null:
-			var gmsg := "Á!! Tín hiệu Tọa Độ Âm phóng thứ gì ra khỏi màn hình vậy?! Đầu óc quay cuồng..."
+			var gmsg := _t(&"JS_CRT_GLITCH")
 			if loc != null:
 				gmsg = loc.tr_pair(gmsg, "GAH!! Something just lunged straight out of the Negative Coordinate static! My head is splitting...")
-			eb.voice_requested.emit("Bảo Vệ", gmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
+			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), gmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
 	elif entity_id == &"sleeper":
 		if _social != null:
 			_social.add_sleeper_curse()
@@ -512,12 +512,12 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 			_dm.trip_dp(&"dp1" if _rng.randf() < 0.5 else &"dp2")
 		_spawn_desk_bloodstain()
 		if eb != null:
-			var rtxt: String = str(loc.t(&"RULE_SLEEPER_CURSE")) if loc != null else "Nó đã vào trong lúc mày ngủ. Lượt gõ cửa tiếp theo CHẮC CHẮN LÀ GIẢ."
+			var rtxt: String = str(loc.t(&"RULE_SLEEPER_CURSE")) if loc != null else "It entered while you slept. The next visitor is GUARANTEED to be fake."
 			eb.sleeper_reality_shifted.emit(rtxt)
-			var smsg := "Hộc... Vừa gục ngủ mất nửa tiếng! Tờ giấy quy tắc trên bàn mới rướm máu thêm dòng chữ đỏ kìa!"
+			var smsg := _t(&"JS_SLEEPER_WAKE")
 			if loc != null:
 				smsg = loc.tr_pair(smsg, "Gasp... I blacked out for half an hour! Fresh blood just wrote a new rule onto the desk note!")
-			eb.voice_requested.emit("Bảo Vệ", smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
+			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 		if _player != null:
 			_player.set_mode(&"WALKING" if prev_mode == &"WALKING" else &"SEATED")
 	elif entity_id == &"drowned":
@@ -527,10 +527,10 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 				_player.camera_rig.set_anchor_mode(&"WALKING")
 		if eb != null:
 			eb.player_mode_changed.emit(&"WALKING")
-			var dmsg := "Khụ... Sặc nước bùn lạnh buốt! Rọi đèn pin ép vũng nước lặn xuống rồi thắp lại bát hương cầu thang ngay!"
+			var dmsg := _t(&"JS_DROWNED_CHOKE")
 			if loc != null:
 				dmsg = loc.tr_pair(dmsg, "Cough... Freezing silt water in my lungs! Shine the flashlight on the puddle and relight the stairwell incense now!")
-			eb.voice_requested.emit("Bảo Vệ", dmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
+			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), dmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
 
 
 func _spawn_desk_bloodstain() -> void:
@@ -624,3 +624,8 @@ func _clear_stage() -> void:
 	if _stage_pivot != null and is_instance_valid(_stage_pivot):
 		_stage_pivot.queue_free()
 	_stage_pivot = null
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)

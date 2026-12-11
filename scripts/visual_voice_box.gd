@@ -52,7 +52,13 @@ func _build_ui() -> void:
 	_choice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_choice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	SketchUi.style_retro_label(_choice_label, 15, Color(0.96, 0.84, 0.44), 5)
-	_choice_label.text = "▶ [E] Mở chốt tiếp nhận          |          ▶ [R] Từ chối"
+	_choice_label.text = _t(&"DOOR_CHOICE_LINE")
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("locale_changed"):
+		eb.locale_changed.connect(func(_l: StringName) -> void:
+			if is_instance_valid(_choice_label):
+				_choice_label.text = _t(&"DOOR_CHOICE_LINE")
+		)
 	_choice_bar.add_child(_choice_label)
 	_choice_bar.visible = false
 	add_child(_choice_bar)
@@ -235,6 +241,11 @@ func _infer_blip(speaker: String) -> StringName:
 	if s.contains("lạ") or s.contains("???") or s.contains("âm") or s.contains("ch-0") or s.contains("dead") or s.contains("nghẹt"):
 		return &"blip_anomaly"
 	return &"blip_male"
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)
 
 
 func _format_bbcode(speaker: String, text: String) -> String:
