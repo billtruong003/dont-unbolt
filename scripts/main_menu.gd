@@ -370,6 +370,7 @@ static func _open_accessibility_window(origin: Button) -> void:
 	)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(dialog.queue_free)
+	_apply_retro_dialog_theme(dialog)
 	dialog.popup_centered()
 
 
@@ -448,6 +449,7 @@ static func _open_video_window(origin: Button) -> void:
 	)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(dialog.queue_free)
+	_apply_retro_dialog_theme(dialog)
 	dialog.popup_centered()
 
 
@@ -470,6 +472,45 @@ static func _add_range_option(items: VBoxContainer, caption: String, low: float,
 static func _commit_video(gs: Node, change_window: bool) -> void:
 	gs.apply_video_settings(change_window)
 	gs.save_settings()
+
+
+static func _apply_retro_dialog_theme(dialog: AcceptDialog) -> void:
+	var theme := Theme.new()
+	var font := SketchUi.get_retro_font()
+	if font != null:
+		theme.default_font = font
+	theme.default_font_size = 14
+	var panel := StyleBoxFlat.new()
+	panel.bg_color = Color(0.06, 0.055, 0.05, 0.97)
+	panel.border_color = Color(0.55, 0.48, 0.36, 0.85)
+	panel.set_border_width_all(2)
+	panel.set_content_margin_all(14)
+	var btn := StyleBoxFlat.new()
+	btn.bg_color = Color(0.12, 0.10, 0.085, 1.0)
+	btn.border_color = Color(0.62, 0.54, 0.40, 0.85)
+	btn.set_border_width_all(1)
+	btn.set_content_margin_all(6)
+	var btn_hover := btn.duplicate() as StyleBoxFlat
+	btn_hover.bg_color = Color(0.22, 0.16, 0.12, 1.0)
+	btn_hover.border_color = Color(0.92, 0.78, 0.52, 1.0)
+	theme.set_stylebox("panel", "AcceptDialog", panel)
+	theme.set_stylebox("embedded_border", "Window", panel)
+	theme.set_stylebox("embedded_unfocused_border", "Window", panel)
+	theme.set_color("title_color", "Window", Color(0.94, 0.86, 0.70))
+	theme.set_color("font_color", "Label", Color(0.90, 0.84, 0.72))
+	theme.set_color("font_color", "CheckButton", Color(0.90, 0.84, 0.72))
+	theme.set_color("font_color", "Button", Color(0.94, 0.86, 0.70))
+	theme.set_color("font_hover_color", "Button", Color(1.0, 0.92, 0.74))
+	theme.set_stylebox("normal", "Button", btn)
+	theme.set_stylebox("hover", "Button", btn_hover)
+	theme.set_stylebox("pressed", "Button", btn_hover)
+	theme.set_stylebox("focus", "Button", btn_hover)
+	theme.set_stylebox("normal", "OptionButton", btn)
+	theme.set_stylebox("hover", "OptionButton", btn_hover)
+	dialog.theme = theme
+	var ok_btn := dialog.get_ok_button()
+	if ok_btn != null:
+		SketchUi.style_text_button(ok_btn, 14)
 
 
 static func _open_controls_window(origin: Button) -> void:
@@ -516,6 +557,7 @@ static func _open_controls_window(origin: Button) -> void:
 		_add_binding_row(items, loc, devices, action)
 	dialog.close_requested.connect(dialog.queue_free)
 	dialog.confirmed.connect(dialog.queue_free)
+	_apply_retro_dialog_theme(dialog)
 	dialog.popup_centered()
 
 

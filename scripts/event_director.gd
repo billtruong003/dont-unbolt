@@ -639,10 +639,11 @@ func _spawn_door_knock(gs: Node) -> void:
 	if _social == null or _door == null or _dm == null:
 		return
 	var c := _take_returning_mimic(gs.elapsed_real_sec)
+	var is_returning_mimic: bool = not c.is_empty()
 	if c.is_empty():
 		c = _social.generate_case(gs.in_game_hours, _dm.dp1_on, _dm.dp2_on, not _dm.dp2_on)
 	var stage: ShiftConfig.VerificationStage = gs.get_verification_stage()
-	if stage == ShiftConfig.VerificationStage.HANDOVER:
+	if stage == ShiftConfig.VerificationStage.HANDOVER and not is_returning_mimic:
 		_make_safe_handover_case(c)
 	elif stage >= ShiftConfig.VerificationStage.SUBTLE and not bool(c.get("is_real", false)):
 		c["fast_knock"] = false
