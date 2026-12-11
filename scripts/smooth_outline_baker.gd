@@ -35,11 +35,14 @@ static func ensure_smooth_normals(mi: MeshInstance3D) -> bool:
 		if verts.is_empty() or norms.size() != verts.size():
 			continue
 
-		# Spatial hash coincident vertices (1mm grid) to average hard-edge normals into continuous smooth normals
+		# Adaptive AABB-proportional spatial hash so tiny/large GLB models merge split hard edges cleanly!
+		var ab := src.get_aabb()
+		var cell: float = clampf(ab.get_longest_axis_size() * 0.0025, 0.0004, 0.008)
+		var inv_cell: float = 1.0 / cell
 		var accum: Dictionary = {}
 		for i in range(verts.size()):
 			var v := verts[i]
-			var key := Vector3i(roundi(v.x * 1000.0), roundi(v.y * 1000.0), roundi(v.z * 1000.0))
+			var key := Vector3i(roundi(v.x * inv_cell), roundi(v.y * inv_cell), roundi(v.z * inv_cell))
 			if accum.has(key):
 				accum[key] = (accum[key] as Vector3) + norms[i]
 			else:
@@ -49,7 +52,7 @@ static func ensure_smooth_normals(mi: MeshInstance3D) -> bool:
 		custom0.resize(verts.size() * 4)
 		for i in range(verts.size()):
 			var v := verts[i]
-			var key := Vector3i(roundi(v.x * 1000.0), roundi(v.y * 1000.0), roundi(v.z * 1000.0))
+			var key := Vector3i(roundi(v.x * inv_cell), roundi(v.y * inv_cell), roundi(v.z * inv_cell))
 			var sn := (accum[key] as Vector3).normalized()
 			if sn.length_squared() < 0.01:
 				sn = norms[i]

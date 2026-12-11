@@ -1,12 +1,12 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_opaque;
 
-// MinionsArt Smooth Ink/Noise Outline (Baked Smooth Normals in CUSTOM0 + Reverse-Z Offset + Hand-Inked Noise)
-uniform vec4 outline_color : source_color = vec4(0.98, 0.90, 0.64, 1.0);
-uniform float outline_px : hint_range(1.0, 12.0) = 3.2;
-uniform float outline_z_offset : hint_range(0.0, 0.02) = 0.0022;
-uniform float noise_scale : hint_range(1.0, 32.0) = 10.0;
-uniform float boil_fps : hint_range(0.0, 12.0) = 6.0;
+// MinionsArt Smooth Ink/Noise Outline (Baked Smooth Normals in CUSTOM0 + Reverse-Z Offset + Subtle Warm Amber Ink)
+uniform vec4 outline_color : source_color = vec4(0.92, 0.76, 0.44, 1.0);
+uniform float outline_px : hint_range(0.8, 8.0) = 1.65;
+uniform float outline_z_offset : hint_range(0.0, 0.02) = 0.0028;
+uniform float noise_scale : hint_range(1.0, 32.0) = 8.0;
+uniform float boil_fps : hint_range(0.0, 12.0) = 3.0;
 
 float _hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -35,7 +35,7 @@ void vertex() {
 
 	float step_t = (boil_fps > 0.1) ? floor(TIME * boil_fps) * 0.17 : 0.0;
 	float n_val = _ink_noise(UV * noise_scale + vec2(step_t, step_t * 0.7));
-	float width_px = outline_px * mix(0.68, 1.36, n_val);
+	float width_px = outline_px * mix(0.86, 1.14, n_val);
 	vec2 ndc_off = clip_n * (width_px / max(VIEWPORT_SIZE, vec2(1.0))) * 2.0;
 
 	clip_pos.xy += ndc_off * clip_pos.w;

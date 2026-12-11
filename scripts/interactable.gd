@@ -30,7 +30,7 @@ const SIBLING_VISUAL_MAP := {
 	"MailboxesInteract": "Mailboxes",
 }
 
-const EXCLUDED_MESH_NAMES := ["ScreenQuad", "MirrorSurface", "GlintDot", "SwitchLocatorLed", "BloodStain"]
+const EXCLUDED_MESH_NAMES := ["ScreenQuad", "MirrorSurface", "GlintDot", "SwitchLocatorLed", "BloodStain", "WatchScreenQuad"]
 static var _shared_outline_mat: ShaderMaterial = null
 
 var banked_ratio: float = 0.0

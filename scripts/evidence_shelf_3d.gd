@@ -56,7 +56,9 @@ func _mount_shelf_glb() -> void:
 func _build_interactable() -> void:
 	interactable = Interactable.new()
 	interactable.name = "ShelfInteract"
-	interactable.prompt_text = "[E] Soi Kệ Vật Chứng Đã Thu Thập"
+	interactable.prompt_text = "[E] Xem Kệ Vật Chứng"
+	if shelf_model != null:
+		interactable.highlight_target = NodePath("../" + String(shelf_model.name))
 	var col := CollisionShape3D.new()
 	var shp := BoxShape3D.new()
 	shp.size = Vector3(0.86, 1.40, 0.44)
