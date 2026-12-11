@@ -309,10 +309,13 @@ func _physics_process(delta: float) -> void:
 		if eb != null:
 			eb.hallway_entered.emit(_in_hallway)
 
+	var gs := get_node_or_null("/root/GameState")
+	var panic: float = gs.get_panic_intensity() if gs != null else 0.0
+	_update_flashlight_output(delta, panic)
 	if _drowned_ref != null:
 		var hit_drowned := false
 		var hit_mirror := false
-		if flashlight_on and flashlight_ray != null:
+		if _is_flashlight_shining() and flashlight_ray != null:
 			flashlight_ray.force_raycast_update()
 			if flashlight_ray.is_colliding():
 				var col := flashlight_ray.get_collider()
@@ -325,7 +328,7 @@ func _physics_process(delta: float) -> void:
 		_drowned_ref.accumulate_mirror_flash(delta, hit_mirror)
 		if _drowned_ref.puddle_trap_active and camera_rig != null and camera_rig.camera != null:
 			var hit_puddle := hit_mirror
-			if flashlight_on and not hit_puddle:
+			if _is_flashlight_shining() and not hit_puddle:
 				var cam_pos := camera_rig.camera.global_position
 				var cam_fwd := -camera_rig.camera.global_basis.z.normalized()
 				var to_pud := (_drowned_ref.puddle_world_pos + Vector3(0.0, 0.25, 0.0)) - cam_pos
@@ -333,19 +336,27 @@ func _physics_process(delta: float) -> void:
 				if dist_pud <= 7.8 and dist_pud > 0.1 and cam_fwd.dot(to_pud / dist_pud) >= 0.84:
 					hit_puddle = true
 			_drowned_ref.accumulate_puddle_flashlight(delta, hit_puddle)
-		if flashlight_spot != null and flashlight_on:
-			if _drowned_ref.grace_warning_active:
-				_sputter_clock += delta * 24.0
-				flashlight_spot.light_energy = 0.35 if int(_sputter_clock) % 2 == 0 else 5.0
-			else:
-				flashlight_spot.light_energy = 4.8
 
 	_process_interaction(delta)
 	if camera_rig != null:
 		camera_rig.update_rig(delta, speed_ratio, pitch, yaw)
 	if hands != null:
-		hands.update_hands(delta, _look_frame_delta, speed_ratio, mode)
+		hands.update_hands(delta, _look_frame_delta, speed_ratio, mode, panic)
 	_look_frame_delta = Vector2.ZERO
+
+
+func _update_flashlight_output(delta: float, panic: float) -> void:
+	if flashlight_spot == null or not flashlight_on:
+		return
+	_sputter_clock = fmod(_sputter_clock + delta, 60.0)
+	var grace_warning: bool = _drowned_ref != null and _drowned_ref.grace_warning_active
+	var fear_dip: bool = panic > 0.0 and fmod(_sputter_clock * 3.0, 1.0) < 0.34 * panic
+	var warning_dip: bool = grace_warning and int(_sputter_clock * 24.0) % 2 == 0
+	flashlight_spot.light_energy = 0.35 if fear_dip or warning_dip else 4.8
+
+
+func _is_flashlight_shining() -> bool:
+	return flashlight_on and (flashlight_spot == null or flashlight_spot.light_energy > 1.0)
 
 
 func _process_interaction(delta: float) -> void:

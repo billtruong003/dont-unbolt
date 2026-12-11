@@ -4,6 +4,7 @@ func _initialize() -> void:
 	await process_frame
 	var t := GdTestRunner.new()
 	var gs := root.get_node("GameState")
+	gs.set_process(false)
 
 	var radar := RadarController.new()
 	var door := DoorController.new()
@@ -43,8 +44,8 @@ func _initialize() -> void:
 	t.assert_eq(ftue.step, FtuePhone.Step.DEAD_LINE, "FTUE step 5 DEAD_LINE")
 	t.assert_true(ftue.completed, "FTUE completed cleanly")
 
-	# 2. Simulate 6 in-game hours (600s) keeping wakefulness alive
-	for _sec in range(590):
+	# 2. Simulate through the 04:00 boundary, keeping the booth maintained.
+	for _sec in range(1019):
 		if gs.wakefulness < 40.0:
 			gs.modify_wakefulness(50.0, &"test_tea")
 		if not dm.dp1_on:
@@ -59,7 +60,11 @@ func _initialize() -> void:
 		ed.step(1.0)
 
 	t.assert_true(ed.max_observed_events <= 2, "Never exceeded 2 simultaneous events")
-	t.assert_true(ed.drift_4am_applied, "4AM drift applied")
+	t.assert_true(not ed.drift_4am_applied, "Tuner has not drifted at second 1019")
+	gs.advance_time(1.0)
+	ed.step(1.0)
+	t.assert_eq(gs.current_hour, 4, "04:00 begins at second 1020")
+	t.assert_true(ed.drift_4am_applied, "4AM drift applied at second 1020")
 
 	for n in [ed, ftue, dm, social, door, radar]:
 		n.queue_free()

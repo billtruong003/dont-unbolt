@@ -60,13 +60,14 @@ func _run() -> void:
 	tc.step(0.05)
 	_assert(float(sd.current_madness_haze) >= 0.75, "ShaderDirector madness_haze driven by Fear: %.2f" % float(sd.current_madness_haze))
 	_assert(tc.smoke_cigarette(), "Smoke cigarette succeeds")
-	_assert(float(gs.fear) < 60.0, "Cigarette reduces Fear by 32: %.1f" % float(gs.fear))
+	_assert(is_equal_approx(float(gs.fear), 67.0) and tc.get_smoke_density() > 0.0,
+		"Cigarette relieves 18 Fear and produces smoke")
+	_assert(tc.drink_tea() and is_equal_approx(float(gs.fear), 59.0), "Tea relieves 8 Fear")
 
-	# 4. SafeRoom passive calm-down
-	var fear_before: float = float(gs.fear)
+	# 4. SafeRoom preserves accumulated Fear.
 	gs.in_hallway = false
 	gs.advance_time(4.0)
-	_assert(float(gs.fear) < fear_before, "SafeRoom gently calms Fear")
+	_assert(is_equal_approx(float(gs.fear), 59.0), "SafeRoom preserves Fear")
 
 	# 5. Fear hitting 100% triggers Ending 4 (&"insane")
 	_ended_id = &""

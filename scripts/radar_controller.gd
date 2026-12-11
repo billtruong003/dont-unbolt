@@ -20,6 +20,8 @@ var _neg_dwell: float = 0.0
 var _neg_cooldown: float = 0.0
 var _drifted_4am: bool = false
 var _rng := RandomNumberGenerator.new()
+@onready var _stage := get_node_or_null("../DioramaStage") as DioramaStage
+@onready var _relief := get_node_or_null("../../../../../Systems/TeaCigaretteController") as TeaCigaretteController
 
 
 func _ready() -> void:
@@ -105,6 +107,8 @@ func step(delta: float) -> void:
 		glitch_timer = maxf(0.0, glitch_timer - delta)
 	if _neg_cooldown > 0.0:
 		_neg_cooldown = maxf(0.0, _neg_cooldown - delta)
+	if _stage != null:
+		_stage.update_crt_fx(get_screen_clarity(), in_negative_coord, glitch_timer)
 
 	if in_negative_coord and _neg_cooldown <= 0.0:
 		var gs := get_node_or_null("/root/GameState")
@@ -115,6 +119,13 @@ func step(delta: float) -> void:
 			_trigger_negative_coord()
 	else:
 		_neg_dwell = maxf(0.0, _neg_dwell - delta * 2.0)
+
+
+func get_screen_clarity() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	var panic: float = gs.get_panic_intensity() if gs != null else 0.0
+	var smoke: float = _relief.get_smoke_density() if _relief != null else 0.0
+	return clampf(clarity * (1.0 - 0.85 * panic) - 0.45 * smoke, 0.0, 1.0)
 
 
 func _trigger_negative_coord() -> void:

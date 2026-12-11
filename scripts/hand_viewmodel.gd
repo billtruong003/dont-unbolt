@@ -16,6 +16,7 @@ var _thermos_mesh: Node3D = null
 var _glass_mesh: Node3D = null
 var _sway: Vector2 = Vector2.ZERO
 var _bob_phase: float = 0.0
+var _tremor_phase: float = 0.0
 var _recoil_z: float = 0.0
 var _consume_timer: float = 0.0
 var _lighter_timer: float = 0.0
@@ -116,7 +117,7 @@ func play_consume_gesture(kind: StringName) -> void:
 			consume_slot.visible = true
 
 
-func update_hands(delta: float, look_delta: Vector2, speed_ratio: float, mode: StringName) -> void:
+func update_hands(delta: float, look_delta: Vector2, speed_ratio: float, mode: StringName, panic: float = 0.0) -> void:
 	var allow_hands := (mode == &"WALKING" or mode == &"SEATED")
 	if right_slot != null:
 		right_slot.visible = _show_right and allow_hands
@@ -135,18 +136,21 @@ func update_hands(delta: float, look_delta: Vector2, speed_ratio: float, mode: S
 		_bob_phase = move_toward(_bob_phase, 0.0, delta * 4.0)
 	var bob_y := sin(_bob_phase * 2.0) * 0.010 * speed_ratio
 	var bob_x := cos(_bob_phase) * 0.008 * speed_ratio
+	_tremor_phase = fmod(_tremor_phase + delta, 1.0)
+	var tremor := Vector2(sin(_tremor_phase * TAU * 9.0), cos(_tremor_phase * TAU * 13.0)) * 0.018 * panic
+	var hand_sway: Vector2 = _sway + tremor
 
 	if right_slot != null:
-		right_slot.position = Vector3(0.21 + _sway.x + bob_x, -0.18 + _sway.y + bob_y, -0.33 + _recoil_z)
+		right_slot.position = Vector3(0.21 + hand_sway.x + bob_x, -0.18 + hand_sway.y + bob_y, -0.33 + _recoil_z)
 	if left_slot != null:
-		left_slot.position = Vector3(-0.22 + _sway.x * 0.7 - bob_x, -0.25 + _sway.y * 0.7 + bob_y, -0.35)
+		left_slot.position = Vector3(-0.22 + hand_sway.x * 0.7 - bob_x, -0.25 + hand_sway.y * 0.7 + bob_y, -0.35)
 	if watch_3d != null:
-		watch_3d.step_watch(delta, _sway, allow_hands)
+		watch_3d.step_watch(delta, hand_sway, allow_hands)
 
 	if _consume_timer > 0.0 and consume_slot != null:
 		_consume_timer = maxf(0.0, _consume_timer - delta)
 		var arc := sin((_consume_timer / 1.25) * PI)
-		consume_slot.position = Vector3(0.02, -0.26 + arc * 0.14, -0.28 + arc * 0.06)
+		consume_slot.position = Vector3(0.02 + tremor.x, -0.26 + arc * 0.14 + tremor.y, -0.28 + arc * 0.06)
 		consume_slot.rotation.x = arc * 0.55
 		if _consume_timer <= 0.0:
 			consume_slot.visible = false

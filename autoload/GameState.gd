@@ -267,8 +267,6 @@ func advance_time(delta: float) -> void:
 	if shift_mode == &"full_moon":
 		wake_loss *= config.full_moon_decay_mult
 	modify_wakefulness(-wake_loss * float(get_diff_param("wake_mult", 1.0)), &"decay")
-	if not in_hallway and fear > 0.0:
-		modify_fear(-1.1 * eff_delta, &"saferoom_calm")
 
 
 func _publish_hour() -> void:
@@ -306,6 +304,10 @@ func modify_fear(delta: float, _reason: StringName = &"") -> void:
 
 func get_madness_haze() -> float:
 	return clampf((fear - 45.0) / 50.0, 0.0, 1.0)
+
+
+func get_panic_intensity() -> float:
+	return clampf((fear - 65.0) / 35.0, 0.0, 1.0) if shift_active else 0.0
 
 
 func modify_complain(delta: float) -> void:
