@@ -1798,6 +1798,8 @@
   "T-P6-09": {
    "attempts": 0,
    "base": "88f012d15222cecbe6925215eee3596092a45c29",
+   "commit": "a5b98a2d515416c5fe9934905ad5a9fba6af5aad",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -1810,8 +1812,14 @@
      "at": "2026-12-11T07:37:23",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T07:37:25",
+     "commit": "a5b98a2d515416c5fe9934905ad5a9fba6af5aad",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T07:37:25",
    "last_check": {
     "at": "2026-12-11T07:37:23",
     "dir": "harness/logs/T-P6-09/1",
@@ -1822,7 +1830,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T07:36:56",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P6-GATE": {
    "attempts": 0,
