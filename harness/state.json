@@ -2080,6 +2080,8 @@
   "T-P7-03": {
    "attempts": 0,
    "base": "84f68d8e686b197b035a8a26b328a72d324cb4a2",
+   "commit": "a0958ea7a6351e12327c99f95cc5705504a2177e",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2092,8 +2094,14 @@
      "at": "2026-12-11T15:42:12",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T15:42:14",
+     "commit": "a0958ea7a6351e12327c99f95cc5705504a2177e",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T15:42:14",
    "last_check": {
     "at": "2026-12-11T15:42:12",
     "dir": "harness/logs/T-P7-03/1",
@@ -2104,7 +2112,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T15:38:52",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P7-04": {
    "attempts": 0,
