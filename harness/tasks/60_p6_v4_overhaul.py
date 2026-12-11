@@ -188,5 +188,25 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p2_gamestate.gd"], name="test_p6_p2_gs", expect="PASS:")),
       ]),
 
-    gate_task("P6", 10, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
+    T("T-P6-10", "Fix V4 Rigged Character/Monster Untinted bw_c & Hair Palettes + Anti-Blowout Lighting", "P6", 10, "M",
+      deps=["T-P6-09"],
+      owns=[
+          "scripts/psx_material_applier.gd",
+          "shaders/psx_surface.gdshader",
+          "scripts/jumpscare_director.gd",
+          "scenes/prefabs/iron_door.tscn",
+          "scenes/apartment_shift.tscn",
+          "tools/qa_quality_gate.gd",
+          "tools/audit_capture_all.gd",
+          "tools/capture_views.gd",
+      ],
+      work="Phuc hoi bang mau trang phuc & toc Viet Nam cho toan bo texture greyscale *_bw_c va npc_hair_01_rgba tren 7 NPC Rigged + 4 Monster Rigged (toc den/muoi tieu, ao do Chi Lan, ao xanh Shipper Anh Hau, ao kaki/mu Chu Tu Xe Om, raglan Em Minh, balo toi mau SV Bach Khoa, toc uot den cho Drowned/Mimic/ShrineKeeper); giam cong sang 3 den chieu xuyen cua gay chay trang khuon mat va bo sung anti-white-blowout check vao qa_quality_gate.gd.",
+      criteria=[
+          C("Live 7-NPC Anti-White-Blowout & Map/CCTV Quality Gate PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p6_char_palettes", expect="ALL_QUALITY_GATES_PASS")),
+          C("Regression P6 Scares & Rigged Jumpscare Monsters PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p6_scares_audio.gd"], name="test_p6_10_scares", expect="PASS:")),
+      ]),
+
+    gate_task("P6", 11, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
 ]
