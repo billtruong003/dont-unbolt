@@ -8,6 +8,7 @@ const GLASS_PATH := "res://assets/models_v4/props/saferoom/H03_IcedTeaGlass.gltf
 var right_slot: Node3D = null
 var left_slot: Node3D = null
 var consume_slot: Node3D = null
+var watch_3d: Watch3DController = null
 var lighter_flash: OmniLight3D = null
 
 var _flashlight_mesh: Node3D = null
@@ -71,6 +72,9 @@ func _ready() -> void:
 	var sd := get_node_or_null("/root/ShaderDirector")
 	if sd != null:
 		sd.apply_psx_to_tree(self)
+	watch_3d = Watch3DController.new()
+	watch_3d.name = "Watch3DController"
+	add_child(watch_3d)
 	right_slot.visible = false
 	left_slot.visible = false
 
@@ -85,6 +89,16 @@ func set_thermos_visible(vis: bool) -> void:
 	_show_left = vis
 	if left_slot != null:
 		left_slot.visible = vis
+
+
+func set_watch_peek(held: bool) -> void:
+	if watch_3d != null:
+		watch_3d.set_peek_held(held)
+
+
+func set_watch_anomaly(near: bool) -> void:
+	if watch_3d != null:
+		watch_3d.anomaly_nearby = near
 
 
 func trigger_click_recoil() -> void:
@@ -126,6 +140,8 @@ func update_hands(delta: float, look_delta: Vector2, speed_ratio: float, mode: S
 		right_slot.position = Vector3(0.21 + _sway.x + bob_x, -0.18 + _sway.y + bob_y, -0.33 + _recoil_z)
 	if left_slot != null:
 		left_slot.position = Vector3(-0.22 + _sway.x * 0.7 - bob_x, -0.25 + _sway.y * 0.7 + bob_y, -0.35)
+	if watch_3d != null:
+		watch_3d.step_watch(delta, _sway, allow_hands)
 
 	if _consume_timer > 0.0 and consume_slot != null:
 		_consume_timer = maxf(0.0, _consume_timer - delta)

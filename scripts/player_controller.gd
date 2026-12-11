@@ -79,6 +79,11 @@ func set_carrying_thermos(carrying: bool) -> void:
 		hands.set_thermos_visible(carrying)
 
 
+func set_watch_peek(held: bool) -> void:
+	if hands != null:
+		hands.set_watch_peek(held)
+
+
 func apply_knockback(impulse_world: Vector3) -> void:
 	_knockback_vel = Vector3(impulse_world.x, 0.0, impulse_world.z)
 
@@ -293,6 +298,9 @@ func _physics_process(delta: float) -> void:
 	var now_hallway := global_position.z < -2.1
 	if now_hallway != _in_hallway:
 		_in_hallway = now_hallway
+		var gs_h := get_node_or_null("/root/GameState")
+		if gs_h != null:
+			gs_h.in_hallway = _in_hallway
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
 			eb.hallway_entered.emit(_in_hallway)

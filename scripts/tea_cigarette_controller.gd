@@ -59,6 +59,7 @@ func drink_bonus_coffee() -> bool:
 	if gs != null:
 		gs.modify_wakefulness(COFFEE_HEAL_AMOUNT, &"iced_coffee")
 		gs.modify_complain(-15.0)
+		gs.modify_fear(-20.0, &"iced_coffee")
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
 		audio.play_sfx(&"cup_gulp" if audio.clips.has(&"cup_gulp") else &"water_pour", -3.0)
@@ -92,6 +93,7 @@ func smoke_cigarette() -> bool:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		gs.modify_wakefulness(CIG_HEAL_AMOUNT, &"cigarette")
+		gs.modify_fear(-32.0, &"cigarette")
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
 		if audio.clips.has(&"lighter_flick"):
@@ -122,6 +124,7 @@ func step(delta: float) -> void:
 		var blink := 0.55 * absf(sin(Time.get_ticks_msec() * 0.0025)) if gs.wakefulness < 25.0 else 0.0
 		var smoke := clampf(smoke_timer / 1.5, 0.0, 1.0)
 		sd.set_drowsy_fx(vig, blink, smoke)
+		sd.set_madness_fx(gs.get_madness_haze())
 		if gs.wakefulness < 25.0 and gs.shift_active:
 			_heartbeat_timer -= delta
 			if _heartbeat_timer <= 0.0:

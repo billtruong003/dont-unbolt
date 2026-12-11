@@ -174,6 +174,10 @@ func trigger_jumpscare_variant(entity_id: StringName, variant_id: StringName, fa
 		if gs != null:
 			gs.end_shift(&"caught", {"entity": entity_id, "variant": variant_id})
 	else:
+		var gs_nf := get_node_or_null("/root/GameState")
+		if gs_nf != null and gs_nf.has_method("modify_fear"):
+			var fear_hit: float = 32.0 if entity_id == &"drowned" else (28.0 if entity_id == &"glitch" else 26.0)
+			gs_nf.modify_fear(fear_hit, entity_id)
 		_finish_nonfatal(entity_id, prev_mode)
 
 

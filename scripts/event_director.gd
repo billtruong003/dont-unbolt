@@ -70,6 +70,11 @@ func _ready() -> void:
 			if not fatal:
 				_jumpscare_cooldown = JUMPSCARE_LOCK_SEC
 		)
+		eb.negative_coord_triggered.connect(func(_ch: int) -> void:
+			var gs_nc := get_node_or_null("/root/GameState")
+			if gs_nc != null and gs_nc.has_method("modify_fear"):
+				gs_nc.modify_fear(14.0, &"negative_coord")
+		)
 		eb.radar_tuned.connect(func(ch: int, _f: float, cl: float, _n: bool) -> void:
 			if _ftue != null:
 				_ftue.notify_radar(ch, cl)
@@ -306,6 +311,9 @@ func trigger_near_miss(nm_id: StringName) -> bool:
 	if triggered_near_misses.has(nm_id):
 		return false
 	triggered_near_misses[nm_id] = true
+	var gs_nm := get_node_or_null("/root/GameState")
+	if gs_nm != null and gs_nm.has_method("modify_fear"):
+		gs_nm.modify_fear(12.0, nm_id)
 	var audio := get_node_or_null("/root/AudioSynth")
 	var eb := get_node_or_null("/root/EventBus")
 	var loc := get_node_or_null("/root/Loc")

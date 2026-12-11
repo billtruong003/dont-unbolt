@@ -12,6 +12,8 @@ signal player_mode_changed(mode: StringName)
 @warning_ignore("unused_signal")
 signal wakefulness_changed(value: float, state: StringName)
 @warning_ignore("unused_signal")
+signal fear_changed(value: float, state: StringName)
+@warning_ignore("unused_signal")
 signal complain_changed(value: float)
 
 @warning_ignore("unused_signal")

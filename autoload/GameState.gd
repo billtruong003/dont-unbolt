@@ -23,6 +23,9 @@ var current_hour: int = 0
 
 var wakefulness: float = 100.0
 var wake_state: StringName = &"NORMAL"
+var fear: float = 0.0
+var fear_state: StringName = &"CALM"
+var in_hallway: bool = false
 var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
@@ -113,6 +116,9 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	current_hour = 0
 	wakefulness = config.wake_max
 	wake_state = &"NORMAL"
+	fear = 0.0
+	fear_state = &"CALM"
+	in_hallway = false
 	complain = 0.0
 	neg_coord_hits = 0
 	unlocked_lore = [&"LORE_DIARY_0"]
@@ -129,6 +135,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 		eb.shift_started.emit(shift_mode, seed_val)
 		eb.hour_changed.emit(0)
 		eb.wakefulness_changed.emit(wakefulness, wake_state)
+		eb.fear_changed.emit(fear, fear_state)
 		eb.complain_changed.emit(complain)
 
 
@@ -212,6 +219,8 @@ func advance_time(delta: float) -> void:
 		base_rate_per_min *= config.full_moon_decay_mult
 	base_rate_per_min *= float(get_diff_param("wake_mult", 1.0))
 	modify_wakefulness(-(base_rate_per_min / 60.0) * eff_delta, &"decay")
+	if not in_hallway and fear > 0.0:
+		modify_fear(-1.1 * eff_delta, &"saferoom_calm")
 
 
 func modify_wakefulness(delta: float, _reason: StringName = &"") -> void:
@@ -224,6 +233,22 @@ func modify_wakefulness(delta: float, _reason: StringName = &"") -> void:
 		eb.wakefulness_changed.emit(wakefulness, wake_state)
 	if wakefulness <= 0.0 and shift_active:
 		trigger_sleeper_penalty()
+
+
+func modify_fear(delta: float, _reason: StringName = &"") -> void:
+	if shift_ended_flag:
+		return
+	fear = clampf(fear + delta, 0.0, 100.0)
+	fear_state = _compute_fear_state(fear)
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("fear_changed"):
+		eb.fear_changed.emit(fear, fear_state)
+	if fear >= 100.0 and shift_active:
+		end_shift(&"insane", {"reason": "fear_100"})
+
+
+func get_madness_haze() -> float:
+	return clampf((fear - 45.0) / 50.0, 0.0, 1.0)
 
 
 func modify_complain(delta: float) -> void:
@@ -264,6 +289,7 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		"hours": in_game_hours,
 		"elapsed_sec": elapsed_real_sec,
 		"complain": complain,
+		"fear": fear,
 		"neg_coord_hits": neg_coord_hits,
 		"muddy_log_found": muddy_log_found,
 		"lore_count": unlocked_lore.size(),
@@ -360,3 +386,13 @@ func _compute_wake_state(val: float) -> StringName:
 	if val <= 50.0:
 		return &"DROWSY"
 	return &"NORMAL"
+
+
+func _compute_fear_state(val: float) -> StringName:
+	if val >= 88.0:
+		return &"MADNESS"
+	if val >= 65.0:
+		return &"PANIC"
+	if val >= 35.0:
+		return &"NERVOUS"
+	return &"CALM"

@@ -10,6 +10,7 @@ var dither_strength: float = 0.30
 var gamma_val: float = 1.0
 var resolution_preset: int = 2
 var fast_test_mode: bool = false
+var current_madness_haze: float = 0.0
 
 var _viewport_container: SubViewportContainer = null
 var _drowsy_rect: ColorRect = null
@@ -92,6 +93,12 @@ func set_drowsy_fx(vignette: float, blink: float, smoke: float) -> void:
 		mat.set_shader_parameter("vignette_amount", clampf(vignette, 0.0, 1.0))
 		mat.set_shader_parameter("blink_close", clampf(blink, 0.0, 1.0))
 		mat.set_shader_parameter("smoke_obscure", clampf(smoke, 0.0, 1.0))
+
+
+func set_madness_fx(amount: float) -> void:
+	current_madness_haze = clampf(amount, 0.0, 1.0)
+	if _drowsy_rect != null and _drowsy_rect.material is ShaderMaterial:
+		(_drowsy_rect.material as ShaderMaterial).set_shader_parameter("madness_haze", current_madness_haze)
 
 
 func set_blood_fx(progress: float, chroma: float) -> void:

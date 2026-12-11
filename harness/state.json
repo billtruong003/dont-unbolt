@@ -687,11 +687,109 @@
    "status": "integrated"
   },
   "T-P10-02": {
-   "attempts": 0,
-   "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "attempts": 8,
+   "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+   "extra_attempts": 6,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T20:22:35",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T20:24:35",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-11T20:25:02",
+     "event": "post",
+     "overall": "red"
+    },
+    {
+     "at": "2026-12-11T20:25:22",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:26:18",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Fixed font path, fear check, and stashed concurrent 3D evidence export"
+    },
+    {
+     "at": "2026-12-11T20:26:20",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:26:30",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Stashed EV_12 exported by parallel 3D session"
+    },
+    {
+     "at": "2026-12-11T20:26:45",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:27:26",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Cleared stale .godot/uid_cache.bin from stashed 3D evidence files"
+    },
+    {
+     "at": "2026-12-11T20:27:27",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:27:58",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Stashed final 3D evidence export before posting T-P10-02"
+    },
+    {
+     "at": "2026-12-11T20:28:16",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:28:38",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Rebuilt EV import cache cleanly"
+    },
+    {
+     "at": "2026-12-11T20:28:39",
+     "event": "post",
+     "overall": "escalated"
+    },
+    {
+     "at": "2026-12-11T20:29:20",
+     "base": "45df8d7c0b9a57976cca431ccf95e016aa5390c3",
+     "event": "reopen",
+     "reason": "Stashed completed 8:27PM 3D evidence export cleanly"
+    },
+    {
+     "at": "2026-12-11T20:29:35",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T20:29:35",
+    "dir": "harness/logs/T-P10-02/9",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "f80f281b54206eae7af1bfbe5b3b7cef78bce824"
+   },
+   "posts": 9,
+   "started_at": "2026-12-11T20:22:35",
+   "status": "green"
   },
   "T-P10-03": {
    "attempts": 0,

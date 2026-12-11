@@ -28,6 +28,8 @@ var _boil_frame: int = 0
 var _last_obj_text: String = ""
 var _warned_drowsy: bool = false
 var _warned_critical: bool = false
+var _warned_fear: bool = false
+var _player_ref: PlayerController = null
 
 
 func bind_systems(dm: DefenseManager, ftue: FtuePhone, door: DoorController, radar: RadarController, drowned: DrownedStalker, tc: TeaCigaretteController) -> void:
@@ -66,6 +68,8 @@ func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.wakefulness_changed.connect(_on_wake_changed)
+		if eb.has_signal("fear_changed"):
+			eb.fear_changed.connect(_on_fear_changed)
 		eb.tea_changed.connect(func(c: int, _m: int) -> void: _tea_cups = c)
 		eb.dp_state_changed.connect(func(_id: StringName, _on: bool, _d: float) -> void: _refresh_vhs_objective())
 		eb.subtitle_requested.connect(func(sp: String, tx: String, dur: float) -> void:
@@ -109,12 +113,29 @@ func _tr(vi_s: String, en_s: String) -> String:
 	return str(loc.tr_pair(vi_s, en_s)) if loc != null else vi_s
 
 
+func _find_player_watch() -> Watch3DController:
+	if _player_ref == null or not is_instance_valid(_player_ref):
+		var root := get_tree().current_scene
+		if root != null:
+			_player_ref = root.find_child("Player", true, false) as PlayerController
+	if _player_ref != null and _player_ref.hands != null:
+		return _player_ref.hands.watch_3d
+	return null
+
+
 func _input(event: InputEvent) -> void:
 	if is_inside_tree() and get_tree().paused:
 		return
 	if event is InputEventKey and (event as InputEventKey).physical_keycode == KEY_TAB and not (event as InputEventKey).echo:
-		if wristwatch != null and not cold_open_active:
-			wristwatch.set_peek_held((event as InputEventKey).pressed)
+		var pressed: bool = (event as InputEventKey).pressed
+		var w3d := _find_player_watch()
+		if w3d != null and not cold_open_active:
+			w3d.set_peek_held(pressed)
+			if wristwatch != null:
+				wristwatch.set_peek_held(pressed)
+				wristwatch.visible = false
+		elif wristwatch != null and not cold_open_active:
+			wristwatch.set_peek_held(pressed)
 		get_viewport().set_input_as_handled()
 
 
@@ -130,7 +151,11 @@ func _process(delta: float) -> void:
 		_ui_tick = 0.0
 		_refresh_vhs_objective()
 		if wristwatch != null and _drowned != null:
-			wristwatch.anomaly_nearby = (_drowned.active and _drowned.step_pos <= 2) or _drowned.puddle_trap_active
+			var anom: bool = (_drowned.active and _drowned.step_pos <= 2) or _drowned.puddle_trap_active
+			wristwatch.anomaly_nearby = anom
+			var w3d := _find_player_watch()
+			if w3d != null:
+				w3d.anomaly_nearby = anom
 
 
 func show_toast(msg: String, dur: float = 2.8) -> void:
@@ -180,6 +205,15 @@ func _draw_reticle() -> void:
 			var pt := c + Vector2(cos(ang) * 14.5 + rng.randf_range(-0.9, 0.9), sin(ang) * 14.5 + rng.randf_range(-0.9, 0.9))
 			_reticle_canvas.draw_line(prev, pt, Color(0.96, 0.28, 0.20, 0.96), 2.5)
 			prev = pt
+
+
+func _on_fear_changed(val: float, _st: StringName) -> void:
+	if val < 50.0:
+		_warned_fear = false
+	elif val >= 72.0 and not _warned_fear:
+		_warned_fear = true
+		if voice_box != null:
+			voice_box.enqueue_voice("Bảo Vệ", _tr("Đầu óc mờ mịt quay cuồng quá... Châm điếu thuốc hoặc về phòng trực bình tĩnh lại ngay, không là mình phát điên mất!", "Vision blurring, head spinning... Light a cigarette or get back to the guard room before I lose my mind!"), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.4)
 
 
 func _on_wake_changed(val: float, _st: StringName) -> void:
