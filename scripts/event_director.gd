@@ -16,6 +16,7 @@ var ch0_broadcast_fired: bool = false
 var room_light_on: bool = true
 var triggered_micro_scares: Dictionary = {}
 var triggered_near_misses: Dictionary = {}
+var triggered_act_peaks: Dictionary = {}
 
 var _ftue: FtuePhone = null
 var _radar: RadarController = null
@@ -61,6 +62,7 @@ func _ready() -> void:
 		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
 			triggered_micro_scares.clear()
 			triggered_near_misses.clear()
+			triggered_act_peaks.clear()
 			dead_phone_armed = false
 			dead_phone_kind = &"anomaly"
 			ch0_broadcast_fired = false
@@ -182,8 +184,12 @@ func step(delta: float) -> void:
 
 	if gs.in_game_hours >= 2.20 and gs.in_game_hours <= 2.85 and not triggered_micro_scares.has(&"ms07_tuan_bait_call"):
 		trigger_micro_scare(&"ms07_tuan_bait_call")
+	if gs.in_game_hours >= 2.50 and not triggered_act_peaks.has(&"act1_230_surge"):
+		trigger_act_peak(&"act1_230_surge")
 	if gs.in_game_hours >= 3.52 and not ch0_broadcast_fired:
 		trigger_ch0_basement_broadcast()
+	if gs.in_game_hours >= 4.75 and not triggered_act_peaks.has(&"act3_445_tremor"):
+		trigger_act_peak(&"act3_445_tremor")
 	_check_ambient_micro_scares(gs)
 
 	# Final pre-dawn calm window (5:55 AM -> 6:00 AM)
@@ -350,10 +356,59 @@ func trigger_near_miss(nm_id: StringName) -> bool:
 	return true
 
 
+func trigger_act_peak(peak_id: StringName) -> bool:
+	if triggered_act_peaks.has(peak_id):
+		return false
+	triggered_act_peaks[peak_id] = true
+	var audio := get_node_or_null("/root/AudioSynth")
+	var eb := get_node_or_null("/root/EventBus")
+	var gs := get_node_or_null("/root/GameState")
+	var loc := get_node_or_null("/root/Loc")
+	match peak_id:
+		&"act1_230_surge":
+			if audio != null:
+				audio.play_sfx(&"tube_flicker", 2.0)
+				audio.play_sfx_3d(&"door_latch_heavy", Vector3(3.2, 0.2, -7.8), 3.0)
+			if _player != null and _player.camera_rig != null:
+				_player.camera_rig.add_trauma(0.22)
+			if gs != null and gs.has_method("modify_fear"):
+				gs.modify_fear(6.0, &"act1_230_surge")
+			if eb != null:
+				eb.crt_glitch_requested.emit(0.55)
+				eb.tube_light_blinked.emit(true)
+				var m1: String = str(loc.tr_pair(
+					"02:30 AM — Đèn cả tầng chớp tắt liên hồi! Dưới nền xi măng vọng lên tiếng đập nắp sắt rầm rầm...",
+					"02:30 AM — Whole-floor power surge! Heavy iron pounding echoes up from beneath the concrete floor..."
+				)) if loc != null else "02:30 AM — Đèn cả tầng chớp tắt! Có tiếng đập nắp sắt dưới nền..."
+				eb.voice_requested.emit("Bảo Vệ", m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.8)
+		&"act2_333_ch0":
+			if gs != null and gs.has_method("modify_fear"):
+				gs.modify_fear(8.0, &"act2_333_ch0")
+		&"act3_445_tremor":
+			if audio != null:
+				audio.play_sfx(&"wooden_moktak", 2.0)
+				audio.play_sfx_3d(&"puddle_bubble", Vector3(4.2, 0.2, -7.2), 2.5)
+			if _player != null and _player.camera_rig != null:
+				_player.camera_rig.add_trauma(0.36)
+			if gs != null and gs.has_method("modify_fear"):
+				gs.modify_fear(8.0, &"act3_445_tremor")
+			if eb != null:
+				eb.crt_glitch_requested.emit(0.75)
+				var m3: String = str(loc.tr_pair(
+					"04:45 AM — Nền gạch dưới Miếu Cầu Thang rung bần bật! Sắp tới bình minh rồi, thứ dưới hầm đang điên cuồng vùng lên!",
+					"04:45 AM — The concrete under the Stairwell Shrine is trembling! Dawn is close—whatever is in B1 is thrashing!"
+				)) if loc != null else "04:45 AM — Nền gạch dưới Miếu Cầu Thang rung bần bật!"
+				eb.voice_requested.emit("Bảo Vệ", m3, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 5.0)
+		_:
+			return false
+	return true
+
+
 func trigger_ch0_basement_broadcast() -> void:
 	if ch0_broadcast_fired:
 		return
 	ch0_broadcast_fired = true
+	trigger_act_peak(&"act2_333_ch0")
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
 		audio.play_sfx_varied(&"neg_coord_screech", -2.0, 0.86, 0.96)
