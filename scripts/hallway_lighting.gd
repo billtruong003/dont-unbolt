@@ -46,15 +46,18 @@ func _process(delta: float) -> void:
 
 func _set_lights_off(off: bool) -> void:
 	_is_off = off
+	var gs := get_node_or_null("/root/GameState")
+	var reduced: bool = gs != null and gs.user_reduce_flashing
 	for i in range(_lights.size()):
 		var l := _lights[i]
-		l.visible = not off
-		if not off:
+		l.visible = not off or reduced
+		if l.visible:
+			var dim: float = 0.64 if off else 1.0
 			if _dp1_off:
-				l.light_energy = _base_energies[i] * 0.22
+				l.light_energy = _base_energies[i] * 0.22 * dim
 				l.light_color = Color(0.55, 0.68, 0.85)
 			else:
-				l.light_energy = _base_energies[i]
+				l.light_energy = _base_energies[i] * dim
 				l.light_color = _base_colors[i]
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:

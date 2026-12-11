@@ -319,7 +319,6 @@ func _wire_systems() -> void:
 	_dp2_glow = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/IncenseGlow\") as OmniLight3D
 	_dp2_smoke = sv.get_node_or_null(\"StairwellDP2/DefenseIncense/SmokeParticles\") as GPUParticles3D
 	_note = get_node_or_null(\"FxOverlay/NoteOverlay\") as NoteOverlay
-	var peep_rect := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
 	var gs := get_node_or_null(\"/root/GameState\")
 	if gs != null and not gs.shift_active:
 		gs.start_shift(&\"standard\")
@@ -365,8 +364,7 @@ func _wire_systems() -> void:
 			elif not is_open and player.mode == &\"INSPECT\":
 				player.mode = player.get_meta(\"pre_inspect_mode\", &\"SEATED\") as StringName
 		)
-		if peep_rect != null:
-			eb2.player_mode_changed.connect(func(m: StringName) -> void: peep_rect.visible = (m == &\"PEEPHOLE\"))
+		eb2.player_mode_changed.connect(_on_peephole_mode_changed)
 		if _note != null and social != null:
 			eb2.sleeper_reality_shifted.connect(func(_r: String) -> void: _note.set_rules(social.active_rules))
 		if _stage != null:
@@ -446,8 +444,16 @@ func _wire_systems() -> void:
 		if audio.has_method(\"start_shift_ambient\"):
 			audio.start_shift_ambient()
 
+func _on_peephole_mode_changed(mode: StringName) -> void:
+	var overlay := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
+	if overlay != null:
+		overlay.visible = (mode == &\"PEEPHOLE\")
+
+
 func _process(delta: float) -> void:
 	_fx_time += delta
+	var gs_video := get_node_or_null(\"/root/GameState\")
+	var reduce_flashing: bool = gs_video != null and gs_video.user_reduce_flashing
 	if _drowned != null:
 		if _wet_puddle != null:
 			_wet_puddle.visible = _drowned.active and _drowned.in_hallway
@@ -481,20 +487,21 @@ func _process(delta: float) -> void:
 	if _power_dip_timer > 0.0:
 		_power_dip_timer = maxf(0.0, _power_dip_timer - delta)
 		if _saferoom_light != null:
-			_saferoom_light.light_energy = (0.12 if int(_fx_time * 24.0) % 2 == 0 else 0.72) if _room_switch_on else 0.0
+			var dip: float = 0.39 if reduce_flashing else (0.14 if int(_fx_time * 24.0) % 2 == 0 else 0.58)
+			_saferoom_light.light_energy = dip if _room_switch_on else 0.0
 	elif _saferoom_light != null:
 		if not _room_switch_on:
 			_saferoom_light.light_energy = 0.0
 		else:
-			_saferoom_light.light_energy = 0.36 if _dp1_off else 1.75
+			_saferoom_light.light_energy = 0.28 if _dp1_off else 1.08
 			_saferoom_light.light_color = Color(0.92, 0.36, 0.24) if _dp1_off else Color(1.0, 0.74, 0.44)
 	if _dp1_status_light != null and _dp1_off:
-		_dp1_status_light.light_energy = 2.4 if sin(_fx_time * 9.0) > 0.0 else 0.35
+		_dp1_status_light.light_energy = 1.8 if reduce_flashing or sin(_fx_time * 9.0) > 0.0 else 0.50
 	if _door_knock_light != null:
 		var knocking := _door != null and not _door.active_case.is_empty()
 		_door_knock_light.visible = knocking
 		if knocking:
-			_door_knock_light.light_energy = 1.4 + 0.8 * sin(_fx_time * 7.5)
+			_door_knock_light.light_energy = 1.55 if reduce_flashing else 1.55 + 0.44 * sin(_fx_time * 7.5)
 
 func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void:
 	if dp_id == &\"dp1\":
@@ -1285,8 +1292,21 @@ script = ExtResource("58_status_led")
 [node name="SafeRoomLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)
 light_color = Color(1, 0.74, 0.44, 1)
-light_energy = 1.75
-omni_range = 6.5
+light_energy = 1.08
+omni_range = 4.25
+shadow_enabled = true
+
+[node name="CrtSpillLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+position = Vector3(-0.03, 1.12, -0.23)
+light_color = Color(0.62, 0.81, 1, 1)
+light_energy = 0.32
+omni_range = 1.05
+
+[node name="DoorPoolLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+position = Vector3(0.14, 2.04, -1.58)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.57
+omni_range = 1.25
 
 [node name="DoorKnockLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.24, -1.48)
@@ -1321,13 +1341,13 @@ script = ExtResource("2_hlight")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
 light_color = Color(0.74, 0.9, 0.86, 1)
 light_energy = 1.75
-omni_range = 7.8
+omni_range = 5.0
 
 [node name="TubeLight2" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway/HallwayLighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -4.0)
 light_color = Color(0.74, 0.9, 0.86, 1)
 light_energy = 1.45
-omni_range = 7.5
+omni_range = 4.6
 
 [node name="LobbyLeft" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.0, 0, -8.0)
