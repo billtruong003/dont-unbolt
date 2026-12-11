@@ -7,6 +7,9 @@ const KEYS_USED_BY_SETTINGS: Array[StringName] = [
 	&"SET_PSX_STRENGTH", &"SET_REDUCE_FLASH", &"SET_FULLSCREEN", &"SET_VSYNC",
 	&"SET_FPS_CAP", &"SET_FPS_UNLIMITED", &"SET_ACCESSIBILITY", &"SET_SHOW_PROMPTS",
 	&"SET_SUBTITLE_SIZE", &"SET_SUBTITLE_BG", &"SET_SFX_CAPTIONS",
+	&"HUD_STAND", &"HUD_STAND_PAD", &"HUD_MANUAL_SUFFIX",
+	&"HUD_HINT_SEATED", &"HUD_HINT_SEATED_PAD", &"HUD_HINT_CRT", &"HUD_HINT_CRT_PAD",
+	&"HUD_HINT_WALK", &"HUD_HINT_WALK_PAD", &"HUD_HINT_PEEP", &"HUD_HINT_PEEP_PAD",
 ]
 
 
@@ -26,8 +29,17 @@ func _initialize() -> void:
 		keys.append(key)
 	for key: StringName in keys:
 		var translations: Dictionary = LocData.STRINGS.get(key, {})
-		t.assert_true(not str(translations.get(&"vi", "")).is_empty() and not str(translations.get(&"en", "")).is_empty(),
+		var vi: String = translations.get(&"vi", "")
+		var en: String = translations.get(&"en", "")
+		t.assert_true(not vi.is_empty() and not en.is_empty(),
 			"No missing translation for %s" % key)
+		if String(key).begins_with("HUD_"):
+			var token := RegEx.create_from_string("\\{[a-z]+\\}")
+			var vi_tokens := token.search_all(vi).map(func(hit: RegExMatch) -> String: return hit.get_string())
+			var en_tokens := token.search_all(en).map(func(hit: RegExMatch) -> String: return hit.get_string())
+			vi_tokens.sort()
+			en_tokens.sort()
+			t.assert_eq(vi_tokens, en_tokens, "VI/EN prompts share input placeholders for %s" % key)
 	var viet := RegEx.create_from_string('(?=[À-ỹ])\\p{L}')
 	for script: String in UI_SCRIPTS:
 		var source: String = FileAccess.get_file_as_string("res://scripts/%s.gd" % script)
