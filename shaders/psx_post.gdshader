@@ -2,6 +2,7 @@ shader_type canvas_item;
 
 global uniform float psx_presentation;
 global uniform bool reduce_flashing;
+uniform vec3 shift_color_grade = vec3(1.0);
 
 uniform bool post_enabled = true;
 uniform float color_depth : hint_range(4.0, 256.0) = 36.0;
@@ -68,6 +69,7 @@ void fragment() {
 		vec3 shadow_tint = vec3(0.92, 0.94, 1.03);
 		vec3 high_tint = vec3(1.06, 0.97, 0.89);
 		graded *= mix(shadow_tint, high_tint, smoothstep(0.14, 0.72, luma));
+		graded *= shift_color_grade;
 		// Soft cinematic ambient haze lift in deep shadows
 		graded += vec3(0.014, 0.017, 0.024) * (1.0 - smoothstep(0.0, 0.42, luma));
 		graded = clamp((graded - 0.5) * 1.08 + 0.5, 0.0, 1.0);

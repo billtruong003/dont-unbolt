@@ -10,5 +10,5 @@ tonemap_mode = 3
 fog_enabled = true
 fog_light_color = Color(0.17, 0.20, 0.27, 1)
 fog_light_energy = 1.45
-fog_density = 0.074
+fog_density = 0.045
 fog_aerial_perspective = 0.55
