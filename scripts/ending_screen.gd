@@ -155,14 +155,14 @@ func _tr(vi_s: String, en_s: String) -> String:
 
 func _refresh_button_labels() -> void:
 	if _btn_retry != null:
-		_btn_retry.text = "> " + _tr("TRỰC LẠI CA ĐÊM", "REPLAY NIGHT SHIFT")
+		_btn_retry.text = "> " + _tr("CHƠI LẠI CA ĐÊM", "PLAY AGAIN")
 	if _btn_menu != null:
-		_btn_menu.text = "> " + _tr("VỀ BĂNG CHÍNH", "RETURN TO MAIN TAPE")
+		_btn_menu.text = "> " + _tr("VỀ MÀN HÌNH CHÍNH", "MAIN MENU")
 	if _btn_page != null:
 		if current_page == 1:
-			_btn_page.text = "> " + _tr("LẬT TRANG 2: QUYẾT ĐỊNH CỦA BẠN", "FLIP TO PAGE 2: YOUR CHOICE")
+			_btn_page.text = "> " + _tr("LẬT TRANG 2: QUYẾT ĐỊNH CỦA BẠN", "NEXT PAGE: YOUR CHOICE")
 		else:
-			_btn_page.text = "< " + _tr("XEM LẠI TRANG 1 (DIỄN BIẾN)", "BACK TO PAGE 1 (STORY)")
+			_btn_page.text = "< " + _tr("XEM LẠI TRANG 1", "BACK TO PAGE 1")
 	if _page_badge != null:
 		_page_badge.text = _tr("TRANG %d / %d" % [current_page, total_pages], "PAGE %d / %d" % [current_page, total_pages])
 
@@ -267,9 +267,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		&"dawn_6am":
 			_bg.color = Color(0.14, 0.10, 0.04, 0.14)
 			if true_ending_active:
-				_osd.text = _tr("PLAY ▶  SP   06:32:10 AM   14.11.1998   [HỒ SƠ KHỞI TỐ HẦM B1]", "PLAY ▶  SP   06:32:10 AM   NOV 14 1998   [BASEMENT B1 REOPENED]")
+				_osd.text = _tr("06:32 SÁNG · 14/11/1998 — HỒ SƠ KHỞI TỐ HẦM B1", "06:32 AM · NOV 14, 1998 — BASEMENT B1 REOPENED")
 				_org.text = _tr("CƠ QUAN ĐIỀU TRA — BIÊN BẢN THU GIỮ SỔ TRỰC 13/11/1997", "CRIMINAL INVESTIGATION — SEIZED 1997 FLOOD LOGBOOK")
-				_title.text = _tr("ENDING 1C (TRUE): KHUI NẮP BÊ TÔNG HẦM LÔ C", "ENDING 1C (TRUE): BREAKING THE BASEMENT SEAL")
+				_title.text = _tr("KẾT CỤC 1C (CHÍNH THỨC): KHUI NẮP BÊ TÔNG HẦM LÔ C", "ENDING 1C (TRUE ENDING): BREAKING THE BASEMENT SEAL")
 				_caption.text = _tr("06:30 sáng: Tiếng búa khoan bê tông vang rền dưới gầm cầu thang. Lệnh khóa hầm năm 1997 bị phơi bày.", "06:30 AM: Jackhammers shatter the concrete beneath the stairwell shrine. The 1997 cover-up is exposed.")
 				_stamp.text = _tr("KHỞI TỐ VỤ ÁN\nHẦM LÔ C", "CASE REOPENED\nBLOCK C B1")
 				page1_text = _tr(
@@ -281,9 +281,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 					"[PAGE 2 — YOUR CHOICE]\nYou threw the hush-money envelope back on the desk and walked straight to Ward Police with every piece of evidence and the signed flood order.\n\n• 06:32 AM: Jackhammers broke the concrete beneath the stairwell shrine—giving Thuy and the B1 victims peace at last."
 				)
 			elif secret_stinger_active:
-				_osd.text = _tr("PLAY ▶  SP   06:00:00 AM   [DƯ ÂM TỌA ĐỘ ÂM -13.4 MHz]", "PLAY ▶  SP   06:00:00 AM   [SYNCED AT -13.4 MHz]")
+				_osd.text = _tr("06:00 SÁNG · 14/11/1998 — DƯ ÂM TẦN SỐ -13.4 MHz", "06:00 AM · NOV 14, 1998 — SYNCED AT -13.4 MHz")
 				_org.text = _tr("PHIẾU THANH TOÁN CA ĐÊM — CHUNG CƯ HOÀNG HÔN LÔ C", "NIGHT SHIFT VOUCHER — TWILIGHT BLOCK C")
-				_title.text = _tr("ENDING 1B: BÌNH MINH & DƯ ÂM TẦNG ÂM", "ENDING 1B: DAWN & NEGATIVE ECHO")
+				_title.text = _tr("KẾT CỤC 1B: BÌNH MINH & DƯ ÂM TẦNG HẦM", "ENDING 1B: DAWN & NEGATIVE ECHO")
 				_caption.text = _tr("\"Bánh mì Sài Gòn nóng giòn đây...\" — Chiếc CRT đã rút điện vẫn lóe sáng bóng lưng chính bạn dưới hầm nước.", "\"Hot Saigon baguette...\" — Behind you, the unplugged CRT still glows with your own silhouette underwater.")
 				_stamp.text = _tr("ĐỒNG BỘ SÓNG ÂM\n[-13.4 MHz]", "NEGATIVE SYNC\n[-13.4 MHz]")
 				page1_text = _tr(
@@ -295,9 +295,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 					"[PAGE 2 — YOUR CHOICE]\nYou fled back to your rented room, swearing never to step near Block C again.\n\n• 03:33 AM the next night: Your bedroom radio turned itself on, broadcasting rhythmic pipe knocking from Basement B1. In the dark glass, your reflection never left the booth."
 				)
 			else:
-				_osd.text = _tr("PLAY ▶  SP   06:00:00 AM   14.11.1998 — BÌNH MINH", "PLAY ▶  SP   06:00:00 AM   NOV 14 1998 — DAWN")
+				_osd.text = _tr("06:00 SÁNG · 14/11/1998 — KẾT THÚC CA TRỰC", "06:00 AM · NOV 14, 1998 — SHIFT COMPLETE")
 				_org.text = _tr("PHIẾU CHI LƯƠNG CA ĐÊM — BAN QUẢN LÝ LÔ C", "CASH PAYROLL SLIP — BLOCK C MANAGEMENT")
-				_title.text = _tr("ENDING 1A: BÌNH MINH CỦA NGƯỜI LAO ĐỘNG", "ENDING 1A: WORKING MAN'S DAWN")
+				_title.text = _tr("KẾT CỤC 1A: BÌNH MINH CỦA NGƯỜI LAO ĐỘNG", "ENDING 1A: WORKING MAN'S DAWN")
 				_caption.text = _tr("Nắng sớm Sài Gòn chiếu xiên qua khe cửa sắt. Tiếng chim sẻ và tiếng rao bánh mì vang lên đầu hẻm...", "Early Saigon sunlight cuts through the iron door. Sparrows chirp over a distant street vendor's call...")
 				_stamp.text = _tr("ĐÃ THANH TOÁN\n150.000 VNĐ", "PAID IN CASH\n150,000 VND")
 				page1_text = _tr(
@@ -311,9 +311,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 
 		&"madman":
 			_bg.color = Color(0.10, 0.03, 0.03, 0.20)
-			_osd.text = _tr("STOP ■  SP   BIÊN BẢN KỶ LUẬT KHẨN — ĐỦ DẤU ĐỎ", "STOP ■  SP   DISCIPLINARY TERMINATION")
+			_osd.text = _tr("BIÊN BẢN CHẤM DỨT HỢP ĐỒNG — ĐỦ MỨC KHIẾU NẠI", "TERMINATION NOTICE — TOO MANY COMPLAINTS")
 			_org.text = _tr("BAN QUẢN LÝ CHUNG CƯ HOÀNG HÔN — PHÒNG NHÂN SỰ", "TWILIGHT APARTMENT — PERSONNEL OFFICE")
-			_title.text = _tr("ENDING 2: QUYẾT ĐỊNH SA THẢI NGAY TRONG ĐÊM", "ENDING 2: IMMEDIATE TERMINATION")
+			_title.text = _tr("KẾT CỤC 2: BỊ SA THẢI NGAY TRONG ĐÊM", "ENDING 2: FIRED BEFORE DAWN")
 			_caption.text = _tr("Cư dân đập cửa la ó ngoài hành lang. Tổ trưởng gọi điện quát tháo thu hồi chìa khóa...", "Angry residents pound the corridor rails. The supervisor barks over the line demanding your keys...")
 			_stamp.text = _tr("SA THẢI\nKHÔNG LƯƠNG", "TERMINATED\nNO PAY")
 			page1_text = _tr(
@@ -327,9 +327,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 
 		&"insane":
 			_bg.color = Color(0.14, 0.03, 0.12, 0.24)
-			_osd.text = _tr("ERR ✖  SP   05:42:19 AM   [HOẢNG SỢ 100% — SỤP ĐỔ TINH THẦN]", "ERR ✖  SP   05:42:19 AM   [FEAR 100% — MENTAL COLLAPSE]")
+			_osd.text = _tr("05:42 SÁNG · 14/11/1998 — HOẢNG SỢ 100%", "05:42 AM · NOV 14, 1998 — FEAR 100%")
 			_org.text = _tr("BỆNH VIỆN TÂM THẦN BIÊN HÒA — HỒ SƠ TIẾP NHẬN KHẨN", "BIEN HOA PSYCHIATRIC WARD — EMERGENCY ADMISSION")
-			_title.text = _tr("ENDING 4: PHÁT ĐIÊN TRONG PHÒNG TRỰC", "ENDING 4: BROKEN MIND IN THE BOOTH")
+			_title.text = _tr("KẾT CỤC 4: PHÁT ĐIÊN TRONG PHÒNG TRỰC", "ENDING 4: BROKEN MIND IN THE BOOTH")
 			_caption.text = _tr("05:42 sáng: Cư dân thấy bạn co ro dưới gầm bàn trực, xé nát tờ quy tắc và lẩm bẩm '-13.4 MHz' không ngừng...", "05:42 AM: Residents found you curled under the desk shredding the rules sheet, muttering '-13.4 MHz'...")
 			_stamp.text = _tr("NHẬP VIỆN\nMẤT NĂNG LỰC", "ADMITTED\nPSYCH WARD")
 			page1_text = _tr(
@@ -344,9 +344,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		_:
 			var eid: StringName = stats.get("entity", &"mimic")
 			_bg.color = Color(0.02, 0.04, 0.06, 0.22)
-			_osd.text = _tr("REC ●  CAM-02 HÀNH LANG TRỆT   06:18:04 AM   14.11.1998", "REC ●  CAM-02 GROUND HALL   06:18:04 AM   NOV 14 1998")
-			_org.text = _tr("CÔNG AN PHƯỜNG — TRÍCH XUẤT BĂNG VHS HIỆN TRƯỜNG", "WARD POLICE — SEIZED VHS EVIDENCE LOG")
-			_title.text = _tr("ENDING 3: BẢO VỆ CA ĐÊM MẤT TÍCH [%s]" % str(eid).to_upper(), "ENDING 3: NIGHT GUARD MISSING [%s]" % str(eid).to_upper())
+			_osd.text = _tr("06:18 SÁNG · 14/11/1998 — TRÍCH XUẤT CAMERA HÀNH LANG", "06:18 AM · NOV 14, 1998 — HALLWAY CCTV ARCHIVE")
+			_org.text = _tr("CÔNG AN PHƯỜNG — HỒ SƠ HIỆN TRƯỜNG", "WARD POLICE — CRIME SCENE REPORT")
+			_title.text = _tr("KẾT CỤC 3: BẢO VỆ CA ĐÊM MẤT TÍCH", "ENDING 3: NIGHT GUARD MISSING")
 			_caption.text = _tr("Băng VHS CAM-02 sáng hôm sau: Cửa sắt mở toang, cây đèn pin lăn dưới sàn gạch ẩm vẫn còn sáng đèn...", "CAM-02 VHS tape next morning: The iron door stands wide open; a lit flashlight rolls on the damp tiles...")
 			_stamp.text = _tr("HỒ SƠ MẤT TÍCH\nCHƯA RÕ TUNG TÍCH", "MISSING PERSON\nUNSOLVED")
 			page1_text = _tr(

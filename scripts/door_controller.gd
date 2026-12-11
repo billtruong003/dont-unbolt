@@ -48,20 +48,23 @@ func _ready() -> void:
 			_bolt_base_x = _v4_bolt.position.x
 
 	if _peephole_interact != null:
-		_peephole_interact.prompt_text = "[E] Soi Lỗ Nhìn Trộm"
+		_peephole_interact.prompt_text = "[E] Nhìn Qua Lỗ Cửa"
 		_peephole_interact.interacted.connect(_on_peephole_interacted)
 	if _handle_interact != null:
-		_handle_interact.prompt_text = "[E] Bước Ra Hành Lang"
+		_handle_interact.prompt_text = "[E] Ra Ngoài Hành Lang"
 		_handle_interact.interacted.connect(_on_handle_interacted)
 	if _exterior_interact != null:
-		_exterior_interact.prompt_text = "[E] Chui Vào Phòng Trực!"
+		_exterior_interact.prompt_text = "[E] Vào Lại Phòng Trực"
 		_exterior_interact.interacted.connect(_on_exterior_interacted)
 
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.player_mode_changed.connect(func(m: StringName) -> void:
 			var show_choices := (m == &"PEEPHOLE") and not active_case.is_empty()
-			eb.door_choices_changed.emit(show_choices, "[E] Mở chốt tiếp nhận", "[R] Từ chối (\"Giờ này không mở được!\")")
+			var loc_c := get_node_or_null("/root/Loc")
+			var acc_s: String = str(loc_c.tr_pair("[E] Mở cửa cho vào", "[E] Unbolt Door")) if loc_c != null else "[E] Mở cửa cho vào"
+			var rej_s: String = str(loc_c.tr_pair("[R] Đuổi đi (\"Muộn rồi, không mở!\")", "[R] Turn Away (\"Too late, door stays shut!\")")) if loc_c != null else "[R] Đuổi đi"
+			eb.door_choices_changed.emit(show_choices, acc_s, rej_s)
 			if show_choices:
 				_pin_visitor_claim_at_peephole()
 		)
