@@ -13,7 +13,7 @@ var _boil_frame: int = 0
 
 
 func _ready() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build_ui()
@@ -27,7 +27,7 @@ func _tr(vi_s: String, en_s: String) -> String:
 
 func _build_ui() -> void:
 	var dim := ColorRect.new()
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	dim.color = Color(0.015, 0.018, 0.022, 0.80)
 	add_child(dim)
 

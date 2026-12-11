@@ -27,6 +27,10 @@ var last_fov_crunch: float = 72.0
 var last_anim_played: StringName = &""
 var last_knockback_applied: float = 0.0
 var last_floor_pin_y: float = -1.0
+var last_gaze_triggered: bool = false
+var last_clean_eye_contact_sec: float = 0.0
+var last_physical_lunge_frames: int = 0
+var last_smash_cut_black: bool = false
 
 var _player: PlayerController = null
 var _social: SocialDeduction = null
@@ -124,11 +128,16 @@ func trigger_jumpscare_variant(entity_id: StringName, variant_id: StringName, fa
 	last_scare_beats = 0
 	last_key_light_energy = 0.0
 	last_anim_played = &""
+	last_gaze_triggered = false
+	last_clean_eye_contact_sec = 0.0
+	last_physical_lunge_frames = 0
+	last_smash_cut_black = false
 	if _player != null and _player.camera_rig != null and _player.camera_rig.camera != null:
 		_saved_fov = _player.camera_rig.camera.fov
 	last_fov_crunch = _saved_fov
 	var prev_mode := _player.mode if _player != null else &"SEATED"
-	if _player != null:
+	# For agency-driven Mimic scares, let player keep control during Beat 1 Gaze-Trigger!
+	if _player != null and entity_id != &"mimic":
 		_player.set_mode(&"JUMPSCARE")
 
 	var sd := get_node_or_null("/root/ShaderDirector")
@@ -313,9 +322,99 @@ func _choreo_drowned(vid: StringName, sd: Node, audio: Node) -> bool:
 	return await _wait(0.26)
 
 
+func _wait_for_player_gaze_or_grab(ambush_pos: Vector3, max_wait_sec: float, audio: Node) -> bool:
+	var sd := get_node_or_null("/root/ShaderDirector")
+	var fast: bool = fast_choreo or (sd != null and bool(sd.fast_test_mode)) or DisplayServer.get_name() == "headless"
+	if audio != null:
+		audio.play_sfx_3d(&"ghost_whisper", ambush_pos + Vector3(0, 1.5, 0), 3.0, 0.08)
+	var elapsed := 0.0
+	var limit := 0.06 if fast else max_wait_sec
+	while elapsed < limit and is_inside_tree():
+		var dt := 0.02 if fast else maxf(0.012, get_process_delta_time())
+		elapsed += dt
+		if _player != null and _player.camera_rig != null and _player.camera_rig.camera != null:
+			var cam := _player.camera_rig.camera
+			var cam_fwd := -cam.global_transform.basis.z
+			var to_mon := (ambush_pos + Vector3(0.0, 1.56, 0.0) - cam.global_position).normalized()
+			if _stage_pivot != null:
+				var look_dir := Vector3(cam.global_position.x - ambush_pos.x, 0.0, cam.global_position.z - ambush_pos.z)
+				if look_dir.length_squared() > 0.01:
+					_stage_pivot.rotation.y = atan2(look_dir.x, look_dir.z)
+			if cam_fwd.dot(to_mon) >= 0.76:
+				last_gaze_triggered = true
+				break
+		await get_tree().process_frame
+	if not is_inside_tree():
+		return false
+	# Lock mode & smoothly turn camera eye-to-eye if player didn't turn in time (NEVER 1-frame snap!)
+	if _player != null:
+		_player.set_mode(&"JUMPSCARE")
+		if _player.hands != null:
+			_player.hands.visible = false
+		if not last_gaze_triggered and audio != null:
+			audio.play_sfx_varied(&"scare_crunch_01", 2.0, 0.85, 1.05)
+		if _player.camera_rig != null:
+			var start_xf := _player.camera_rig.global_transform
+			var target_eye := ambush_pos + Vector3(0.0, 1.62, 0.0)
+			var end_xf := start_xf.looking_at(target_eye, Vector3.UP) if start_xf.origin.distance_squared_to(target_eye) > 0.05 else start_xf
+			var turn_steps := 3 if fast else 10
+			for s in range(1, turn_steps + 1):
+				var r := float(s) / float(turn_steps)
+				_player.camera_rig.global_transform = start_xf.interpolate_with(end_xf, r * r * (3.0 - 2.0 * r))
+				await get_tree().process_frame
+	return is_inside_tree()
+
+
+func _run_eye_contact_and_60fps_lunge(start_pos: Vector3, sd: Node, audio: Node, style: StringName, pin_floor: bool = false) -> bool:
+	var fast: bool = fast_choreo or (sd != null and bool(sd.fast_test_mode)) or DisplayServer.get_name() == "headless"
+	# BEAT 2: 0.26s Clean Uncanny Eye-Contact Freeze (0% blood blur so monster silhouette burns into retina!)
+	if sd != null:
+		sd.set_blood_fx(0.0, 0.0)
+		sd.set_drowsy_fx(0.0, 0.0, 0.0)
+	last_clean_eye_contact_sec = 0.26
+	last_scare_beats += 1
+	if not await _wait(0.26):
+		return false
+
+	# BEAT 3: 60-FPS Smooth Physical Lunge straight into Camera Eye-Line -> Hard Black VHS Smash-Cut!
+	_fire_scare_boom(style, audio)
+	var cam_pos := _player.camera_rig.global_position if (_player != null and _player.camera_rig != null) else Vector3(0.0, 1.45, -0.5)
+	var cam_fwd := -_player.camera_rig.global_transform.basis.z if (_player != null and _player.camera_rig != null) else Vector3(0.0, 0.0, -1.0)
+	var end_pos := cam_pos + cam_fwd * 0.36 - Vector3(0.0, 1.56, 0.0)
+	var steps := 4 if fast else 16
+	last_physical_lunge_frames = 0
+	for i in range(1, steps + 1):
+		var r := float(i) / float(steps)
+		var ease_r := r * r
+		if _stage_pivot != null:
+			_stage_pivot.global_position = start_pos.lerp(end_pos, ease_r)
+		_crunch_fov(lerpf(_saved_fov, 44.0, ease_r))
+		if _player != null and _player.camera_rig != null:
+			_player.camera_rig.add_trauma(0.85)
+			if pin_floor:
+				_player.camera_rig.global_position.y = lerpf(cam_pos.y, 0.26, ease_r)
+				last_floor_pin_y = _player.camera_rig.global_position.y
+		if sd != null and r > 0.55:
+			sd.set_blood_fx(lerpf(0.0, 0.52, (r - 0.55) / 0.45), 0.92)
+		last_physical_lunge_frames += 1
+		await get_tree().process_frame
+		if not is_inside_tree():
+			return false
+
+	# Hard Black VHS Tape-Snap Smash-Cut (NEVER leave 3D model frozen awkwardly in front of lens!)
+	_clear_stage()
+	last_smash_cut_black = true
+	if sd != null:
+		sd.set_drowsy_fx(1.0, 1.0, 0.0)
+	if audio != null:
+		audio.play_sfx_varied(&"radio_static", 4.0, 0.88, 1.12)
+	last_scare_beats += 1
+	return await _wait(0.24)
+
+
 func _choreo_mimic(vid: StringName, sd: Node, audio: Node) -> bool:
+	var ambush_pos := Vector3(0.18, 0.0, 0.32) if vid == &"mimic_false_relief" else Vector3(0.0, 0.0, -1.68)
 	if vid == &"mimic_false_relief":
-		# Psychological False-Relief Delay: Door opens to an EMPTY hallway, lamp blows out!
 		if _door != null:
 			_door.set_door_open(true)
 		if _desk != null and _desk.has_method("toggle_lamp") and bool(_desk.get("lamp_on")):
@@ -323,69 +422,45 @@ func _choreo_mimic(vid: StringName, sd: Node, audio: Node) -> bool:
 		var eb := get_node_or_null("/root/EventBus")
 		var loc := get_node_or_null("/root/Loc")
 		if eb != null:
-			var fmsg := "Ủa... Nãy rõ ràng có người đứng gõ ngoài lỗ cửa mà sao trống không vậy?!"
+			var fmsg := "Ủa... Nãy rõ ràng có người đứng gõ ngoài lỗ cửa mà sao trống không vậy?! ... Khoan, tiếng thở sau lưng?!"
 			if loc != null:
-				fmsg = loc.tr_pair(fmsg, "Wait... Someone was standing right outside the peephole—why is the hallway completely empty?!")
-			eb.voice_requested.emit("Bảo Vệ", fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.2)
+				fmsg = loc.tr_pair(fmsg, "Wait... Someone was right outside the peephole—why is it empty?! ...Wait, breathing behind me?!")
+			eb.voice_requested.emit("Bảo Vệ", fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.4)
+		_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.16, 0.12), 3.8, 2.8)
+		if _stage_pivot != null:
+			_stage_pivot.global_position = ambush_pos
 		last_scare_beats += 1
-		if not await _wait(2.15):
+		if not await _wait_for_player_gaze_or_grab(ambush_pos, 3.0, audio):
 			return false
-		if audio != null:
-			audio.play_sfx_varied(&"footstep", 3.5, 1.15, 1.32)
-		if _player != null:
-			_player.yaw = PI
 	elif vid == &"mimic_uncanny_walkin":
-		# Resident walks calmly across threshold before snapping neck & morphing!
 		if _door != null:
 			_door.set_door_open(true)
 		var disguise_path := _door.last_visitor_model_path if _door != null else "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 		_spawn_custom_model(disguise_path, &"02_Walk", Color(0.95, 0.80, 0.62), 2.2, 2.4)
 		if _stage_pivot != null:
-			_stage_pivot.global_position = Vector3(0.0, 0.0, -1.65)
+			_stage_pivot.global_position = Vector3(0.0, 0.0, -1.72)
 		last_scare_beats += 1
-		if not await _wait(0.72):
+		if not await _wait(0.65):
 			return false
 		if audio != null:
 			audio.play_sfx_varied(&"scare_crunch_01", 3.0, 0.85, 1.15)
-	else:
-		_spawn_rigged(&"mimic", &"01_Idle_Uncanny", Color(1.0, 0.16, 0.12), 3.2, 2.6)
+		_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.16, 0.12), 3.8, 2.8)
 		if _stage_pivot != null:
-			_stage_pivot.global_position = Vector3(0.0, -0.45, -0.48) if vid == &"mimic_under_desk" else Vector3(0.0, 0.0, -1.86)
+			_stage_pivot.global_position = ambush_pos
+		if not await _wait_for_player_gaze_or_grab(ambush_pos, 1.6, audio):
+			return false
+	else:
+		if _door != null:
+			_door.set_door_open(true)
+		ambush_pos = Vector3(0.0, -0.35, -0.68) if vid == &"mimic_under_desk" else Vector3(0.0, 0.0, -1.68)
+		_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.16, 0.12), 3.8, 2.8)
+		if _stage_pivot != null:
+			_stage_pivot.global_position = ambush_pos
 		last_scare_beats += 1
-		if not await _wait(0.52):
+		if not await _wait_for_player_gaze_or_grab(ambush_pos, 2.2, audio):
 			return false
 
-	# Climax Strike: Under-Chin Uplight + FOV Crunch 44 deg + Floor Pin y=0.26m!
-	if _door != null:
-		_door.set_door_open(true)
-	_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.14, 0.10), 3.6, 2.8)
-	if _stage_pivot != null:
-		if vid == &"mimic_false_relief":
-			_stage_pivot.global_position = Vector3(0.0, 0.0, 0.15)
-			_stage_pivot.rotation.y = PI
-		elif vid == &"mimic_under_desk":
-			_stage_pivot.global_position = Vector3(0.0, -0.10, -0.95)
-		else:
-			_stage_pivot.global_position = Vector3(0.0, 0.0, -1.08)
-	_crunch_fov(44.0)
-	if _player != null and _player.camera_rig != null:
-		var face_yaw := PI if vid == &"mimic_false_relief" else 0.0
-		_player.camera_rig.global_position = Vector3(0.0, 0.26, -0.58)
-		_player.camera_rig.rotation = Vector3(deg_to_rad(52.0), face_yaw, deg_to_rad(-9.0))
-		_player.camera_rig.add_trauma(1.0)
-		last_floor_pin_y = _player.camera_rig.global_position.y
-	if sd != null:
-		sd.set_blood_fx(0.94, 1.0)
-	if audio != null:
-		audio.play_sfx_varied(&"door_latch_heavy", 3.5, 0.88, 1.10)
-	_fire_scare_boom(&"mimic", audio)
-	last_scare_beats += 1
-	if not await _wait(1.02):
-		return false
-	if audio != null:
-		audio.play_sfx_varied(&"radio_static", 5.0, 0.90, 1.15)
-	last_scare_beats += 1
-	return await _wait(0.22)
+	return await _run_eye_contact_and_60fps_lunge(ambush_pos, sd, audio, &"mimic", true)
 
 
 func _choreo_shrine_keeper(vid: StringName, sd: Node, audio: Node) -> bool:
@@ -397,38 +472,22 @@ func _choreo_shrine_keeper(vid: StringName, sd: Node, audio: Node) -> bool:
 		audio.play_sfx_varied(&"breaker_clunk", 3.0, 0.88, 1.12)
 		audio.play_sfx(&"heartbeat", 3.0)
 	last_scare_beats += 1
-	if not await _wait(1.08):
+	if not await _wait(0.95):
 		return false
 
 	if vid == &"keeper_iron_door_pry" and _door != null:
 		_door.set_door_open(true)
-	elif vid == &"keeper_blindside_whip" and _player != null:
-		_player.yaw = wrapf(_player.yaw + deg_to_rad(86.0), -PI, PI)
-
 	var p_pos := _player.global_position if _player != null else Vector3.ZERO
 	var fwd := -Basis(Vector3.UP, _player.yaw if _player != null else 0.0).z
-	if sd != null:
-		sd.set_drowsy_fx(0.32, 0.0, 0.0)
-		sd.set_blood_fx(0.82, 0.96)
-	_spawn_rigged(&"shrine_keeper", &"03_Jumpscare_Curse", Color(1.0, 0.14, 0.08), 3.6, 3.2, true)
-	var dists: Array[float] = [2.65, 1.25, 0.42]
-	for idx in range(dists.size()):
-		var dist := dists[idx]
-		if _stage_pivot != null:
-			var y_pos := 0.35 if (vid == &"keeper_3strobe_drop" and idx == 2) else 0.0
-			_stage_pivot.global_position = Vector3(p_pos.x, y_pos, p_pos.z) + fwd * dist
-			_stage_pivot.rotation.y = atan2(-fwd.x, -fwd.z)
-		if idx == 2:
-			_crunch_fov(44.0)
-			_fire_scare_boom(&"shrine_keeper", audio)
-		elif audio != null:
-			audio.play_sfx_varied(&"wooden_moktak", 3.0, 0.85, 1.18)
-		if _player != null and _player.camera_rig != null:
-			_player.camera_rig.add_trauma(0.75)
-		last_scare_beats += 1
-		if not await _wait(0.26):
-			return false
-	return await _wait(0.20)
+	var start_pos := Vector3(p_pos.x, 0.0, p_pos.z) + fwd * 2.35
+	_spawn_rigged(&"shrine_keeper", &"03_Jumpscare_Curse", Color(1.0, 0.14, 0.08), 3.8, 3.2, true)
+	if _stage_pivot != null:
+		_stage_pivot.global_position = start_pos
+		_stage_pivot.rotation.y = atan2(-fwd.x, -fwd.z)
+	if audio != null:
+		audio.play_sfx_3d(&"wooden_moktak", start_pos + Vector3(0, 1.4, 0), 3.5)
+	last_scare_beats += 1
+	return await _run_eye_contact_and_60fps_lunge(start_pos, sd, audio, &"shrine_keeper", false)
 
 
 func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:

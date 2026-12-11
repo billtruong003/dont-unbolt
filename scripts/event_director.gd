@@ -15,6 +15,7 @@ var dead_phone_kind: StringName = &"anomaly"
 var ch0_broadcast_fired: bool = false
 var room_light_on: bool = true
 var triggered_micro_scares: Dictionary = {}
+var triggered_near_misses: Dictionary = {}
 
 var _ftue: FtuePhone = null
 var _radar: RadarController = null
@@ -59,6 +60,7 @@ func _ready() -> void:
 	if eb != null:
 		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
 			triggered_micro_scares.clear()
+			triggered_near_misses.clear()
 			dead_phone_armed = false
 			dead_phone_kind = &"anomaly"
 			ch0_broadcast_fired = false
@@ -90,6 +92,10 @@ func _ready() -> void:
 			if m == &"PEEPHOLE" and gs != null and gs.in_game_hours >= 1.3 and _door != null and _door.active_case.is_empty():
 				if _micro_scare_cooldown <= 0.0 and not triggered_micro_scares.has(&"ms01_peephole_shadow"):
 					trigger_micro_scare(&"ms01_peephole_shadow")
+		)
+		eb.document_inspect_changed.connect(func(is_open: bool, kind: StringName) -> void:
+			if not is_open and kind == &"evidence" and not triggered_near_misses.has(&"nm04_post_evidence_whisper"):
+				trigger_near_miss(&"nm04_post_evidence_whisper")
 		)
 		eb.sleeper_reality_shifted.connect(func(_r: String) -> void:
 			trigger_micro_scare(&"ms06_cursed_note_rustle")
@@ -293,6 +299,46 @@ func answer_dead_phone() -> bool:
 	if eb != null:
 		var spk2: String = str(loc.tr_pair("Đường Dây Chết", "Dead Line")) if loc != null else "Đường Dây Chết"
 		eb.voice_requested.emit(spk2, "... khò... cốc... cốc...", VisualVoiceBox.P0_CRITICAL, &"blip_anomaly", 2.8)
+	return true
+
+
+func trigger_near_miss(nm_id: StringName) -> bool:
+	if triggered_near_misses.has(nm_id):
+		return false
+	triggered_near_misses[nm_id] = true
+	var audio := get_node_or_null("/root/AudioSynth")
+	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
+	match nm_id:
+		&"nm01_peephole_eye":
+			if audio != null:
+				audio.play_sfx_3d(&"wet_footstep", Vector3(0.0, 1.4, -2.35), 2.5)
+			if eb != null:
+				var m1: String = str(loc.tr_pair("Á! Có con mắt trắng dã vừa ghé sát lỗ nhìn trộm nhìn ngược vô... rồi vụt chạy mất!", "GAH! A pale eye was just pressed right up against the peephole staring back... then darted away!")) if loc != null else "Có con mắt trắng dã vừa ghé sát lỗ nhìn trộm!"
+				eb.voice_requested.emit("Bảo Vệ", m1, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.2)
+		&"nm02_tjunction_silhouette":
+			if audio != null:
+				audio.play_sfx_3d(&"tube_flicker", Vector3(0.0, 2.5, -8.0), 3.0)
+				audio.play_sfx_3d(&"drowned_hiss", Vector3(0.0, 1.3, -8.0), 1.5)
+			if eb != null:
+				var m2: String = str(loc.tr_pair("Khoan... Bóng ai vừa đứng dưới bảng ngã ba trong chùm đèn pin?! Đèn chớp cái đã biến mất!", "Wait... Who was standing under the T-Junction sign in my flashlight beam?! Gone after one blink!")) if loc != null else "Bóng ai vừa đứng dưới bảng ngã ba?!"
+				eb.voice_requested.emit("Bảo Vệ", m2, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
+		&"nm03_mirror_phantom":
+			if audio != null:
+				audio.play_sfx_3d(&"ghost_whisper", Vector3(-2.4, 1.5, -8.8), 2.5)
+			if eb != null:
+				var m3: String = str(loc.tr_pair("Trong gương cầu lồi rõ ràng có bóng người đứng sau lưng mình... Quay lại thì trống không!", "There was clearly someone standing behind me in the convex mirror... Nothing when I turned around!")) if loc != null else "Trong gương cầu lồi có bóng người sau lưng!"
+				eb.voice_requested.emit("Bảo Vệ", m3, VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
+		&"nm04_post_evidence_whisper":
+			if audio != null:
+				var wpos := _player.global_position + Vector3(0.0, 1.4, 0.9) if _player != null else Vector3(0.0, 1.4, -2.0)
+				audio.play_sfx_3d(&"ghost_whisper", wpos, 2.5)
+				audio.play_sfx_3d(&"iron_door_creak", Vector3(0.0, 1.2, -2.0), 1.0)
+			if eb != null:
+				var m4: String = str(loc.tr_pair("Rợn cả gáy... Vừa cầm vật chứng này lên là nghe tiếng thở lạnh sát sau lưng...", "Chills down my spine... The second I picked up that evidence, I heard cold breathing right behind me...")) if loc != null else "Vừa nhặt vật chứng lên là nghe tiếng thở lạnh sau lưng..."
+				eb.voice_requested.emit("Bảo Vệ", m4, VisualVoiceBox.P1_STORY, &"blip_guard", 4.0)
+		_:
+			return false
 	return true
 
 
