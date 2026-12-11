@@ -13,6 +13,8 @@ const INTERACT_RANGE_WALK: float = 2.38
 const INTERACT_RANGE_SEAT: float = 2.12
 const SEATED_YAW_LIMIT: float = deg_to_rad(125.0)
 const SEATED_PITCH_LIMIT: float = deg_to_rad(46.0)
+const FLASHLIGHT_ENERGY: float = 5.2
+const FLASHLIGHT_ANGLE: float = 23.0
 const MAP_SAFE_ZONES: Array[Rect2] = [
 	Rect2(-1.62, -1.66, 3.24, 3.28),  # 0: SafeRoom
 	Rect2(-1.60, -9.64, 3.20, 7.34),  # 1: Main Hallway
@@ -122,10 +124,10 @@ func _ensure_nodes() -> void:
 			flashlight_spot.name = "FlashlightSpot"
 			flashlight_spot.position = Vector3(0.20, -0.15, -0.46)
 			flashlight_spot.light_color = Color(1.0, 0.95, 0.84)
-			flashlight_spot.light_energy = 4.8
+			flashlight_spot.light_energy = FLASHLIGHT_ENERGY
 			flashlight_spot.spot_range = 22.0
-			flashlight_spot.spot_angle = 38.0
-			flashlight_spot.spot_attenuation = 0.85
+			flashlight_spot.spot_angle = FLASHLIGHT_ANGLE
+			flashlight_spot.spot_attenuation = 1.65
 			flashlight_spot.shadow_enabled = true
 			flashlight_spot.visible = false
 			camera_rig.camera.add_child(flashlight_spot)
@@ -387,11 +389,11 @@ func _update_flashlight_output(delta: float, panic: float) -> void:
 	var grace_warning: bool = _drowned_ref != null and _drowned_ref.grace_warning_active
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and gs.user_reduce_flashing:
-		flashlight_spot.light_energy = 4.8 * (1.0 - 0.24 * maxf(panic, 0.75 if grace_warning else 0.0))
+		flashlight_spot.light_energy = FLASHLIGHT_ENERGY * (1.0 - 0.24 * maxf(panic, 0.75 if grace_warning else 0.0))
 		return
-	var fear_dip: bool = panic > 0.0 and fmod(_sputter_clock * 3.0, 1.0) < 0.34 * panic
+	var fear_dip: bool = panic > 0.0 and fmod(_sputter_clock * 2.5, 1.0) < 0.25 * panic
 	var warning_dip: bool = grace_warning and int(_sputter_clock * 24.0) % 2 == 0
-	flashlight_spot.light_energy = 0.35 if fear_dip or warning_dip else 4.8
+	flashlight_spot.light_energy = 0.35 if fear_dip or warning_dip else FLASHLIGHT_ENERGY
 
 
 func _is_flashlight_shining() -> bool:

@@ -3,6 +3,7 @@ class_name NpcActor
 extends Node3D
 
 const DEFAULT_V4_NPC := "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
+const CHARACTER_TEXELS_PER_METER: float = 64.0
 const EDITOR_NPC_PATHS: Array[String] = [
 	"res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb",
 	"res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb",
@@ -73,11 +74,24 @@ func show_npc(model_path: String, initial_anim: StringName = &"01_Idle_Creepy", 
 	var sd := get_node_or_null("/root/ShaderDirector")
 	if sd != null:
 		sd.apply_psx_to_tree(_rig_root)
+		_match_character_materials(_rig_root)
 
 	_anim_player = _find_anim_player(_rig_root)
 	set_render_layers(_render_layer_mask)
 	play_anim(initial_anim)
 	visible = true
+
+
+static func _match_character_materials(rig: Node) -> void:
+	for node: Node in rig.find_children("*", "MeshInstance3D", true, false):
+		var piece := node as MeshInstance3D
+		if piece.mesh == null:
+			continue
+		for surface: int in range(piece.mesh.get_surface_count()):
+			var material := piece.get_active_material(surface) as ShaderMaterial
+			if material != null and material.shader != null and material.shader.resource_path == "res://shaders/psx_surface.gdshader":
+				piece.set_instance_shader_parameter("texels_per_meter", CHARACTER_TEXELS_PER_METER)
+				break
 
 
 func play_anim(anim_name: StringName, speed: float = 1.0, loop_override: int = -1) -> void:

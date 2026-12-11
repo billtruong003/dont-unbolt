@@ -2472,6 +2472,35 @@
    "started_at": "2026-12-12T03:33:37",
    "status": "integrated"
   },
+  "T-P16-04": {
+   "attempts": 0,
+   "base": "71ab4833858b5dc9adde4218df79d60909851953",
+   "extra_attempts": 0,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-12T03:34:46",
+     "base": "71ab4833858b5dc9adde4218df79d60909851953",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-12T03:35:39",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-12T03:35:39",
+    "dir": "harness/logs/T-P16-04/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "88cc4c764f221981006fcf41c5e3c64da7e4ccc4"
+   },
+   "posts": 1,
+   "started_at": "2026-12-12T03:34:46",
+   "status": "green"
+  },
   "T-P2-01": {
    "attempts": 0,
    "base": "f4ef0bf47371cb4345a93bfded24eaeabf65eacd",
