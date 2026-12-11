@@ -11,6 +11,7 @@ var current_page: int = 1
 var total_pages: int = 2
 var page1_text: String = ""
 var page2_text: String = ""
+var report_text: String = ""
 
 @onready var _bg: ColorRect = %Bg
 @onready var _retro_canvas: Control = %RetroCanvas
@@ -26,6 +27,8 @@ var page2_text: String = ""
 @onready var _btn_menu: Button = %BtnMenu
 var _btn_page: Button = null
 var _page_badge: Label = null
+var _unlock_banner: Label = null
+var _ending_stats: Dictionary = {}
 
 var _reveal_seq: int = 0
 var _boil_tick: float = 0.0
@@ -61,6 +64,15 @@ func _ready() -> void:
 	_page_badge.add_theme_font_size_override("font_size", 12)
 	_page_badge.add_theme_color_override("font_color", Color(0.56, 0.14, 0.12, 0.92))
 	_paper.add_child(_page_badge)
+	_unlock_banner = Label.new()
+	_unlock_banner.name = "NewEndingBanner"
+	_unlock_banner.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_unlock_banner.offset_left = -240.0
+	_unlock_banner.offset_right = 240.0
+	_unlock_banner.offset_top = 52.0
+	_unlock_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	SketchUi.style_retro_label(_unlock_banner, 17, Color(1.0, 0.79, 0.36), 4)
+	add_child(_unlock_banner)
 
 	_btn_page = Button.new()
 	_btn_page.name = "BtnPageFlip"
@@ -111,10 +123,16 @@ func _ready() -> void:
 			stamp_slammed = false
 		)
 		eb.shift_ended.connect(func(eid: StringName, stats: Dictionary) -> void:
-			show_ending(eid, stats, false)
+			show_ending.call_deferred(eid, stats, false)
 		)
 		if eb.has_signal("locale_changed"):
-			eb.locale_changed.connect(func(_l: StringName) -> void: _refresh_button_labels())
+			eb.locale_changed.connect(func(_l: StringName) -> void:
+				_refresh_button_labels()
+				if visible:
+					_refresh_report(last_ending_id, _ending_stats)
+					if current_page == 3:
+						set_page(3, true)
+			)
 
 
 func _apply_retro_paper_fonts() -> void:
@@ -161,22 +179,24 @@ func _refresh_button_labels() -> void:
 	if _btn_page != null:
 		if current_page == 1:
 			_btn_page.text = "> " + _tr("LẬT TRANG 2: QUYẾT ĐỊNH CỦA BẠN", "NEXT PAGE: YOUR CHOICE")
+		elif total_pages == 3:
+			_btn_page.text = _t(&"REPORT_TITLE") if current_page == 2 else _t(&"REPORT_RETURN")
 		else:
 			_btn_page.text = "< " + _tr("XEM LẠI TRANG 1", "BACK TO PAGE 1")
 	if _page_badge != null:
-		_page_badge.text = _tr("TRANG %d / %d" % [current_page, total_pages], "PAGE %d / %d" % [current_page, total_pages])
+		_page_badge.text = _t(&"REPORT_PAGE") % [current_page, total_pages]
 
 
 func set_page(page_idx: int, instant: bool = false) -> void:
 	current_page = clampi(page_idx, 1, total_pages)
-	_full_body_text = page1_text if current_page == 1 else page2_text
+	_full_body_text = page1_text if current_page == 1 else (page2_text if current_page == 2 else report_text)
 	_body.text = _full_body_text
 	_refresh_button_labels()
 	var on_p2: bool = (current_page == 2)
 	if _btn_retry != null:
-		_btn_retry.visible = on_p2
+		_btn_retry.visible = current_page == total_pages
 	if _btn_menu != null:
-		_btn_menu.visible = on_p2
+		_btn_menu.visible = current_page == total_pages
 	if instant:
 		_body.visible_characters = -1
 		_typing_active = false
@@ -200,7 +220,7 @@ func set_page(page_idx: int, instant: bool = false) -> void:
 
 
 func flip_next_page() -> void:
-	var nxt: int = 2 if current_page == 1 else 1
+	var nxt: int = current_page % total_pages + 1
 	var sd := get_node_or_null("/root/ShaderDirector")
 	var fast: bool = DisplayServer.get_name() == "headless" or (sd != null and sd.fast_test_mode)
 	set_page(nxt, fast)
@@ -246,6 +266,9 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 	_reveal_seq += 1
 	var seq := _reveal_seq
 	last_ending_id = ending_id
+	_ending_stats = stats
+	total_pages = 3 if stats.has("door_report") else 2
+	_refresh_report(ending_id, stats)
 	var neg_hits := int(stats.get("neg_coord_hits", 0))
 	var has_muddy_log := bool(stats.get("muddy_log_found", false))
 	secret_stinger_active = (ending_id == &"dawn_6am" and neg_hits >= 2)
@@ -382,6 +405,36 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		var tw := create_tween()
 		tw.tween_property(_paper, "modulate:a", 1.0, 0.45)
 		set_page(1, false)
+
+
+func _t(key: StringName) -> String:
+	var loc := get_node_or_null("/root/Loc")
+	return str(loc.t(key)) if loc != null else String(key)
+
+
+func _refresh_report(ending_id: StringName, stats: Dictionary) -> void:
+	var loc := get_node_or_null("/root/Loc")
+	var names := PackedStringArray()
+	var report: Dictionary = stats.get("door_report", {})
+	var rejected: Array = report.get("wrongly_rejected", [])
+	if not rejected.is_empty():
+		for profile: NpcProfile in NpcCatalog.get_all_npcs():
+			if rejected.has(profile.npc_id):
+				names.append(profile.get_name_localized(loc != null and loc.is_en()))
+	var cause: StringName = {
+		&"dawn_6am": &"REPORT_DAWN", &"madman": &"REPORT_COMPLAINTS", &"insane": &"REPORT_FEAR",
+	}.get(ending_id, &"REPORT_CAUGHT")
+	if ending_id == &"caught":
+		cause = {&"shrine_keeper": &"REPORT_DEFENSES", &"drowned": &"REPORT_FLOOD"}.get(stats.get("entity"), cause)
+	report_text = "\n\n".join([
+		_t(&"REPORT_TITLE"),
+		_t(&"REPORT_DECISIONS") % [int(report.get("correct", 0)), int(report.get("incorrect", 0))],
+		_t(&"REPORT_REJECTED") % (_t(&"REPORT_NONE") if names.is_empty() else ", ".join(names)),
+		_t(&"REPORT_UNATTENDED") % [int(stats.get("missed_residents", 0)), int(stats.get("booth_intrusions", 0))],
+		_t(&"REPORT_CAUSE") % _t(cause),
+	])
+	_unlock_banner.visible = bool(stats.get("new_ending", false))
+	_unlock_banner.text = _t(&"REPORT_NEW_ENDING") % int(stats.get("ending_count", 0))
 
 
 func _get_entity_report(eid: StringName) -> String:

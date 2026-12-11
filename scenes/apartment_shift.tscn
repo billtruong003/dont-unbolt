@@ -1,4 +1,4 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=41 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hallway_lighting.gd" id="2_hlight"]
@@ -39,6 +39,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/segoeuib.ttf" id="55_vnfont"]
 [ext_resource type="Environment" path="res://environments/night_psx_env.tres" id="56_nightenv"]
 [ext_resource type="Script" path="res://scripts/editor_night_preview.gd" id="57_edprev"]
+[ext_resource type="Script" path="res://scripts/status_led_panel.gd" id="58_status_led"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -285,6 +286,8 @@ func _wire_systems() -> void:
 	var js := get_node_or_null(\"Systems/JumpscareDirector\") as JumpscareDirector
 	var player := sv.get_node(\"Player\") as PlayerController
 	_door = sv.get_node(\"SafeRoom/IronDoor\") as DoorController
+	var status_panel := sv.get_node(\"SafeRoom/StatusLedPanel\") as StatusLedPanel
+	status_panel.bind_systems(_dm, _door)
 	var npc_actor := sv.get_node_or_null(\"SafeRoom/IronDoor/NpcSpot/NpcActor\") as NpcActor
 	var drowned := sv.get_node_or_null(\"DrownedEntity\") as DrownedStalker
 	_drowned = drowned
@@ -1261,6 +1264,10 @@ transform = Transform3D(0.994522, 0, -0.104528, 0, 1, 0, 0.104528, 0, 0.994522, 
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -2.0)
 
 [node name="NpcActor" parent="SubViewportContainer/SubViewport/SafeRoom/IronDoor/NpcSpot" instance=ExtResource("34_npc")]
+
+[node name="StatusLedPanel" type="Node3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
+position = Vector3(0.87, 1.52, -1.79)
+script = ExtResource("58_status_led")
 
 [node name="SafeRoomLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.55, 0)

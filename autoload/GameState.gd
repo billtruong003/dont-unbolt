@@ -4,6 +4,7 @@ const SAVE_PATH := "user://toadoam_save.cfg"
 const INCENSE_STICKS_PER_BUNDLE: int = 3
 const MAX_INCENSE_STICKS: int = 2 * INCENSE_STICKS_PER_BUNDLE
 const MAX_SPARE_FUSES: int = 2
+const HALLWAY_FEAR_PER_SECOND: float = 0.26
 
 const DIFF_ORDER: Array[StringName] = [&"easy", &"normal", &"hard"]
 const DIFF_PROFILES := {
@@ -31,7 +32,8 @@ var fear_state: StringName = &"CALM"
 var in_hallway: bool = false
 var missed_residents: int = 0
 var booth_intrusions: int = 0
-const HALLWAY_FEAR_PER_SECOND: float = 0.26
+var _door_report: Dictionary = {}
+var _last_ending_id: StringName = &""
 var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
@@ -65,6 +67,9 @@ var shifts_played: int = 0
 func _ready() -> void:
 	load_best_record()
 	load_settings()
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.door_decision_made.connect(_record_door_decision)
 	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
@@ -145,6 +150,8 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	in_hallway = false
 	missed_residents = 0
 	booth_intrusions = 0
+	_door_report = {"correct": 0, "incorrect": 0, "wrongly_rejected": []}
+	_last_ending_id = &""
 	complain = 0.0
 	neg_coord_hits = 0
 	incense_sticks = INCENSE_STICKS_PER_BUNDLE
@@ -368,8 +375,10 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		return
 	shift_ended_flag = true
 	shift_active = false
+	_last_ending_id = ending_id
 	shifts_played += 1
 	var e_code := resolve_ending_code(ending_id, neg_coord_hits, muddy_log_found)
+	var new_ending: bool = not unlocked_endings.has(e_code)
 	record_ending_unlocked(e_code)
 	save_settings()
 	if shift_mode == &"endless":
@@ -384,11 +393,27 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		"neg_coord_hits": neg_coord_hits,
 		"muddy_log_found": muddy_log_found,
 		"lore_count": unlocked_lore.size(),
+		"door_report": _door_report,
+		"missed_residents": missed_residents,
+		"booth_intrusions": booth_intrusions,
+		"new_ending": new_ending,
+		"ending_count": unlocked_endings.size(),
 	}
 	stats.merge(extra, true)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.shift_ended.emit(ending_id, stats)
+
+
+func _record_door_decision(opened: bool, is_real: bool, npc_id: StringName) -> void:
+	if _door_report.is_empty() or (not shift_active and not (_last_ending_id == &"madman" and is_real and not opened)):
+		return
+	var bucket: String = "correct" if opened == is_real else "incorrect"
+	_door_report[bucket] = int(_door_report[bucket]) + 1
+	if not opened and is_real:
+		var rejected: Array = _door_report["wrongly_rejected"]
+		if not rejected.has(npc_id):
+			rejected.append(npc_id)
 
 
 func set_mouse_sensitivity(mult: float) -> void:

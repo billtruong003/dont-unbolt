@@ -2,6 +2,19 @@ class_name LocData
 extends RefCounted
 
 const STRINGS := {
+	&"STATUS_BREAKER": {&"vi": "CẦU DAO", &"en": "BREAKER"},
+	&"STATUS_INCENSE": {&"vi": "NHANG", &"en": "INCENSE"},
+	&"STATUS_DOOR": {&"vi": "CỬA SẮT", &"en": "IRON DOOR"},
+	&"REPORT_TITLE": {&"vi": "BIÊN BẢN CUỐI CA", &"en": "END-OF-SHIFT REPORT"},
+	&"REPORT_DECISIONS": {&"vi": "Quyết định đúng: %d · Quyết định sai: %d", &"en": "Correct calls: %d · Wrong calls: %d"},
+	&"REPORT_REJECTED": {&"vi": "Cư dân bị từ chối nhầm: %s", &"en": "Residents wrongly turned away: %s"},
+	&"REPORT_UNATTENDED": {&"vi": "Khách bỏ đi: %d · Lượt đột nhập: %d", &"en": "Missed residents: %d · Booth intrusions: %d"},
+	&"REPORT_CAUSE": {&"vi": "Lý do kết thúc ca: %s", &"en": "Reason the shift ended: %s"},
+	&"REPORT_NONE": {&"vi": "Không có", &"en": "None"},
+	&"REPORT_RETURN": {&"vi": "QUAY LẠI TRANG ĐẦU", &"en": "BACK TO FIRST PAGE"},
+	&"REPORT_PAGE": {&"vi": "TRANG %d / %d", &"en": "PAGE %d / %d"},
+	&"REPORT_NEW_ENDING": {&"vi": "MỞ KHÓA KẾT CỤC MỚI (%d/6)", &"en": "NEW ENDING UNLOCKED (%d/6)"},
+	&"GUARD_SPEAKER": {&"vi": "Bảo Vệ", &"en": "Guard"},
 	&"GAME_TITLE": {
 		&"vi": "ĐỪNG MỞ CỬA CHO CHÚNG",
 		&"en": "DON'T UNBOLT",

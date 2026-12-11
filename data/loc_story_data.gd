@@ -2,6 +2,19 @@ class_name LocStoryData
 extends RefCounted
 
 const STRINGS := {
+	&"CONSEQUENCE_DP1": {&"vi": "Mình mở cửa cho kẻ giả. Nó vừa giật sập cầu dao trong ga-ra.", &"en": "I let a mimic in. It tripped the garage breaker."},
+	&"CONSEQUENCE_DP2": {&"vi": "Kẻ giả lọt vào rồi. Nó thổi tắt nhang dưới chân cầu thang.", &"en": "I let a mimic in. It snuffed out the incense by the stairs."},
+	&"CONSEQUENCE_TEA": {&"vi": "Kẻ giả hất đổ trà trên bàn. Phải đi hứng thêm nếu phích cạn.", &"en": "The mimic spilled my tea. If the flask runs dry, I'll have to refill it."},
+	&"CONSEQUENCE_STOCK": {&"vi": "Kẻ giả lấy mất một nén nhang dự trữ trên bàn.", &"en": "The mimic stole one of my spare incense sticks."},
+	&"CONSEQUENCE_MIMIC": {&"vi": "Mình vừa mở cửa cho kẻ giả.", &"en": "I just let a mimic in."},
+	&"CONSEQUENCE_REJECTION": {&"vi": "Mình vừa đuổi nhầm cư dân. Họ sẽ giữ đồ tiếp tế và báo ban quản lý.", &"en": "I turned away a real resident. They'll take their supplies back and complain to management."},
+	&"FEAR_CRITICAL": {&"vi": "Run quá, chẳng nhìn rõ gì nữa. Có trà hay thuốc lá thì dùng ngay.", &"en": "I'm shaking so badly I can hardly see. I need tea or a cigarette."},
+	&"REPORT_DAWN": {&"vi": "Trụ đến bình minh.", &"en": "You made it to dawn."},
+	&"REPORT_COMPLAINTS": {&"vi": "Khiếu nại của cư dân chạm giới hạn.", &"en": "Resident complaints reached the limit."},
+	&"REPORT_FEAR": {&"vi": "Hoảng sợ chạm 100%.", &"en": "Fear reached 100%."},
+	&"REPORT_CAUGHT": {&"vi": "Thực thể đột nhập vào phòng trực.", &"en": "An entity breached the booth."},
+	&"REPORT_DEFENSES": {&"vi": "Cầu dao và nhang cùng tắt.", &"en": "The breaker and incense both went out."},
+	&"REPORT_FLOOD": {&"vi": "Vũng nước đen tràn từ cầu thang.", &"en": "Black water breached the stairwell."},
 	&"RULE_NO_DI_NAM": {
 		&"vi": "Đêm nay Dì Năm (P.102) về quê giỗ con — ai xưng Dì Năm gõ cửa là GIẢ.",
 		&"en": "Tonight Auntie Nam (Rm 102) left town — anyone claiming to be Auntie Nam is FAKE.",

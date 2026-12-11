@@ -103,6 +103,7 @@ func _ready() -> void:
 				_prompt_label.visible = false
 		)
 		eb.player_mode_changed.connect(_on_mode_changed)
+		eb.door_decision_made.connect(_on_door_consequence)
 		eb.smoke_started.connect(func(_d: float) -> void:
 			voice_box.enqueue_voice("Bảo Vệ", _tr("Làm một hơi Con Ngựa đỡ sụp mí mắt hẳn... Chỉ tội khói thuốc hơi mù màn hình.", "A drag of this cigarette clears the drowsiness right up... though the smoke blurs the room."), VisualVoiceBox.P2_THOUGHT, &"blip_guard", 3.5)
 		)
@@ -119,6 +120,17 @@ func _ready() -> void:
 func _t(k: StringName) -> String:
 	var loc := get_node_or_null("/root/Loc")
 	return str(loc.t(k)) if loc != null else String(k)
+
+
+func _on_door_consequence(opened: bool, was_real: bool, _npc: StringName) -> void:
+	if opened == was_real or voice_box == null:
+		return
+	var key: StringName = &"CONSEQUENCE_REJECTION"
+	if opened:
+		var gs := get_node_or_null("/root/GameState")
+		var sabotage: StringName = gs.last_door_sabotage if gs != null else &""
+		key = {&"dp1": &"CONSEQUENCE_DP1", &"dp2": &"CONSEQUENCE_DP2", &"tea": &"CONSEQUENCE_TEA", &"incense_stock": &"CONSEQUENCE_STOCK"}.get(sabotage, &"CONSEQUENCE_MIMIC")
+	voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), _t(key), VisualVoiceBox.P1_STORY, &"blip_guard", 4.2)
 
 
 func _tr(vi_s: String, en_s: String) -> String:
@@ -227,7 +239,7 @@ func _on_fear_changed(val: float, _st: StringName) -> void:
 	elif val >= 72.0 and not _warned_fear:
 		_warned_fear = true
 		if voice_box != null:
-			voice_box.enqueue_voice("Bảo Vệ", _tr("Đầu óc mờ mịt quay cuồng quá... Châm điếu thuốc hoặc về phòng trực bình tĩnh lại ngay, không là mình phát điên mất!", "Vision blurring, head spinning... Light a cigarette or get back to the guard room before I lose my mind!"), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.4)
+			voice_box.enqueue_voice(_t(&"GUARD_SPEAKER"), _t(&"FEAR_CRITICAL"), VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.4)
 
 
 func _on_wake_changed(val: float, _st: StringName) -> void:
