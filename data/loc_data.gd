@@ -22,6 +22,10 @@ const STRINGS := {
 		&"vi": "CA TRỰC VÔ TẬN",
 		&"en": "ENDLESS SHIFT",
 	},
+	&"MENU_MANUAL": {
+		&"vi": "SỔ TAY TRỰC ĐÊM (HƯỚNG DẪN)",
+		&"en": "SHIFT MANUAL (HOW TO PLAY)",
+	},
 	&"MENU_SETTINGS": {
 		&"vi": "CÀI ĐẶT BĂNG TỪ",
 		&"en": "TAPE SETTINGS",

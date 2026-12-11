@@ -154,6 +154,14 @@ text = "CA TRỰC VÔ TẬN"
 flat = true
 alignment = 0
 
+[node name="BtnManual" type="Button" parent="CoverBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "SỔ TAY TRỰC ĐÊM (HƯỚNG DẪN)"
+flat = true
+alignment = 0
+
 [node name="BtnSettings" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2

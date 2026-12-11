@@ -118,7 +118,7 @@ func enqueue_voice(speaker: String, text: String, priority: int = P2_THOUGHT, bl
 		"text": text,
 		"priority": priority,
 		"blip": resolved_blip,
-		"hold": maxf(1.2, hold_sec),
+		"hold": maxf(4.2, hold_sec * 1.45),
 	}
 
 	if not _voice_panel.visible or current_priority == 99 or priority < current_priority or (priority == P0_CRITICAL):

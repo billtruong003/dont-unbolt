@@ -62,6 +62,9 @@ func _input(event: InputEvent) -> void:
 		if kc == KEY_ESCAPE or kc == KEY_E:
 			close_doc()
 			get_viewport().set_input_as_handled()
+		elif kc == KEY_H and current_doc_kind == &"manual":
+			close_doc()
+			get_viewport().set_input_as_handled()
 		elif kc == KEY_Q:
 			_flip_page()
 			get_viewport().set_input_as_handled()
@@ -72,6 +75,8 @@ func _flip_page() -> void:
 	_last_complain = float(gs.complain) if gs != null else _last_complain
 	if current_doc_kind == &"rules":
 		open_discipline_sheet(_last_complain)
+	elif current_doc_kind == &"logbook":
+		open_manual_page()
 	else:
 		open_rules_note()
 
@@ -141,7 +146,7 @@ func open_discipline_sheet(complain_val: float) -> void:
 	if _title_lbl != null:
 		_title_lbl.text = _tr("SỔ BIÊN BẢN & NHẬT KÝ HẦM B1", "DISCIPLINE LOG & BASEMENT B1 DIARY")
 	if _flip_btn != null:
-		_flip_btn.text = _tr("[Q] Xem Lại Tờ Quy Tắc Đêm", "[Q] Flip Back to Night Rules")
+		_flip_btn.text = _tr("[Q] Xem Cẩm Nang Trực Đêm (4 Bước)", "[Q] Flip to Shift Manual (How to Play)")
 	if _close_btn != null:
 		_close_btn.text = _tr("[E / Chuột Phải] Đóng Sổ Trực", "[E / R-Click] Close Logbook")
 	_clear_box()
@@ -186,6 +191,43 @@ func open_discipline_sheet(complain_val: float) -> void:
 		eb.voice_requested.emit("Bảo Vệ", msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 
 
+func open_manual_page(standalone_menu: bool = false) -> void:
+	current_doc_kind = &"manual"
+	if _title_lbl != null:
+		_title_lbl.text = _tr("CẨM NANG BÀN GIAO CA ĐÊM — LÔ C (4 BƯỚC SỐNG SÓT)", "BLOCK C NIGHT SHIFT MANUAL — 4 SURVIVAL STEPS")
+	if _flip_btn != null:
+		_flip_btn.visible = not standalone_menu
+		_flip_btn.text = _tr("[Q] Xem Lại Tờ Quy Tắc Đêm", "[Q] Flip to Night Rules")
+	if _close_btn != null:
+		_close_btn.text = _tr("[ESC / Chuột Phải] Đóng Cẩm Nang", "[ESC / R-Click] Close Manual") if standalone_menu else _tr("[H / E / Chuột Phải] Hạ Giấy Xuống", "[H / E / R-Click] Put Manual Down")
+	_clear_box()
+	var sections: Array[Array] = [
+		[
+			"1. XÉT DUYỆT GÕ CỬA (NHANH & CHUẨN): Có tiếng gõ -> Bấm [E] vào CRT ([1..4] chuyển kênh, Lăn chuột/A-D vặn nét, né sóng đỏ < 1.5s) + coi Giấy Quy Tắc -> Ra Lỗ Cửa bấm [E] Mở Chốt (dân thật) hoặc [R] Từ Chối (giả dạng).",
+			"1. DOOR VERIFICATION: On knock -> Aim at CRT [E] ([1..4] switch cam, Scroll/A-D tune clear, pass red static < 1.5s) + check Night Rules -> Inspect Peephole -> [E] Unbolt (real) or [R] Turn Away (mimic).",
+			Color(0.11, 0.14, 0.22),
+		],
+		[
+			"2. SƠ ĐỒ 4 KÊNH & BẢN ĐỒ CHỮ T: CH-1 Cổng Chính (xe/áo mưa) · CH-2 Hành Lang (soi bóng ma sau lưng khách) · CH-3 Sảnh Trái (Bình Nước & Nhà Xe) · CH-4 Cầu Thang Phải (Miếu Thờ).",
+			"2. 4 CAMERAS & T-HALLWAY: CH-1 Front Gate (bikes/raincoats) · CH-2 Corridor (phantom shadows) · CH-3 West Lobby (Water Cooler & Garage) · CH-4 East Stairs (Shrine).",
+			Color(0.14, 0.22, 0.18),
+		],
+		[
+			"3. HỘP 2 ĐÈN BÁO & VŨNG NƯỚC ĐEN: Đèn Trái đỏ (Tủ Điện DP1) -> cầm Đèn Pin [F] rẽ TRÁI xuống Nhà Xe kéo cầu dao. Đèn Phải vàng/đỏ (Bát Hương DP2) -> rẽ PHẢI qua Cầu Thang thắp nhang. Nếu thấy vũng nước đen trồi tay: rọi thẳng Đèn Pin [F] vào nước để ép lặn xuống!",
+			"3. 2 ALARM LEDS & BLACK PUDDLE: Left Red LED (Breaker DP1) -> take Flashlight [F], turn LEFT to Garage. Right Amber/Red LED (Incense DP2) -> turn RIGHT to Stairs. If black puddle arms rise: shine Flashlight [F] directly on the puddle to submerge them!",
+			Color(0.64, 0.08, 0.08),
+		],
+		[
+			"4. CHỐNG NGỦ GỤC & ĐỌC CHI TIẾT: Mắt sụp mí -> Uống Trà Đá / hút Thuốc Lá trên bàn (hết trà thì xách Phích Rạng Đông ra Bình Nước sảnh trái giữ [E]). Đang mở Cẩm Nang [H] thời gian DỪNG HẲN; đọc Giấy/Nhật Ký thời gian CHẬM 0.2x — cứ thong thả đọc kỹ!",
+			"4. STAYING AWAKE & READING: Heavy eyelids -> Drink Iced Tea or smoke on desk (empty? carry Thermos to West Lobby Water Cooler, hold [E]). Reading this Manual [H] PAUSES time; reading Notes/Diary slows time to 0.2x!",
+			Color(0.16, 0.16, 0.24),
+		],
+	]
+	for s in sections:
+		_rules_box.add_child(_make_ink_label(_tr(str(s[0]), str(s[1])), 12, s[2] as Color))
+	_set_open(true)
+
+
 func toggle_note() -> void:
 	if visible:
 		close_doc()
@@ -203,9 +245,12 @@ func _set_open(open_state: bool) -> void:
 	visible = open_state
 	if _paper != null:
 		_paper.queue_redraw()
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("set_document_inspect_dilation"):
+		gs.set_document_inspect_dilation(visible, current_doc_kind)
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
-		audio.play_sfx_varied(&"paper_rustle", -5.0, 0.92, 1.08)
+		audio.play_sfx_varied(&"paper_rustle", -4.0, 0.92, 1.08)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.document_inspect_changed.emit(visible, current_doc_kind)

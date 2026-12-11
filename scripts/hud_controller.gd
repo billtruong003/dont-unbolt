@@ -244,11 +244,11 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_micro_hint.text = _t(&"HUD_HINT_SEATED")
+			_micro_hint.text = _t(&"HUD_HINT_SEATED") + _tr("  ·  [H] Sổ Tay", "  ·  [H] Manual")
 		&"CRT_FOCUS":
 			_micro_hint.text = _t(&"HUD_HINT_CRT")
 		&"WALKING":
-			_micro_hint.text = _t(&"HUD_HINT_WALK")
+			_micro_hint.text = _t(&"HUD_HINT_WALK") + _tr("  ·  [H] Sổ Tay", "  ·  [H] Manual")
 		&"PEEPHOLE":
 			_micro_hint.text = _t(&"HUD_HINT_PEEP")
 		_:

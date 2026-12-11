@@ -371,6 +371,10 @@ func _wire_systems() -> void:
 					pw_msg = loc_pw.tr_pair(pw_msg, \"Shrine Incense (DP2) light is blinking amber—cold drafts are about to snuff out the stairwell incense!\")
 				_say(pw_msg, 1)
 			)
+		eb2.negative_coord_triggered.connect(func(_c: int) -> void:
+			if gs != null and gs.has_method(\"try_show_first_hint\"):
+				gs.try_show_first_hint(&\"neg_coord\", \"Sóng đỏ Tọa Độ Âm! Phải lăn chuột vặn lệch tần số qua ngay dưới 1.5 giây kẻo nổ đèn hình!\", \"Red Negative Coordinate static! Scroll past it within 1.5 seconds before the CRT explodes!\")
+		)
 		eb2.shift_started.connect(func(_m: StringName, _s: int) -> void: _reset_3d_ending())
 		eb2.shift_ended.connect(func(eid: StringName, st: Dictionary) -> void: stage_3d_ending(eid, st))
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
@@ -478,6 +482,10 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 			_dp1_status_light.light_energy = 1.0 if is_on else 2.2
 	elif dp_id == &\"dp2\":
 		_dp2_off = not is_on
+		if _dp2_off:
+			var gs_h := get_node_or_null(\"/root/GameState\")
+			if gs_h != null and gs_h.has_method(\"try_show_first_hint\"):
+				gs_h.try_show_first_hint(&\"puddle_first\", \"Nhang cầu thang tắt làm nước đen hầm B1 trào lên rồi! Bật Đèn Pin [F] rọi thẳng vào vũng nước đen để ép đôi tay lặn xuống rồi chạy qua thắp nhang!\", \"Stairwell incense died and Basement B1 water is rising! Shine Flashlight [F] onto the black puddle to force the hands down, then relight DP2!\")
 		if _dp2_glow != null:
 			_dp2_glow.light_energy = 1.15 if is_on else 0.0
 		if _dp2_smoke != null:
@@ -574,6 +582,20 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 		sw_int.add_child(sw_col)
 		sw_root.add_child(sw_int)
 		safe_room.add_child(sw_root)
+		var board_int := Interactable.new()
+		board_int.name = \"RulesBoardInteract\"
+		board_int.position = Vector3(-1.38, 1.38, -0.58)
+		board_int.prompt_text = \"[E] Bảng Cẩm Nang Trực Đêm (Hướng Dẫn)\"
+		var b_col := CollisionShape3D.new()
+		var b_box := BoxShape3D.new()
+		b_box.size = Vector3(0.24, 0.85, 0.95)
+		b_col.shape = b_box
+		board_int.add_child(b_col)
+		safe_room.add_child(board_int)
+		board_int.interacted.connect(func(_a: Node) -> void:
+			if _note != null:
+				_note.open_manual_page(false)
+		)
 		sw_int.interacted.connect(func(_a: Node) -> void:
 			_room_switch_on = not _room_switch_on
 			var ed_ref := get_node_or_null(\"Systems/EventDirector\") as EventDirector
@@ -1045,6 +1067,13 @@ func _input(event: InputEvent) -> void:
 			var audio_w := get_node_or_null(\"/root/AudioSynth\")
 			if audio_w != null and audio_w.clips.has(&\"watch_beep\"):
 				audio_w.play_sfx(&\"watch_beep\")
+		elif kc == KEY_H:
+			if _note != null:
+				if _note.visible and _note.current_doc_kind == &\"manual\":
+					_note.close_doc()
+				else:
+					_note.open_manual_page(false)
+				get_viewport().set_input_as_handled()
 		if kc == KEY_R:
 			if _door != null and not _door.active_case.is_empty():
 				_door.reject_active_case()

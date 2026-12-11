@@ -73,13 +73,15 @@ func _ready() -> void:
 				_ftue.notify_radar(ch, cl)
 		)
 		eb.door_decision_made.connect(func(opened: bool, was_real: bool, _id: StringName) -> void:
-			_breathing_timer = 9.0
+			var gs_b := get_node_or_null("/root/GameState")
+			_breathing_timer = 26.0 if (gs_b != null and gs_b.difficulty == &"easy") else 20.0
 			if _ftue != null:
 				_ftue.notify_door_opened(opened, was_real)
 		)
 		eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
 			if is_on:
-				_breathing_timer = maxf(_breathing_timer, 7.5)
+				var gs_r := get_node_or_null("/root/GameState")
+				_breathing_timer = maxf(_breathing_timer, 22.0 if (gs_r != null and gs_r.difficulty == &"easy") else 16.0)
 				if _ftue != null:
 					_ftue.notify_dp_repaired(dp_id)
 		)
@@ -129,15 +131,19 @@ func step(delta: float) -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs == null or not gs.shift_active or gs.shift_ended_flag:
 		return
+	var t_scale: float = float(gs.get_effective_time_scale()) if gs.has_method("get_effective_time_scale") else 1.0
+	var eff_dt := delta * t_scale
+	if eff_dt <= 0.0:
+		return
 
 	if _jumpscare_cooldown > 0.0:
-		_jumpscare_cooldown = maxf(0.0, _jumpscare_cooldown - delta)
+		_jumpscare_cooldown = maxf(0.0, _jumpscare_cooldown - eff_dt)
 	if _breathing_timer > 0.0:
-		_breathing_timer = maxf(0.0, _breathing_timer - delta)
+		_breathing_timer = maxf(0.0, _breathing_timer - eff_dt)
 	if _micro_scare_cooldown > 0.0:
-		_micro_scare_cooldown = maxf(0.0, _micro_scare_cooldown - delta)
+		_micro_scare_cooldown = maxf(0.0, _micro_scare_cooldown - eff_dt)
 	if dead_phone_armed:
-		_dead_phone_window -= delta
+		_dead_phone_window -= eff_dt
 		if _dead_phone_window <= 0.0:
 			dead_phone_armed = false
 
@@ -181,11 +187,11 @@ func step(delta: float) -> void:
 			if _door != null and _door.active_case.is_empty() and count_active_events() < _get_max_simultaneous():
 				_spawn_door_knock(gs)
 				var t_mult: float = float(gs.get_hourly_tension_mult()) if gs.has_method("get_hourly_tension_mult") else 1.0
-				knock_cooldown = (38.0 if gs.in_game_hours < 4.0 else 28.0) / maxf(t_mult, 0.45)
+				knock_cooldown = (48.0 if gs.in_game_hours < 4.0 else 36.0) / maxf(t_mult, 0.45)
 		return
 
 	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
-		knock_cooldown -= delta
+		knock_cooldown -= eff_dt
 		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
 			if _player_in_hallway:
 				pending_visitor = true

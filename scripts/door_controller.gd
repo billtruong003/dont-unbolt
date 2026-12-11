@@ -4,7 +4,7 @@ extends Node3D
 signal door_opened_changed(is_open: bool)
 signal peephole_requested()
 
-const KNOCK_TIMEOUT_SEC: float = 28.0
+const KNOCK_TIMEOUT_SEC: float = 55.0
 
 @onready var _pivot: Node3D = get_node_or_null("DoorPivot")
 @onready var _peephole_interact: Interactable = get_node_or_null("DoorPivot/PeepholeInteract")
@@ -62,7 +62,32 @@ func _ready() -> void:
 		eb.player_mode_changed.connect(func(m: StringName) -> void:
 			var show_choices := (m == &"PEEPHOLE") and not active_case.is_empty()
 			eb.door_choices_changed.emit(show_choices, "[E] Mở chốt tiếp nhận", "[R] Từ chối (\"Giờ này không mở được!\")")
+			if show_choices:
+				_pin_visitor_claim_at_peephole()
 		)
+
+
+func get_knock_timeout_sec() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		if gs.difficulty == &"easy":
+			return 72.0
+		if gs.difficulty == &"hard":
+			return 40.0
+	return KNOCK_TIMEOUT_SEC
+
+
+func _pin_visitor_claim_at_peephole() -> void:
+	var npc := active_case.get("npc") as NpcProfile
+	if npc == null:
+		return
+	var loc := get_node_or_null("/root/Loc")
+	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
+	var dlg := str(active_case.get("dialogue_override", npc.dialogue))
+	var ch_hint := " [CH-%d]" % npc.cam_channel
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.voice_requested.emit(npc.get_name_localized(is_en) + ch_hint, dlg, VisualVoiceBox.P0_CRITICAL, &"", 18.0)
 
 
 func _process(delta: float) -> void:
@@ -75,14 +100,16 @@ func _process(delta: float) -> void:
 		_v4_bolt.position.x = lerpf(_v4_bolt.position.x, bolt_target, minf(1.0, delta * 14.0))
 
 	if _knocking:
-		_knock_timer += delta
+		var gs_k := get_node_or_null("/root/GameState")
+		var t_sc: float = float(gs_k.get_effective_time_scale()) if (gs_k != null and gs_k.has_method("get_effective_time_scale")) else 1.0
+		_knock_timer += delta * t_sc
 		var interval: float = 2.5 if bool(active_case.get("fast_knock", false)) else 5.8
 		if _knock_timer >= _next_knock_sfx:
 			_next_knock_sfx = _knock_timer + interval
 			var audio := get_node_or_null("/root/AudioSynth")
 			if audio != null:
 				audio.play_sfx(&"door_knock")
-		if _knock_timer >= KNOCK_TIMEOUT_SEC and not active_case.is_empty() and not ftue_protect_visitor:
+		if _knock_timer >= get_knock_timeout_sec() and not active_case.is_empty() and not ftue_protect_visitor:
 			reject_active_case()
 
 
@@ -142,6 +169,19 @@ func _on_handle_interacted(actor: Node) -> void:
 		else:
 			set_door_open(true)
 		return
+
+	if pc != null and not pc.has_flashlight and pc.require_flashlight_pickup:
+		var gs_f := get_node_or_null("/root/GameState")
+		if gs_f != null and ("ftue_safety_lock" in gs_f) and bool(gs_f.ftue_safety_lock):
+			var eb_f := get_node_or_null("/root/EventBus")
+			var loc_f := get_node_or_null("/root/Loc")
+			if eb_f != null:
+				var warn_f: String = str(loc_f.tr_pair(
+					"Khoan mở cửa chú em! Cầm cây Đèn Pin sắt trên mặt bàn trực lên tay đã, ngoài hành lang tối đen như mực!",
+					"Hold on, kid! Grab the iron Flashlight off the desk first—the corridor outside is pitch black!"
+				)) if loc_f != null else "Cầm cây Đèn Pin trên bàn trực lên tay đã!"
+				eb_f.voice_requested.emit("Anh Tuấn Ca Trước", warn_f, VisualVoiceBox.P0_CRITICAL, &"blip_male", 5.5)
+			return
 
 	if pc != null and is_inside_tree() and DisplayServer.get_name() != "headless":
 		_blink_transition(pc, true)
@@ -377,4 +417,4 @@ func get_npc_spot() -> Node3D:
 func get_knock_remaining_sec() -> float:
 	if not _knocking or active_case.is_empty():
 		return 0.0
-	return maxf(0.0, KNOCK_TIMEOUT_SEC - _knock_timer)
+	return maxf(0.0, get_knock_timeout_sec() - _knock_timer)

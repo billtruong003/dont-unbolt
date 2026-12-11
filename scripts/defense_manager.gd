@@ -55,8 +55,8 @@ func init_seed(seed_val: int) -> void:
 	dp2_durability = 1.0
 	dp2_prewarn_emitted = false
 	var lm := _get_life_mult()
-	dp1_cycle_sec = _rng.randf_range(75.0, 95.0) * lm
-	dp2_cycle_sec = _rng.randf_range(85.0, 110.0) * lm
+	dp1_cycle_sec = _rng.randf_range(105.0, 135.0) * lm
+	dp2_cycle_sec = _rng.randf_range(115.0, 145.0) * lm
 	both_down_elapsed = 0.0
 	fatal_triggered = false
 	_emit_state(&"dp1", dp1_on, dp1_durability)
@@ -66,22 +66,27 @@ func init_seed(seed_val: int) -> void:
 func step(delta: float) -> void:
 	if fatal_triggered or delta <= 0.0:
 		return
-	var mult: float = 0.5 if door_knock_active else 1.0
 	var gs := get_node_or_null("/root/GameState")
+	var t_scale: float = float(gs.get_effective_time_scale()) if (gs != null and gs.has_method("get_effective_time_scale")) else 1.0
+	var eff_dt := delta * t_scale
+	if eff_dt <= 0.0:
+		return
+	var mult: float = 0.45 if door_knock_active else 1.0
 	if gs != null and gs.shift_active and gs.has_method("get_hourly_tension_mult"):
 		mult *= clampf(float(gs.get_hourly_tension_mult()), 0.55, 1.35)
 	var no_double_fault := (_get_max_events() <= 1)
+	var ftue_locked := gs != null and ("ftue_safety_lock" in gs) and bool(gs.ftue_safety_lock)
 
-	if dp1_on:
+	if dp1_on and not ftue_locked:
 		var floor_d1 := 0.10 if (no_double_fault and (not dp2_on or door_knock_active)) else 0.0
-		dp1_durability = maxf(floor_d1, dp1_durability - (delta * mult) / maxf(dp1_cycle_sec, 1.0))
+		dp1_durability = maxf(floor_d1, dp1_durability - (eff_dt * mult) / maxf(dp1_cycle_sec, 1.0))
 		if dp1_durability <= 0.0:
 			dp1_on = false
 			_emit_state(&"dp1", false, 0.0)
 
-	if dp2_on:
+	if dp2_on and not ftue_locked:
 		var floor_d2 := 0.10 if (no_double_fault and (not dp1_on or door_knock_active)) else 0.0
-		dp2_durability = maxf(floor_d2, dp2_durability - (delta * mult) / maxf(dp2_cycle_sec, 1.0))
+		dp2_durability = maxf(floor_d2, dp2_durability - (eff_dt * mult) / maxf(dp2_cycle_sec, 1.0))
 		var sec_left := dp2_durability * dp2_cycle_sec
 		if not dp2_prewarn_emitted and dp2_durability > 0.0 and sec_left <= _get_prewarn_sec():
 			dp2_prewarn_emitted = true
@@ -93,7 +98,7 @@ func step(delta: float) -> void:
 			_emit_state(&"dp2", false, 0.0)
 
 	if not dp1_on and not dp2_on:
-		both_down_elapsed += delta
+		both_down_elapsed += eff_dt
 		var left: float = maxf(0.0, BOTH_DOWN_FATAL_SEC - both_down_elapsed)
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:
@@ -111,13 +116,13 @@ func repair_dp(dp_id: StringName) -> void:
 	if dp_id == &"dp1":
 		dp1_durability = 1.0
 		dp1_on = true
-		dp1_cycle_sec = _rng.randf_range(75.0, 95.0) * lm
+		dp1_cycle_sec = _rng.randf_range(105.0, 135.0) * lm
 		_emit_state(&"dp1", true, 1.0)
 	elif dp_id == &"dp2":
 		dp2_durability = 1.0
 		dp2_on = true
 		dp2_prewarn_emitted = false
-		dp2_cycle_sec = _rng.randf_range(85.0, 110.0) * lm
+		dp2_cycle_sec = _rng.randf_range(115.0, 145.0) * lm
 		_emit_state(&"dp2", true, 1.0)
 	both_down_elapsed = 0.0
 

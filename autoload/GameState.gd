@@ -32,6 +32,9 @@ var muddy_log_found: bool = false
 var real_residents_helped: int = 0
 var drowned_strikes: int = 0
 var scare_decks: Dictionary = {}
+var inspect_time_scale: float = 1.0
+var ftue_safety_lock: bool = false
+var shown_hints: Dictionary = {}
 
 var user_mouse_sens: float = 0.0022
 var user_master_vol: float = 0.85
@@ -114,6 +117,9 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	muddy_log_found = false
 	real_residents_helped = 0
 	drowned_strikes = 0
+	inspect_time_scale = 1.0
+	ftue_safety_lock = false
+	shown_hints.clear()
 
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -130,12 +136,40 @@ func get_seconds_per_hour() -> float:
 	return total_sec / float(config.total_hours)
 
 
+func set_document_inspect_dilation(is_open: bool, doc_kind: StringName = &"rules") -> void:
+	if not is_open:
+		inspect_time_scale = 1.0
+	elif doc_kind == &"manual":
+		inspect_time_scale = 0.0
+	else:
+		inspect_time_scale = 0.50 if difficulty == &"hard" else 0.20
+
+
+func get_effective_time_scale() -> float:
+	return clampf(inspect_time_scale, 0.0, 1.0)
+
+
+func try_show_first_hint(hint_id: StringName, vi_msg: String, en_msg: String) -> bool:
+	if difficulty == &"hard" or shown_hints.has(hint_id):
+		return false
+	shown_hints[hint_id] = true
+	var eb := get_node_or_null("/root/EventBus")
+	var loc := get_node_or_null("/root/Loc")
+	if eb != null:
+		var txt: String = str(loc.tr_pair(vi_msg, en_msg)) if loc != null else vi_msg
+		eb.voice_requested.emit("Bảo Vệ", txt, 1, &"blip_guard", 5.5)
+	return true
+
+
 func advance_time(delta: float) -> void:
 	if not shift_active or shift_ended_flag or delta <= 0.0:
 		return
-	elapsed_real_sec += delta
+	var eff_delta := delta * get_effective_time_scale()
+	if eff_delta <= 0.0:
+		return
+	elapsed_real_sec += eff_delta
 	var sec_per_hour: float = get_seconds_per_hour()
-	in_game_hours += delta / sec_per_hour
+	in_game_hours += eff_delta / sec_per_hour
 
 	var new_hour: int = int(floorf(in_game_hours))
 	if new_hour != current_hour:
@@ -150,11 +184,13 @@ func advance_time(delta: float) -> void:
 		end_shift(&"dawn_6am")
 		return
 
+	if ftue_safety_lock:
+		return
 	var base_rate_per_min: float = config.wake_decay_4am_per_min if in_game_hours >= 4.0 else config.wake_decay_per_min
 	if shift_mode == &"full_moon":
 		base_rate_per_min *= config.full_moon_decay_mult
 	base_rate_per_min *= float(get_diff_param("wake_mult", 1.0))
-	modify_wakefulness(-(base_rate_per_min / 60.0) * delta, &"decay")
+	modify_wakefulness(-(base_rate_per_min / 60.0) * eff_delta, &"decay")
 
 
 func modify_wakefulness(delta: float, _reason: StringName = &"") -> void:

@@ -12,6 +12,7 @@ extends Control
 @onready var _menu_light: OmniLight3D = get_node_or_null("MenuStage/SubViewport/MenuHallLight")
 
 var settings_open: bool = false
+var _manual_overlay: NoteOverlay = null
 var _elapsed: float = 0.0
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
@@ -40,7 +41,7 @@ func _ready() -> void:
 	SketchUi.style_retro_label(_diff_desc, 13, Color(0.74, 0.84, 0.78, 0.88), 3)
 	SketchUi.style_retro_label(_cam_clock, 14, Color(0.92, 0.89, 0.78, 0.92), 4)
 
-	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnSettings, %BtnLang, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
+	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnSettings, %BtnLang, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
 	for b in all_btns:
 		SketchUi.style_text_button(b, 18)
 		b.mouse_entered.connect(func() -> void:
@@ -66,6 +67,7 @@ func _ready() -> void:
 		_refresh_texts()
 	)
 	%BtnEndless.pressed.connect(func() -> void: _launch(&"endless", false))
+	%BtnManual.pressed.connect(func() -> void: open_manual())
 	%BtnSettings.pressed.connect(func() -> void: open_settings(true))
 	%BtnLang.pressed.connect(_toggle_locale)
 	%BtnSetLang.pressed.connect(_toggle_locale)
@@ -87,6 +89,16 @@ func _ready() -> void:
 	if audio != null and audio.has_method("start_menu_ambient"):
 		audio.start_menu_ambient()
 	_refresh_texts()
+
+
+func open_manual() -> void:
+	if _manual_overlay == null:
+		var packed := load("res://scenes/ui/note_overlay.tscn") as PackedScene
+		if packed != null:
+			_manual_overlay = packed.instantiate() as NoteOverlay
+			add_child(_manual_overlay)
+	if _manual_overlay != null:
+		_manual_overlay.open_manual_page(true)
 
 
 func open_settings(open_flag: bool) -> void:
@@ -214,6 +226,7 @@ func _refresh_texts() -> void:
 	%BtnDifficulty.text = "%s: [ %s ]" % [_t(&"MENU_DIFFICULTY"), _t(diff_key)]
 	_diff_desc.text = "  ↳ " + _t(desc_key)
 	%BtnEndless.text = _t(&"MENU_ENDLESS")
+	%BtnManual.text = _t(&"MENU_MANUAL")
 	%BtnSettings.text = _t(&"MENU_SETTINGS")
 	%BtnLang.text = _t(&"MENU_LANGUAGE")
 	%BtnQuit.text = _t(&"MENU_QUIT")

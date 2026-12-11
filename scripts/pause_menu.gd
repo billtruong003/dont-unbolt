@@ -8,6 +8,7 @@ extends Control
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
 var _hovered_btn: Button = null
+var _manual_overlay: NoteOverlay = null
 var _sliders: Array[Dictionary] = []
 var _dragging_idx: int = -1
 
@@ -16,7 +17,7 @@ func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	SketchUi.style_retro_label(_title, 22, Color(0.95, 0.26, 0.20, 1.0), 5)
-	var btns: Array[Button] = [%BtnResume, %BtnLangPause, %BtnRestart, %BtnMenu]
+	var btns: Array[Button] = [%BtnResume, %BtnManualPause, %BtnLangPause, %BtnRestart, %BtnMenu]
 	for b in btns:
 		SketchUi.style_text_button(b, 17)
 		b.mouse_entered.connect(func() -> void: _hovered_btn = b; _canvas.queue_redraw())
@@ -26,6 +27,16 @@ func _ready() -> void:
 	_canvas.draw.connect(_draw_pause_retro)
 
 	%BtnResume.pressed.connect(_resume)
+	%BtnManualPause.pressed.connect(func() -> void:
+		if _manual_overlay == null:
+			var packed := load("res://scenes/ui/note_overlay.tscn") as PackedScene
+			if packed != null:
+				_manual_overlay = packed.instantiate() as NoteOverlay
+				_manual_overlay.process_mode = Node.PROCESS_MODE_ALWAYS
+				add_child(_manual_overlay)
+		if _manual_overlay != null:
+			_manual_overlay.open_manual_page(true)
+	)
 	%BtnLangPause.pressed.connect(func() -> void:
 		var loc := get_node_or_null("/root/Loc")
 		if loc != null and loc.has_method("toggle_lang"):
@@ -122,6 +133,7 @@ func _t(k: StringName) -> String:
 func _refresh_texts() -> void:
 	_title.text = _t(&"PAUSE_TITLE")
 	%BtnResume.text = _t(&"PAUSE_RESUME") + " [ESC]"
+	%BtnManualPause.text = _t(&"MENU_MANUAL")
 	%BtnLangPause.text = _t(&"MENU_LANGUAGE")
 	%BtnRestart.text = _t(&"PAUSE_RETRY")
 	%BtnMenu.text = _t(&"PAUSE_MENU")
