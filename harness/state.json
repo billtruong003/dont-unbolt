@@ -2684,6 +2684,8 @@
   "T-P9-04": {
    "attempts": 0,
    "base": "f79bf5310425a5e898e7d035b0b6698492cd104e",
+   "commit": "d3252af108883607fc26273795d86f21ccac7e8e",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2696,8 +2698,14 @@
      "at": "2026-12-11T19:21:45",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T19:21:48",
+     "commit": "d3252af108883607fc26273795d86f21ccac7e8e",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T19:21:48",
    "last_check": {
     "at": "2026-12-11T19:21:45",
     "dir": "harness/logs/T-P9-04/1",
@@ -2708,7 +2716,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T19:12:15",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P9-GATE": {
    "attempts": 0,
