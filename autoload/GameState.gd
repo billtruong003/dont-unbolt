@@ -1,6 +1,9 @@
 extends Node
 
 const SAVE_PATH := "user://toadoam_save.cfg"
+const INCENSE_STICKS_PER_BUNDLE: int = 3
+const MAX_INCENSE_STICKS: int = 2 * INCENSE_STICKS_PER_BUNDLE
+const MAX_SPARE_FUSES: int = 2
 
 const DIFF_ORDER: Array[StringName] = [&"easy", &"normal", &"hard"]
 const DIFF_PROFILES := {
@@ -29,6 +32,8 @@ var in_hallway: bool = false
 var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
+var incense_sticks: int = INCENSE_STICKS_PER_BUNDLE
+var spare_fuses: int = 0
 
 var unlocked_lore: Array[StringName] = []
 var muddy_log_found: bool = false
@@ -136,6 +141,8 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	in_hallway = false
 	complain = 0.0
 	neg_coord_hits = 0
+	incense_sticks = INCENSE_STICKS_PER_BUNDLE
+	spare_fuses = 0
 	unlocked_lore = [&"LORE_DIARY_0"]
 	muddy_log_found = false
 	real_residents_helped = 0
@@ -152,6 +159,28 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 		eb.wakefulness_changed.emit(wakefulness, wake_state)
 		eb.fear_changed.emit(fear, fear_state)
 		eb.complain_changed.emit(complain)
+
+
+func receive_incense_bundle() -> void:
+	incense_sticks = mini(incense_sticks + INCENSE_STICKS_PER_BUNDLE, MAX_INCENSE_STICKS)
+
+
+func take_incense_stick() -> bool:
+	if incense_sticks == 0:
+		return false
+	incense_sticks -= 1
+	return true
+
+
+func receive_spare_fuse() -> void:
+	spare_fuses = mini(spare_fuses + 1, MAX_SPARE_FUSES)
+
+
+func take_spare_fuse() -> bool:
+	if spare_fuses == 0:
+		return false
+	spare_fuses -= 1
+	return true
 
 
 func get_seconds_per_hour() -> float:

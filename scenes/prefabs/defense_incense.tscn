@@ -1,7 +1,15 @@
 [gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/hallway_dp/D01_ShrineAltar_DP2.gltf" id="1_altar"]
-[ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
+[sub_resource type="GDScript" id="GDScript_incense_interact"]
+script/source = "extends Interactable
+
+const GameStateScript = preload(\"res://autoload/GameState.gd\")
+
+func can_interact(ctx: Dictionary = {}) -> bool:
+	var gs := get_node_or_null(\"/root/GameState\") as GameStateScript
+	return super.can_interact(ctx) and (gs == null or not gs.shift_active or gs.incense_sticks > 0)
+"
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_smoke"]
 direction = Vector3(0, 1, 0)
@@ -42,7 +50,7 @@ draw_pass_1 = SubResource("BoxMesh_smoke")
 
 [node name="Interact" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.45)
-script = ExtResource("2_inter")
+script = SubResource("GDScript_incense_interact")
 prompt_text = "[Giữ E] Quẹt Lửa Thắp Nhang DP2"
 hold_duration = 2.5
 

@@ -1,6 +1,5 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=32 format=3]
 
-[ext_resource type="Script" path="res://scripts/diegetic_desk.gd" id="1_desk"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H11_SecurityDesk.gltf" id="3_guard"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H11_OfficeChair.gltf" id="4_chair"]
@@ -14,6 +13,72 @@
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H07_NightRulesNote.gltf" id="12_note"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H12_Flashlight_90s.gltf" id="13_flash"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H13_Logbook_VN.gltf" id="14_log"]
+
+[sub_resource type="GDScript" id="GDScript_desk_supplies"]
+script/source = "extends DiegeticDesk
+
+const GameStateScript = preload(\"res://autoload/GameState.gd\")
+const EventBusScript = preload(\"res://autoload/EventBus.gd\")
+
+@onready var _supplies := get_node_or_null(\"/root/GameState\") as GameStateScript
+@onready var _incense: Node3D = $IncenseReserve
+@onready var _fuses: Node3D = $FuseReserve
+
+func _ready() -> void:
+	super._ready()
+	var events := get_node_or_null(\"/root/EventBus\") as EventBusScript
+	if events != null:
+		events.shift_started.connect(func(_mode: StringName, _seed: int) -> void: _update_supplies())
+		events.dp_state_changed.connect(func(_id: StringName, _on: bool, _life: float) -> void: _update_supplies())
+		events.door_decision_made.connect(_on_supply_delivery)
+	_update_supplies()
+
+func _update_supplies() -> void:
+	if _supplies == null:
+		return
+	for stick: Node3D in _incense.get_children():
+		stick.visible = stick.get_index() < _supplies.incense_sticks
+	for fuse: Node3D in _fuses.get_children():
+		fuse.visible = fuse.get_index() < _supplies.spare_fuses
+
+func _on_supply_delivery(opened: bool, was_real: bool, npc_id: StringName) -> void:
+	if not opened or not was_real:
+		return
+	_update_supplies()
+	var clip: StringName = &\"\"
+	match npc_id:
+		&\"di_nam\", &\"sv_bach_khoa\":
+			clip = &\"paper_rustle\"
+		&\"hoang_gymer\", &\"chu_tu\":
+			clip = &\"switch_click\"
+		&\"anh_hau\":
+			clip = &\"crt_btn_clunk\"
+	var audio: Node = get_node_or_null(\"/root/AudioSynth\")
+	if audio != null and not clip.is_empty():
+		audio.play_sfx_3d(clip, global_position + Vector3(0.0, 0.76, 0.0))
+"
+
+[sub_resource type="StandardMaterial3D" id="Mat_incense_wood"]
+albedo_color = Color(0.60, 0.31, 0.16, 1)
+roughness = 0.95
+
+[sub_resource type="CylinderMesh" id="Mesh_incense_stick"]
+material = SubResource("Mat_incense_wood")
+top_radius = 0.0032
+bottom_radius = 0.0032
+height = 0.23
+radial_segments = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_spare_fuse"]
+albedo_color = Color(0.72, 0.62, 0.49, 1)
+roughness = 0.72
+
+[sub_resource type="CylinderMesh" id="Mesh_spare_fuse"]
+material = SubResource("Mat_spare_fuse")
+top_radius = 0.010
+bottom_radius = 0.010
+height = 0.042
+radial_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_tea_glass"]
 albedo_color = Color(0.68, 0.50, 0.22, 1)
@@ -86,7 +151,7 @@ size = Vector3(0.38, 0.54, 0.38)
 size = Vector3(0.55, 0.78, 0.52)
 
 [node name="SecurityDesk" type="Node3D"]
-script = ExtResource("1_desk")
+script = SubResource("GDScript_desk_supplies")
 
 [node name="GuardDesk" parent="." instance=ExtResource("3_guard")]
 
@@ -165,6 +230,56 @@ visible = false
 light_color = Color(1, 0.14, 0.1, 1)
 light_energy = 1.5
 omni_range = 2.4
+
+[node name="IncenseReserve" type="Node3D" parent="."]
+position = Vector3(0.18, 0.770, -0.19)
+
+[node name="StickA" type="MeshInstance3D" parent="IncenseReserve"]
+position = Vector3(0.0, 0.0, 0.0)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="StickB" type="MeshInstance3D" parent="IncenseReserve"]
+position = Vector3(0.005, 0.0, 0.009)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="StickC" type="MeshInstance3D" parent="IncenseReserve"]
+position = Vector3(-0.005, 0.0, 0.018)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="StickD" type="MeshInstance3D" parent="IncenseReserve"]
+visible = false
+position = Vector3(0.0, 0.0, 0.037)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="StickE" type="MeshInstance3D" parent="IncenseReserve"]
+visible = false
+position = Vector3(0.005, 0.0, 0.046)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="StickF" type="MeshInstance3D" parent="IncenseReserve"]
+visible = false
+position = Vector3(-0.005, 0.0, 0.055)
+rotation = Vector3(0, 0, 1.570796)
+mesh = SubResource("Mesh_incense_stick")
+
+[node name="FuseReserve" type="Node3D" parent="."]
+position = Vector3(0.37, 0.773, -0.18)
+
+[node name="FuseA" type="MeshInstance3D" parent="FuseReserve"]
+visible = false
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_spare_fuse")
+
+[node name="FuseB" type="MeshInstance3D" parent="FuseReserve"]
+visible = false
+position = Vector3(0.026, 0.0, 0.0)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("Mesh_spare_fuse")
 
 [node name="PhoneGlow" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.96, 0.22)

@@ -5,6 +5,7 @@ signal door_opened_changed(is_open: bool)
 signal peephole_requested()
 
 const KNOCK_TIMEOUT_SEC: float = 55.0
+const GameStateScript = preload("res://autoload/GameState.gd")
 
 @onready var _pivot: Node3D = get_node_or_null("DoorPivot")
 @onready var _peephole_interact: Interactable = get_node_or_null("DoorPivot/PeepholeInteract")
@@ -350,11 +351,26 @@ func set_door_open(open_state: bool) -> void:
 		if eb != null:
 			eb.door_choices_changed.emit(false, "", "")
 		if _social != null:
-			_social.resolve_decision(data, true, _dm)
+			var left_supplies: bool = was_real and npc != null and _receive_resident_supply(npc.reward_id)
+			_social.resolve_decision(data, true, null if left_supplies else _dm)
 		if was_real and is_inside_tree() and _npc_actor != null and DisplayServer.get_name() != "headless":
 			_play_real_visitor_greeting_and_leave(seq, npc)
 		elif _npc_actor != null:
 			_npc_actor.hide_npc()
+
+
+func _receive_resident_supply(reward: StringName) -> bool:
+	var gs := get_node_or_null("/root/GameState") as GameStateScript
+	if gs == null or not gs.shift_active:
+		return false
+	match reward:
+		&"refill_dp2", &"tuner_grounding":
+			gs.receive_incense_bundle()
+		&"refill_dp1", &"ginger_tea_dp1":
+			gs.receive_spare_fuse()
+		_:
+			return false
+	return true
 
 
 func _play_real_visitor_greeting_and_leave(seq: int, npc: NpcProfile) -> void:

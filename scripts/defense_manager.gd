@@ -2,13 +2,17 @@ class_name DefenseManager
 extends Node
 
 const BOTH_DOWN_FATAL_SEC: float = 25.0
+const INCENSE_BURN_MIN_SEC: float = 195.0
+const INCENSE_BURN_MAX_SEC: float = 225.0
+const FRESH_FUSE_LIFE_MULT: float = 1.45
+const GameStateScript = preload("res://autoload/GameState.gd")
 
 var dp1_on: bool = true
 var dp2_on: bool = true
 var dp1_durability: float = 1.0
 var dp2_durability: float = 1.0
 var dp1_cycle_sec: float = 85.0
-var dp2_cycle_sec: float = 95.0
+var dp2_cycle_sec: float = 210.0
 var dp2_prewarn_emitted: bool = false
 
 var door_knock_active: bool = false
@@ -56,7 +60,7 @@ func init_seed(seed_val: int) -> void:
 	dp2_prewarn_emitted = false
 	var lm := _get_life_mult()
 	dp1_cycle_sec = _rng.randf_range(105.0, 135.0) * lm
-	dp2_cycle_sec = _rng.randf_range(115.0, 145.0) * lm
+	dp2_cycle_sec = _rng.randf_range(INCENSE_BURN_MIN_SEC, INCENSE_BURN_MAX_SEC) * lm
 	both_down_elapsed = 0.0
 	fatal_triggered = false
 	_emit_state(&"dp1", dp1_on, dp1_durability)
@@ -113,16 +117,21 @@ func step(delta: float) -> void:
 
 func repair_dp(dp_id: StringName) -> void:
 	var lm := _get_life_mult()
+	var gs := get_node_or_null("/root/GameState") as GameStateScript
 	if dp_id == &"dp1":
+		if not dp1_on and gs != null and gs.shift_active and gs.take_spare_fuse():
+			lm *= FRESH_FUSE_LIFE_MULT
 		dp1_durability = 1.0
 		dp1_on = true
 		dp1_cycle_sec = _rng.randf_range(105.0, 135.0) * lm
 		_emit_state(&"dp1", true, 1.0)
 	elif dp_id == &"dp2":
+		if dp2_on or (gs != null and gs.shift_active and not gs.take_incense_stick()):
+			return
 		dp2_durability = 1.0
 		dp2_on = true
 		dp2_prewarn_emitted = false
-		dp2_cycle_sec = _rng.randf_range(115.0, 145.0) * lm
+		dp2_cycle_sec = _rng.randf_range(INCENSE_BURN_MIN_SEC, INCENSE_BURN_MAX_SEC) * lm
 		_emit_state(&"dp2", true, 1.0)
 	both_down_elapsed = 0.0
 
