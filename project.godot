@@ -23,6 +23,7 @@ GameState="*res://autoload/GameState.gd"
 Loc="*res://autoload/Loc.gd"
 AudioSynth="*res://autoload/AudioSynth.gd"
 SteamBridge="*res://autoload/SteamBridge.gd"
+DlcManager="*res://autoload/DlcManager.gd"
 
 [display]
 

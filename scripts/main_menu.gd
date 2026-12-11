@@ -18,11 +18,13 @@ const STUDIO_HANDLE := "billthedevstudio"
 
 var settings_open: bool = false
 var credits_open: bool = false
+var dlc_open: bool = false
 var active_haunt: StringName = &""
 var last_haunt_triggered: StringName = &""
 var _manual_overlay: NoteOverlay = null
 var _archive_overlay: EvidenceArchiveOverlay = null
 var _credits_overlay: Control = null
+var _dlc_overlay: Control = null
 var _studio_footer: Label = null
 var _elapsed: float = 0.0
 var _boil_tick: float = 0.0
@@ -63,7 +65,7 @@ func _ready() -> void:
 	SketchUi.style_retro_label(_diff_desc, 13, Color(0.74, 0.84, 0.78, 0.88), 3)
 	SketchUi.style_retro_label(_cam_clock, 14, Color(0.92, 0.89, 0.78, 0.92), 4)
 
-	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnArchive, %BtnSettings, %BtnLang, %BtnCredits, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
+	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnArchive, %BtnDlc, %BtnSettings, %BtnLang, %BtnCredits, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
 	for b in all_btns:
 		SketchUi.style_text_button(b, 18)
 		b.mouse_entered.connect(func() -> void:
@@ -91,6 +93,7 @@ func _ready() -> void:
 	%BtnEndless.pressed.connect(func() -> void: _launch(&"endless", false))
 	%BtnManual.pressed.connect(func() -> void: open_manual())
 	%BtnArchive.pressed.connect(func() -> void: open_archive())
+	%BtnDlc.pressed.connect(func() -> void: open_dlc_drawer(true))
 	%BtnSettings.pressed.connect(func() -> void: open_settings(true))
 	%BtnLang.pressed.connect(_toggle_locale)
 	%BtnSetLang.pressed.connect(_toggle_locale)
@@ -144,6 +147,91 @@ func open_credits(open_flag: bool) -> void:
 		_build_credits_overlay()
 	_credits_overlay.visible = true
 	_play_scribble_sfx()
+
+
+func open_dlc_drawer(open_flag: bool) -> void:
+	dlc_open = open_flag
+	if not open_flag:
+		if _dlc_overlay != null:
+			_dlc_overlay.visible = false
+		return
+	if _dlc_overlay != null:
+		_dlc_overlay.queue_free()
+		_dlc_overlay = null
+	_build_dlc_overlay()
+	_dlc_overlay.visible = true
+	_play_scribble_sfx()
+
+
+func _build_dlc_overlay() -> void:
+	_dlc_overlay = Control.new()
+	_dlc_overlay.name = "DlcOverlay"
+	_dlc_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dlc_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_dlc_overlay)
+
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.02, 0.025, 0.86)
+	_dlc_overlay.add_child(bg)
+
+	var card := PanelContainer.new()
+	card.anchor_left = 0.20
+	card.anchor_right = 0.80
+	card.anchor_top = 0.16
+	card.anchor_bottom = 0.84
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.055, 0.055, 0.06, 0.96)
+	sb.border_color = Color(0.84, 0.72, 0.42, 0.90)
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 26
+	sb.content_margin_right = 26
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 20
+	card.add_theme_stylebox_override("panel", sb)
+	_dlc_overlay.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	var h := Label.new()
+	h.text = _tr("CHƯƠNG MỞ RỘNG / DLC — BILL STUDIO", "EXPANSIONS / DLC — BILL STUDIO")
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	SketchUi.style_retro_label(h, 19, Color(0.96, 0.82, 0.46, 1.0), 4)
+	vb.add_child(h)
+
+	var dm := get_node_or_null("/root/DlcManager")
+	var dlcs: Array = dm.loaded_dlcs if dm != null else []
+	if dlcs.is_empty():
+		var empty_lbl := Label.new()
+		empty_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		empty_lbl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		SketchUi.style_retro_label(empty_lbl, 14, Color(0.88, 0.85, 0.78, 0.94), 2)
+		empty_lbl.text = _tr(
+			"Chưa phát hiện gói mở rộng (.pck) nào trong thư mục `dlc/`.\n\n• Các chương DLC sắp ra mắt từ Bill Studio (Hầm B1 1997, Khu Tập Thể Lô A...) sẽ tự động xuất hiện tại đây khi bạn tải qua Steam DLC hoặc đặt file `.pck` vào thư mục `dlc/` cạnh DontUnbolt.exe.",
+			"No expansion packs (.pck) detected in the `dlc/` folder yet.\n\n• Upcoming Bill Studio DLC chapters (Basement B1 1997, Block A...) will appear right here automatically once installed via Steam DLC or placed in `dlc/` beside DontUnbolt.exe."
+		)
+		vb.add_child(empty_lbl)
+	else:
+		var loc := get_node_or_null("/root/Loc")
+		var is_en: bool = loc != null and loc.has_method("is_en") and bool(loc.is_en())
+		for rec in dlcs:
+			var did: StringName = rec["id"] as StringName
+			var btn := Button.new()
+			btn.text = "> " + str(rec.get("title_en" if is_en else "title_vi", String(did)))
+			SketchUi.style_text_button(btn, 16)
+			btn.pressed.connect(func() -> void:
+				if dm != null:
+					dm.launch_dlc(did)
+			)
+			vb.add_child(btn)
+
+	var close_btn := Button.new()
+	close_btn.text = "[ ĐÓNG / CLOSE ]"
+	SketchUi.style_text_button(close_btn, 15)
+	close_btn.pressed.connect(func() -> void: open_dlc_drawer(false))
+	vb.add_child(close_btn)
 
 
 func _build_credits_overlay() -> void:
@@ -365,6 +453,9 @@ func _refresh_texts() -> void:
 	%BtnManual.text = _t(&"MENU_MANUAL")
 	var ev_cnt: int = gs.collected_evidence.size() if (gs != null and "collected_evidence" in gs) else 0
 	%BtnArchive.text = "%s  [ %d / %d ]" % [_t(&"MENU_ARCHIVE"), ev_cnt, EvidenceCatalog.TOTAL_COUNT]
+	var dlc_m := get_node_or_null("/root/DlcManager")
+	var dlc_cnt: int = dlc_m.loaded_dlcs.size() if dlc_m != null else 0
+	%BtnDlc.text = "%s  [ %d ]" % [_t(&"MENU_DLC"), dlc_cnt]
 	%BtnSettings.text = _t(&"MENU_SETTINGS")
 	%BtnLang.text = _t(&"MENU_LANGUAGE")
 	%BtnCredits.text = _t(&"MENU_CREDITS")
