@@ -116,7 +116,7 @@ func modify_complain(delta: float) -> void:
 func trigger_sleeper_penalty() -> void:
 	in_game_hours += 0.5
 	current_hour = int(floorf(in_game_hours))
-	wakefulness = 38.0
+	wakefulness = 35.0
 	wake_state = _compute_wake_state(wakefulness)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
