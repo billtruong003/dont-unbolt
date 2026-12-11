@@ -44,6 +44,8 @@ var unlocked_endings: Array[StringName] = []
 
 var user_mouse_sens: float = 0.0022
 var user_master_vol: float = 0.85
+var user_ambient_vol: float = 0.80
+var user_sfx_vol: float = 0.90
 var user_scare_vol: float = 0.90
 var user_gamma: float = 1.0
 var user_shake_enabled: bool = true
@@ -344,6 +346,8 @@ func save_settings() -> void:
 	cfg.load(SAVE_PATH)
 	cfg.set_value("settings", "mouse_sens", user_mouse_sens)
 	cfg.set_value("settings", "master_vol", user_master_vol)
+	cfg.set_value("settings", "ambient_vol", user_ambient_vol)
+	cfg.set_value("settings", "sfx_vol", user_sfx_vol)
 	cfg.set_value("settings", "scare_vol", user_scare_vol)
 	cfg.set_value("settings", "gamma", user_gamma)
 	cfg.set_value("settings", "shake", user_shake_enabled)
@@ -366,6 +370,8 @@ func load_settings() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		user_mouse_sens = float(cfg.get_value("settings", "mouse_sens", 0.0022))
 		user_master_vol = float(cfg.get_value("settings", "master_vol", 0.85))
+		user_ambient_vol = float(cfg.get_value("settings", "ambient_vol", 0.80))
+		user_sfx_vol = float(cfg.get_value("settings", "sfx_vol", 0.90))
 		user_scare_vol = float(cfg.get_value("settings", "scare_vol", 0.90))
 		user_gamma = float(cfg.get_value("settings", "gamma", 1.0))
 		user_shake_enabled = bool(cfg.get_value("settings", "shake", true))

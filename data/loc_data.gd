@@ -82,9 +82,17 @@ const STRINGS := {
 		&"vi": "ÂM LƯỢNG TỔNG",
 		&"en": "MASTER VOLUME",
 	},
+	&"SET_AMBIENT_VOL": {
+		&"vi": "TIẾNG MÔI TRƯỜNG",
+		&"en": "AMBIENT VOLUME",
+	},
+	&"SET_SFX_VOL": {
+		&"vi": "HIỆU ỨNG ÂM THANH",
+		&"en": "SFX VOLUME",
+	},
 	&"SET_SCARE_VOL": {
 		&"vi": "ÂM LƯỢNG HÙ DỌA",
-		&"en": "JUMPSCARE AUDIO",
+		&"en": "JUMPSCARE VOLUME",
 	},
 	&"SET_MOUSE_SENS": {
 		&"vi": "ĐỘ NHẠY CHUỘT",

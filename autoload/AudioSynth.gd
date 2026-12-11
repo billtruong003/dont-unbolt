@@ -102,6 +102,10 @@ func _ready() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null:
 		set_master_volume(float(gs.user_master_vol))
+		if "user_ambient_vol" in gs:
+			set_ambient_volume(float(gs.user_ambient_vol))
+		if "user_sfx_vol" in gs:
+			set_sfx_volume(float(gs.user_sfx_vol))
 		if "user_scare_vol" in gs:
 			set_scare_volume(float(gs.user_scare_vol))
 
@@ -129,6 +133,20 @@ func set_scare_volume(linear: float) -> void:
 	var idx := AudioServer.get_bus_index(&"Jumpscare")
 	if idx >= 0:
 		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(linear, 0.001, 1.25)))
+
+
+func set_ambient_volume(linear: float) -> void:
+	var idx := AudioServer.get_bus_index(&"Ambient")
+	if idx >= 0:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(linear, 0.001, 1.25)))
+
+
+func set_sfx_volume(linear: float) -> void:
+	var db := linear_to_db(clampf(linear, 0.001, 1.25))
+	for bname: StringName in [&"SFX", &"World3D_Hallway", &"VoiceRadio"]:
+		var idx := AudioServer.get_bus_index(bname)
+		if idx >= 0:
+			AudioServer.set_bus_volume_db(idx, db)
 
 
 func get_scare_bus_db() -> float:

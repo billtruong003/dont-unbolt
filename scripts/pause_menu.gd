@@ -66,6 +66,8 @@ func _build_pause_sliders() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	var defs: Array[Array] = [
 		[&"SET_MASTER_VOL", 0.0, 1.0, float(gs.user_master_vol) if gs != null else 0.85, "master"],
+		[&"SET_AMBIENT_VOL", 0.0, 1.0, float(gs.user_ambient_vol) if (gs != null and "user_ambient_vol" in gs) else 0.80, "ambient"],
+		[&"SET_SFX_VOL", 0.0, 1.0, float(gs.user_sfx_vol) if (gs != null and "user_sfx_vol" in gs) else 0.90, "sfx"],
 		[&"SET_SCARE_VOL", 0.0, 1.2, float(gs.user_scare_vol) if (gs != null and "user_scare_vol" in gs) else 0.90, "scare"],
 		[&"SET_MOUSE_SENS", 0.3, 2.2, clampf(float(gs.user_mouse_sens) / 0.0022, 0.3, 2.2) if gs != null else 1.0, "sens"],
 		[&"SET_GAMMA", 0.75, 1.35, float(gs.user_gamma) if gs != null else 1.0, "gamma"],
@@ -110,6 +112,16 @@ func _apply_slider(idx: int, ratio: float) -> void:
 				audio.set_master_volume(v)
 			if gs != null:
 				gs.user_master_vol = v; gs.save_settings()
+		"ambient":
+			if audio != null and audio.has_method("set_ambient_volume"):
+				audio.set_ambient_volume(v)
+			if gs != null:
+				gs.user_ambient_vol = v; gs.save_settings()
+		"sfx":
+			if audio != null and audio.has_method("set_sfx_volume"):
+				audio.set_sfx_volume(v)
+			if gs != null:
+				gs.user_sfx_vol = v; gs.save_settings()
 		"scare":
 			if audio != null and audio.has_method("set_scare_volume"):
 				audio.set_scare_volume(v)
