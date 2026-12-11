@@ -848,10 +848,37 @@
   },
   "T-P10-04": {
    "attempts": 0,
+   "base": "4ca269739582788a9dc644e4ac642ee84db27340",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T20:34:19",
+     "base": "4ca269739582788a9dc644e4ac642ee84db27340",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T20:36:48",
+     "event": "post",
+     "overall": "green"
+    },
+    {
+     "at": "2026-12-11T20:37:17",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T20:37:17",
+    "dir": "harness/logs/T-P10-04/2",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "b00764821d82c016f086f2cecec120757aa6b22f"
+   },
+   "posts": 2,
+   "started_at": "2026-12-11T20:34:19",
+   "status": "green"
   },
   "T-P10-05": {
    "attempts": 0,

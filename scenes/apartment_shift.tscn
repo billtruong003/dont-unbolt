@@ -1005,6 +1005,29 @@ func stage_3d_ending(eid: StringName, stats: Dictionary) -> void:
 			if pl.camera_rig != null:
 				pl.camera_rig.snap_to_target()
 				pl.camera_rig.update_rig(0.05, 0.0, pl.pitch, pl.yaw)
+	elif eid == &\"insane\":
+		if _door != null:
+			_door.set_door_open(false)
+		_room_switch_on = false
+		_dp1_off = true
+		if we != null and we.environment != null:
+			we.environment.fog_density = 0.032
+			we.environment.ambient_light_color = Color(0.28, 0.08, 0.22, 1.0)
+			we.environment.ambient_light_energy = 0.48
+		var mad_glow := OmniLight3D.new()
+		mad_glow.name = \"MadnessEndingGlow\"
+		mad_glow.light_color = Color(0.96, 0.16, 0.26)
+		mad_glow.light_energy = 2.6
+		mad_glow.omni_range = 3.2
+		mad_glow.position = Vector3(-0.04, 1.05, -0.35)
+		_ending_stage.add_child(mad_glow)
+		if pl != null:
+			pl.set_mode(&\"SEATED\")
+			pl.yaw = deg_to_rad(-24.0)
+			pl.pitch = deg_to_rad(-28.0)
+			if pl.camera_rig != null:
+				pl.camera_rig.snap_to_target()
+				pl.camera_rig.update_rig(0.05, 0.0, pl.pitch, pl.yaw)
 	else:
 		if _door != null:
 			_door.set_door_open(true)

@@ -2,9 +2,15 @@ class_name EndingScreen
 extends Control
 
 var last_ending_id: StringName = &""
+var last_ending_code: StringName = &""
 var secret_stinger_active: bool = false
 var true_ending_active: bool = false
+var insanity_ending_active: bool = false
 var stamp_slammed: bool = false
+var current_page: int = 1
+var total_pages: int = 2
+var page1_text: String = ""
+var page2_text: String = ""
 
 @onready var _bg: ColorRect = %Bg
 @onready var _retro_canvas: Control = %RetroCanvas
@@ -18,6 +24,8 @@ var stamp_slammed: bool = false
 @onready var _body: Label = %BodyLabel
 @onready var _btn_retry: Button = %BtnRetry
 @onready var _btn_menu: Button = %BtnMenu
+var _btn_page: Button = null
+var _page_badge: Label = null
 
 var _reveal_seq: int = 0
 var _boil_tick: float = 0.0
@@ -41,6 +49,34 @@ func _ready() -> void:
 	_btn_menu.mouse_entered.connect(func() -> void: _hover_idx = 1; _paper.queue_redraw())
 	_btn_retry.focus_entered.connect(func() -> void: _hover_idx = 0; _paper.queue_redraw())
 	_btn_menu.focus_entered.connect(func() -> void: _hover_idx = 1; _paper.queue_redraw())
+
+	_page_badge = Label.new()
+	_page_badge.name = "PageBadge"
+	_page_badge.position = Vector2(360.0, 24.0)
+	_page_badge.size = Vector2(124.0, 24.0)
+	_page_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var f_b := SketchUi.get_retro_font()
+	if f_b != null:
+		_page_badge.add_theme_font_override("font", f_b)
+	_page_badge.add_theme_font_size_override("font_size", 12)
+	_page_badge.add_theme_color_override("font_color", Color(0.56, 0.14, 0.12, 0.92))
+	_paper.add_child(_page_badge)
+
+	_btn_page = Button.new()
+	_btn_page.name = "BtnPageFlip"
+	_btn_page.position = Vector2(38.0, 384.0)
+	_btn_page.size = Vector2(440.0, 32.0)
+	_btn_page.flat = true
+	var empty_p := StyleBoxEmpty.new()
+	for st_p: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		_btn_page.add_theme_stylebox_override(st_p, empty_p)
+	if f_b != null:
+		_btn_page.add_theme_font_override("font", f_b)
+	_btn_page.add_theme_font_size_override("font_size", 14)
+	_btn_page.add_theme_color_override("font_color", Color(0.68, 0.08, 0.08, 0.98))
+	_btn_page.add_theme_color_override("font_hover_color", Color(0.92, 0.12, 0.10, 1.0))
+	_btn_page.pressed.connect(func() -> void: flip_next_page())
+	_paper.add_child(_btn_page)
 
 	_btn_retry.pressed.connect(func() -> void:
 		get_tree().paused = false
@@ -110,6 +146,52 @@ func _refresh_button_labels() -> void:
 		_btn_retry.text = "> " + _tr("TRỰC LẠI CA ĐÊM", "REPLAY NIGHT SHIFT")
 	if _btn_menu != null:
 		_btn_menu.text = "> " + _tr("VỀ BĂNG CHÍNH", "RETURN TO MAIN TAPE")
+	if _btn_page != null:
+		if current_page == 1:
+			_btn_page.text = "> " + _tr("LẬT TRANG 2: QUYẾT ĐỊNH CỦA BẠN", "FLIP TO PAGE 2: YOUR CHOICE")
+		else:
+			_btn_page.text = "< " + _tr("XEM LẠI TRANG 1 (DIỄN BIẾN)", "BACK TO PAGE 1 (STORY)")
+	if _page_badge != null:
+		_page_badge.text = _tr("TRANG %d / %d" % [current_page, total_pages], "PAGE %d / %d" % [current_page, total_pages])
+
+
+func set_page(page_idx: int, instant: bool = false) -> void:
+	current_page = clampi(page_idx, 1, total_pages)
+	_full_body_text = page1_text if current_page == 1 else page2_text
+	_body.text = _full_body_text
+	_refresh_button_labels()
+	var on_p2: bool = (current_page == 2)
+	if _btn_retry != null:
+		_btn_retry.visible = on_p2
+	if _btn_menu != null:
+		_btn_menu.visible = on_p2
+	if instant:
+		_body.visible_characters = -1
+		_typing_active = false
+		if on_p2:
+			stamp_slammed = true
+			_stamp_pivot.visible = true
+			_stamp_pivot.queue_redraw()
+		else:
+			_stamp_pivot.visible = false
+	else:
+		_body.visible_characters = 0
+		_typed_chars = 0
+		_typing_active = true
+		_type_timer = 0.018
+		if not on_p2:
+			_stamp_pivot.visible = false
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null and not instant:
+		audio.play_sfx_varied(&"paper_rustle", -2.0, 0.92, 1.12)
+	_paper.queue_redraw()
+
+
+func flip_next_page() -> void:
+	var nxt: int = 2 if current_page == 1 else 1
+	var sd := get_node_or_null("/root/ShaderDirector")
+	var fast: bool = DisplayServer.get_name() == "headless" or (sd != null and sd.fast_test_mode)
+	set_page(nxt, fast)
 
 
 func _process(delta: float) -> void:
@@ -132,7 +214,8 @@ func _process(delta: float) -> void:
 			if _typed_chars >= _full_body_text.length():
 				_body.visible_characters = -1
 				_typing_active = false
-				_slam_red_stamp()
+				if current_page == 2:
+					_slam_red_stamp()
 				break
 			_body.visible_characters = _typed_chars
 			_type_timer += 0.022
@@ -155,14 +238,18 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 	var has_muddy_log := bool(stats.get("muddy_log_found", false))
 	secret_stinger_active = (ending_id == &"dawn_6am" and neg_hits >= 2)
 	true_ending_active = (ending_id == &"dawn_6am" and has_muddy_log and not secret_stinger_active)
+	insanity_ending_active = (ending_id == &"insane")
+	last_ending_code = &"1C" if true_ending_active else (&"1B" if secret_stinger_active else (&"1A" if ending_id == &"dawn_6am" else (&"2" if ending_id == &"madman" else (&"4" if insanity_ending_active else &"3"))))
 	stamp_slammed = false
+	current_page = 1
 	visible = true
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_refresh_button_labels()
 	_hover_idx = 0
-	_btn_retry.grab_focus()
+	if _btn_page != null:
+		_btn_page.grab_focus()
 
 	match ending_id:
 		&"dawn_6am":
@@ -170,12 +257,16 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 			if true_ending_active:
 				_osd.text = _tr("PLAY ▶  SP   06:32:10 AM   14.11.1998   [HỒ SƠ KHỞI TỐ HẦM B1]", "PLAY ▶  SP   06:32:10 AM   NOV 14 1998   [BASEMENT B1 REOPENED]")
 				_org.text = _tr("CƠ QUAN ĐIỀU TRA — BIÊN BẢN THU GIỮ SỔ TRỰC 13/11/1997", "CRIMINAL INVESTIGATION — SEIZED 1997 FLOOD LOGBOOK")
-				_title.text = _tr("ENDING 1C (TRUE ENDING): KHUI NẮP BÊ TÔNG HẦM LÔ C", "ENDING 1C (TRUE ENDING): BREAKING THE BASEMENT SEAL")
+				_title.text = _tr("ENDING 1C (TRUE): KHUI NẮP BÊ TÔNG HẦM LÔ C", "ENDING 1C (TRUE): BREAKING THE BASEMENT SEAL")
 				_caption.text = _tr("06:30 sáng: Tiếng búa khoan bê tông vang rền dưới gầm cầu thang. Lệnh khóa hầm năm 1997 bị phơi bày.", "06:30 AM: Jackhammers shatter the concrete beneath the stairwell shrine. The 1997 cover-up is exposed.")
 				_stamp.text = _tr("KHỞI TỐ VỤ ÁN\nHẦM LÔ C", "CASE REOPENED\nBLOCK C B1")
-				_full_body_text = _tr(
-					"Nhờ cứu sống cư dân trong đêm giỗ đầu 13/11, bạn đã giữ được Tờ Biên Bản Dính Bùn năm 1997.\n\n• 06:15 AM: Bạn từ chối phong bì 150.000đ bịt miệng và nộp thẳng bằng chứng cho Công An Phường.\n• 06:32 AM: Nắp xi măng dưới Miếu Thờ được đục mở — trả lại tên tuổi cho Cô Thủy và những người kẹt dưới hầm B1.",
-					"By protecting the residents on Nov 13, you recovered the Mud-Stained 1997 Logbook.\n\n• 06:15 AM: You refused the hush money and handed the signed order directly to Ward Police.\n• 06:32 AM: Concrete beneath the stairwell shrine was broken open—giving Thuy and the B1 victims rest at last."
+				page1_text = _tr(
+					"[TRANG 1 — SÁNG 14/11/1998]\n06:05 AM: Nắng sớm rọi vào sảnh Lô C. Nhờ mở cửa nhận lời khai cư dân thật và gom đủ vật chứng trong đêm giỗ đầu 13/11, bạn đã ghép trọn vẹn sự thật về Biên Bản Dính Bùn năm 1997.\n\nTổ trưởng Ban Quản Lý vừa tới giao ca liền run tay nhét phong bì 150.000đ cùng tờ giấy cam kết bịt miệng vào túi áo bạn.",
+					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:05 AM: Morning sun floods Block C lobby. By admitting real residents for their testimonies and gathering the hidden evidence, you pieced together the 1997 Basement B1 cover-up.\n\nThe Management Chief arrives with shaking hands, shoving a 150,000 VND hush-money envelope into your coat."
+				)
+				page2_text = _tr(
+					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn ném trả phong bì tiền bịt miệng ngay trên bàn trực và chạy thẳng ra Công An Phường nộp toàn bộ vật chứng cùng Tờ Biên Bản Khóa Hầm.\n\n• 06:32 AM: Đội khoan đục phá lớp xi măng dưới Miếu Thờ Ông Địa — trả lại tên tuổi cho Cô Thủy và các nạn nhân hầm B1. Ca trực đêm ám ảnh chính thức khép lại.",
+					"[PAGE 2 — YOUR CHOICE]\nYou threw the hush-money envelope back on the desk and walked straight to Ward Police with every piece of evidence and the signed flood order.\n\n• 06:32 AM: Jackhammers broke the concrete beneath the stairwell shrine—giving Thuy and the B1 victims peace at last."
 				)
 			elif secret_stinger_active:
 				_osd.text = _tr("PLAY ▶  SP   06:00:00 AM   [DƯ ÂM TỌA ĐỘ ÂM -13.4 MHz]", "PLAY ▶  SP   06:00:00 AM   [SYNCED AT -13.4 MHz]")
@@ -183,9 +274,13 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 				_title.text = _tr("ENDING 1B: BÌNH MINH & DƯ ÂM TẦNG ÂM", "ENDING 1B: DAWN & NEGATIVE ECHO")
 				_caption.text = _tr("\"Bánh mì Sài Gòn nóng giòn đây...\" — Chiếc CRT đã rút điện vẫn lóe sáng bóng lưng chính bạn dưới hầm nước.", "\"Hot Saigon baguette...\" — Behind you, the unplugged CRT still glows with your own silhouette underwater.")
 				_stamp.text = _tr("ĐỒNG BỘ SÓNG ÂM\n[-13.4 MHz]", "NEGATIVE SYNC\n[-13.4 MHz]")
-				_full_body_text = _tr(
-					"• Thù lao ca đêm: 150.000 VNĐ (Tiền mặt)\n• Khiếu nại cư dân: %d%%\n\n[GHI CHÚ BẤT THƯỜNG — %d LẦN CHẠM SÓNG ÂM]\nSợi cáp đồng trục thứ 5 dưới nền xi măng vẫn chưa tắt. Trên màn kính đen, bóng lưng của bạn vẫn đang ngồi trực ở Tầng Âm B1." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits],
-					"• Shift pay: 150,000 VND (Cash)\n• Resident complaints: %d%%\n\n[ANOMALY LOG — %d NEGATIVE TUNINGS]\nThe 5th coaxial line under the concrete never shut off. On the dead glass, your reflection is still sitting down in Basement B1." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits]
+				page1_text = _tr(
+					"[TRANG 1 — SÁNG 14/11/1998]\n06:00 AM: Bạn sống sót tới bình minh (Khiếu nại: %d%%), nhận đủ 150.000đ tiền mặt. Nhưng %d lần chạm vào dải tần âm [-13.4 MHz] đã để lại tiếng ù rè không dứt trong tai bạn.\n\nTrước khi rời phòng trực, bạn rút phích cắm chiếc TV CRT cũ... vậy mà màn kính đen vẫn lóe xanh le lói." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits],
+					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:00 AM: You survived until dawn (Complaints: %d%%) and received 150,000 VND cash. Yet tuning into [-13.4 MHz] %d times left a cold static hum ringing inside your skull.\n\nYou unplugged the old CRT before leaving... yet its dead glass still flickered pale green." % [int(roundf(float(stats.get("complain", 0.0)))), neg_hits]
+				)
+				page2_text = _tr(
+					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn vội vã bỏ chạy về phòng trọ, tự nhủ sẽ không bao giờ quay lại Lô C nữa.\n\n• 03:33 AM đêm hôm sau: Chiếc radio cũ trong phòng trọ bạn tự bật, phát tiếng gõ ống nước đều đặn từ tầng hầm B1. Trên màn hình phản chiếu, bóng lưng của chính bạn vẫn đang ngồi trực ca đêm.",
+					"[PAGE 2 — YOUR CHOICE]\nYou fled back to your rented room, swearing never to step near Block C again.\n\n• 03:33 AM the next night: Your bedroom radio turned itself on, broadcasting rhythmic pipe knocking from Basement B1. In the dark glass, your reflection never left the booth."
 				)
 			else:
 				_osd.text = _tr("PLAY ▶  SP   06:00:00 AM   14.11.1998 — BÌNH MINH", "PLAY ▶  SP   06:00:00 AM   NOV 14 1998 — DAWN")
@@ -193,9 +288,13 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 				_title.text = _tr("ENDING 1A: BÌNH MINH CỦA NGƯỜI LAO ĐỘNG", "ENDING 1A: WORKING MAN'S DAWN")
 				_caption.text = _tr("Nắng sớm Sài Gòn chiếu xiên qua khe cửa sắt. Tiếng chim sẻ và tiếng rao bánh mì vang lên đầu hẻm...", "Early Saigon sunlight cuts through the iron door. Sparrows chirp over a distant street vendor's call...")
 				_stamp.text = _tr("ĐÃ THANH TOÁN\n150.000 VNĐ", "PAID IN CASH\n150,000 VND")
-				_full_body_text = _tr(
-					"• Mức thù lao ca thử việc: 150.000 VNĐ\n• Mức phản ánh cư dân: %d%% / 100%%\n• Ghi nhận bàn giao: \"Trụ qua nổi đêm 13/11 vậy là cứng bóng vía hơn thằng Tuấn ca trước rồi đó chú em.\"" % int(roundf(float(stats.get("complain", 0.0)))),
-					"• Probation shift pay: 150,000 VND\n• Resident complaints: %d%% / 100%%\n• Handover note: \"Surviving the Nov 13 shift puts your nerves way ahead of Tuan from the last watch, kid.\"" % int(roundf(float(stats.get("complain", 0.0))))
+				page1_text = _tr(
+					"[TRANG 1 — SÁNG 14/11/1998]\n06:00 AM: Cửa sắt phòng trực mở ra đón nắng sớm. Cư dân lục tục dắt xe đi làm như chưa từng có đêm kinh hoàng nào vừa trôi qua (Phản ánh cư dân: %d%%).\n\nÔng quản lý cười khẩy giao phong bì 150.000 VNĐ tiền mặt: \"Trụ qua nổi đêm 13/11 là cứng bóng vía hơn thằng Tuấn ca trước rồi đó chú em.\"" % int(roundf(float(stats.get("complain", 0.0)))),
+					"[PAGE 1 — MORNING OF NOV 14, 1998]\n06:00 AM: The iron booth door swings open to golden sunlight. Residents wheel out their motorbikes as if last night's terror never happened (Complaints: %d%%).\n\nManagement hands over 150,000 VND cash: \"Surviving Nov 13 puts your nerves way ahead of Tuan, kid.\"" % int(roundf(float(stats.get("complain", 0.0))))
+				)
+				page2_text = _tr(
+					"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn lặng lẽ cất phong bì tiền công vào túi, trả lại chùm chìa khóa phòng trực và chọn im lặng bước ra khỏi con hẻm Lô C.\n\n• Bạn giữ được mạng sống và tiền công — nhưng bí mật dưới nắp xi măng Miếu Cầu Thang vẫn ngủ yên, chờ người bảo vệ thời vụ tiếp theo vào ngày 13/11 năm sau.",
+					"[PAGE 2 — YOUR CHOICE]\nYou pocketed your shift pay, returned the booth keys, and walked silently out of Block C's alley.\n\n• You kept your life and wages—yet whatever lies sealed beneath the stairwell concrete waits for next year's Nov 13 temp guard."
 				)
 
 		&"madman":
@@ -205,9 +304,29 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 			_title.text = _tr("ENDING 2: QUYẾT ĐỊNH SA THẢI NGAY TRONG ĐÊM", "ENDING 2: IMMEDIATE TERMINATION")
 			_caption.text = _tr("Cư dân đập cửa la ó ngoài hành lang. Tổ trưởng gọi điện quát tháo thu hồi chìa khóa...", "Angry residents pound the corridor rails. The supervisor barks over the line demanding your keys...")
 			_stamp.text = _tr("SA THẢI\nKHÔNG LƯƠNG", "TERMINATED\nNO PAY")
-			_full_body_text = _tr(
-				"QUYẾT ĐỊNH CHẤM DỨT HỢP ĐỒNG THỬ VIỆC\n\n• Vi phạm: Khóa trái cửa bỏ mặc cư dân thật ngoài hành lang vượt mức cho phép.\n• Xử lý: Thu hồi chìa khóa phòng trực Lô C ngay lập tức. (Ít nhất... bạn đã bước ra khỏi tòa nhà này khi trời chưa sáng).",
-				"PROBATIONARY CONTRACT REVOKED\n\n• Violation: Repeatedly locking real residents out in the night corridor.\n• Action: Turn in your booth keys immediately. (At least... you walked away from Block C alive)."
+			page1_text = _tr(
+				"[TRANG 1 — NỬA ĐÊM TẠI SẢNH LÔ C]\nVì quá hoang mang trước các bóng ma, bạn đã khóa trái cửa bỏ mặc nhiều cư dân thật ngoài hành lang lạnh lẽo. Tiếng đập cửa và chửi bới đánh thức cả khu tập thể.\n\nTổ trưởng lập tức gọi điện xuống phòng trực lập biên bản sa thải khẩn cấp không trả lương.",
+				"[PAGE 1 — MIDNIGHT AT BLOCK C]\nOverwhelmed by paranoia, you kept the iron door bolted against real residents waiting in the corridor. Angry shouting woke the whole building.\n\nManagement phoned the booth immediately to terminate your shift without pay."
+			)
+			page2_text = _tr(
+				"[TRANG 2 — QUYẾT ĐỊNH CỦA BẠN]\nBạn chọn không cãi vã, đặt chùm chìa khóa lên bàn và đi thẳng ra cổng chính giữa đêm khuya.\n\n• Mất trắng 150.000đ tiền công và mang tiếng xấu — nhưng có lẽ bị đuổi việc trước 03:33 sáng lại là điều may mắn nhất đời bạn.",
+				"[PAGE 2 — YOUR CHOICE]\nYou didn't argue—you dropped the booth keys on the desk and walked straight out into the night.\n\n• You lost your 150,000 VND wages—yet getting fired before 03:33 AM may have saved your life."
+			)
+
+		&"insane":
+			_bg.color = Color(0.14, 0.03, 0.12, 0.24)
+			_osd.text = _tr("ERR ✖  SP   05:42:19 AM   [HOẢNG SỢ 100% — SỤP ĐỔ TINH THẦN]", "ERR ✖  SP   05:42:19 AM   [FEAR 100% — MENTAL COLLAPSE]")
+			_org.text = _tr("BỆNH VIỆN TÂM THẦN BIÊN HÒA — HỒ SƠ TIẾP NHẬN KHẨN", "BIEN HOA PSYCHIATRIC WARD — EMERGENCY ADMISSION")
+			_title.text = _tr("ENDING 4: PHÁT ĐIÊN TRONG PHÒNG TRỰC", "ENDING 4: BROKEN MIND IN THE BOOTH")
+			_caption.text = _tr("05:42 sáng: Cư dân thấy bạn co ro dưới gầm bàn trực, xé nát tờ quy tắc và lẩm bẩm '-13.4 MHz' không ngừng...", "05:42 AM: Residents found you curled under the desk shredding the rules sheet, muttering '-13.4 MHz'...")
+			_stamp.text = _tr("NHẬP VIỆN\nMẤT NĂNG LỰC", "ADMITTED\nPSYCH WARD")
+			page1_text = _tr(
+				"[TRANG 1 — SÁNG 14/11/1998]\nLiên tiếp hứng chịu những cú hù dọa cận mặt và ảo giác tầng hầm, tâm trí bạn hoàn toàn đứt gãy khi thanh Hoảng Sợ chạm mức 100%%.\n\n05:42 AM: Xe cấp cứu hú còi trước hẻm Lô C. Bạn bị tìm thấy dưới gầm bàn trực, tay siết chặt mảnh kính đèn pin, mắt trợn trừng nhìn trân trân vào màn hình CRT tắt ngúm.",
+				"[PAGE 1 — MORNING OF NOV 14, 1998]\nBattered by relentless encounters and basement hallucinations, your sanity snapped completely as Fear hit 100%%.\n\n05:42 AM: An ambulance siren echoed down Block C's alley. You were found curled under the guard desk clutching a broken flashlight, staring wide-eyed at the dead CRT."
+			)
+			page2_text = _tr(
+				"[TRANG 2 — HẬU QUẢ & LỰA CHỌN]\nTại phòng cách âm Bệnh Viện Tâm Thần, bạn kiên quyết yêu cầu che kín mọi tấm gương và rút điện toàn bộ TV trong hành lang.\n\n• Các bác sĩ kết luận bạn bị sang chấn do trực đêm thiếu ngủ — nhưng đêm nào đúng 03:33 sáng, bạn vẫn nghe tiếng mõ gỗ gõ cốc cốc ngay dưới gầm giường bệnh.",
+				"[PAGE 2 — AFTERMATH]\nInside the padded ward, you begged nurses to cover every mirror and unplug every television down the hall.\n\n• Doctors blamed sleep deprivation—yet every night at 03:33 AM, you still hear a wooden moktak knocking right beneath your hospital bed."
 			)
 
 		_:
@@ -218,31 +337,39 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 			_title.text = _tr("ENDING 3: BẢO VỆ CA ĐÊM MẤT TÍCH [%s]" % str(eid).to_upper(), "ENDING 3: NIGHT GUARD MISSING [%s]" % str(eid).to_upper())
 			_caption.text = _tr("Băng VHS CAM-02 sáng hôm sau: Cửa sắt mở toang, cây đèn pin lăn dưới sàn gạch ẩm vẫn còn sáng đèn...", "CAM-02 VHS tape next morning: The iron door stands wide open; a lit flashlight rolls on the damp tiles...")
 			_stamp.text = _tr("HỒ SƠ MẤT TÍCH\nCHƯA RÕ TUNG TÍCH", "MISSING PERSON\nUNSOLVED")
-			_full_body_text = _get_entity_report(eid)
+			page1_text = _tr(
+				"[TRANG 1 — HIỆN TRƯỜNG 06:18 AM]\nSáng 14/11, cửa sắt phòng trực Lô C mở toang. Ly trà đá vẫn còn nửa ly, đèn pin lăn dưới sàn gạch ướt bùn đen nhưng người bảo vệ mới đã bốc hơi không dấu vết.\n\n",
+				"[PAGE 1 — CRIME SCENE 06:18 AM]\nOn the morning of Nov 14, Block C's iron booth door stood wide open. Half a glass of iced tea sat untouched, a lit flashlight rolled across black-silt tiles—and the night guard had vanished.\n\n"
+			) + _get_entity_report(eid)
+			page2_text = _tr(
+				"[TRANG 2 — HỒ SƠ KHÉP LẠI]\nBan Quản Lý nhanh chóng thanh lý hợp đồng thời vụ không dấu và dọn sạch vệt bùn ngoài hành lang trước khi Công An Phường tới.\n\n• Ba ngày sau, một tờ rơi tuyển bảo vệ ca đêm lương 150.000đ lại được dán mới ngay đầu hẻm Chung Cư Hoàng Hôn Lô C.",
+				"[PAGE 2 — CASE COLD]\nManagement quietly burned the unstamped temp contract and mopped away the silt tracks before Ward Police arrived.\n\n• Three days later, a fresh 'Night Guard Wanted — 150,000 VND' flyer was taped to Block C's front gate."
+			)
 
-	_body.text = _full_body_text
 	var sd := get_node_or_null("/root/ShaderDirector")
 	var fast: bool = immediate_card or DisplayServer.get_name() == "headless" or (sd != null and sd.fast_test_mode)
 	if fast:
 		_paper.visible = true
 		_paper.modulate.a = 1.0
-		_body.visible_characters = -1
-		_typing_active = false
+		set_page(1, true)
 		stamp_slammed = true
 		_stamp_pivot.visible = true
+		_btn_retry.visible = true
+		_btn_menu.visible = true
 	else:
 		_paper.visible = true
 		_paper.modulate.a = 0.0
 		_body.visible_characters = 0
 		_typed_chars = 0
 		_stamp_pivot.visible = false
-		await get_tree().create_timer(1.3).timeout
+		_btn_retry.visible = false
+		_btn_menu.visible = false
+		await get_tree().create_timer(1.1).timeout
 		if not is_inside_tree() or _reveal_seq != seq:
 			return
 		var tw := create_tween()
 		tw.tween_property(_paper, "modulate:a", 1.0, 0.45)
-		_typing_active = true
-		_type_timer = 0.02
+		set_page(1, false)
 
 
 func _get_entity_report(eid: StringName) -> String:

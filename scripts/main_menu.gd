@@ -240,7 +240,11 @@ func _refresh_texts() -> void:
 	_title_lbl.text = _t(&"GAME_TITLE")
 	_sub_lbl.text = _t(&"GAME_SUBTITLE")
 	var best: float = gs.load_best_record() if gs != null else 0.0
-	_record_lbl.text = _tr("Kỷ lục Ca Vô Tận: %.1f giờ" % best, "Endless Record: %.1f hrs" % best)
+	var end_cnt: int = gs.unlocked_endings.size() if (gs != null and "unlocked_endings" in gs) else 0
+	_record_lbl.text = _tr(
+		"KẾT CỤC ĐÃ MỞ: [ %d / 6 ]   ·   Kỷ lục Ca Vô Tận: %.1f giờ" % [end_cnt, best],
+		"ENDINGS UNLOCKED: [ %d / 6 ]   ·   Endless Record: %.1f hrs" % [end_cnt, best]
+	)
 
 	var diff: StringName = gs.difficulty if gs != null else &"normal"
 	var diff_key: StringName = &"DIFF_EASY" if diff == &"easy" else (&"DIFF_HARD" if diff == &"hard" else &"DIFF_NORMAL")

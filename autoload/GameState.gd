@@ -40,6 +40,7 @@ var ftue_safety_lock: bool = false
 var shown_hints: Dictionary = {}
 var collected_evidence: Array[StringName] = []
 var run_evidence: Array[StringName] = []
+var unlocked_endings: Array[StringName] = []
 
 var user_mouse_sens: float = 0.0022
 var user_master_vol: float = 0.85
@@ -274,12 +275,37 @@ func trigger_sleeper_penalty() -> void:
 		eb.jumpscare_requested.emit(&"sleeper", false)
 
 
+func record_ending_unlocked(ending_code: StringName) -> void:
+	if ending_code.is_empty() or unlocked_endings.has(ending_code):
+		return
+	unlocked_endings.append(ending_code)
+	save_settings()
+
+
+func resolve_ending_code(ending_id: StringName, p_neg_hits: int, p_muddy_log: bool) -> StringName:
+	match ending_id:
+		&"dawn_6am":
+			if p_neg_hits >= 2:
+				return &"1B"
+			if p_muddy_log:
+				return &"1C"
+			return &"1A"
+		&"madman":
+			return &"2"
+		&"insane":
+			return &"4"
+		_:
+			return &"3"
+
+
 func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 	if shift_ended_flag:
 		return
 	shift_ended_flag = true
 	shift_active = false
 	shifts_played += 1
+	var e_code := resolve_ending_code(ending_id, neg_coord_hits, muddy_log_found)
+	record_ending_unlocked(e_code)
 	save_settings()
 	if shift_mode == &"endless":
 		save_best_record()
@@ -328,6 +354,10 @@ func save_settings() -> void:
 	for eid in collected_evidence:
 		ev_strs.append(String(eid))
 	cfg.set_value("collection", "evidence_ids", Array(ev_strs))
+	var end_strs: PackedStringArray = []
+	for ecode in unlocked_endings:
+		end_strs.append(String(ecode))
+	cfg.set_value("collection", "endings", Array(end_strs))
 	cfg.save(SAVE_PATH)
 
 
@@ -351,6 +381,13 @@ func load_settings() -> void:
 				var sn := StringName(str(item))
 				if not sn.is_empty() and not collected_evidence.has(sn):
 					collected_evidence.append(sn)
+		unlocked_endings.clear()
+		var saved_ends: Variant = cfg.get_value("collection", "endings", [])
+		if saved_ends is Array:
+			for item2 in saved_ends:
+				var sn2 := StringName(str(item2))
+				if not sn2.is_empty() and not unlocked_endings.has(sn2):
+					unlocked_endings.append(sn2)
 
 
 func save_best_record() -> void:
