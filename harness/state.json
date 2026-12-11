@@ -270,6 +270,18 @@
    "phase": "P6",
    "red": [],
    "tasks": 9
+  },
+  {
+   "at": "2026-12-11T07:50:37",
+   "dir": "harness/logs/audit/20261211T074940",
+   "phase": "P6",
+   "red": [
+    "T-P6-01",
+    "T-P6-06",
+    "T-P6-08",
+    "T-P6-10"
+   ],
+   "tasks": 10
   }
  ],
  "tasks": {
@@ -1882,6 +1894,13 @@
    "posts": 1,
    "started_at": "2026-12-11T07:42:52",
    "status": "integrated"
+  },
+  "T-P6-11": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
   },
   "T-P6-GATE": {
    "attempts": 0,

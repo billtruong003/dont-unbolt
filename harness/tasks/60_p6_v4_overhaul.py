@@ -208,5 +208,14 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p6_scares_audio.gd"], name="test_p6_10_scares", expect="PASS:")),
       ]),
 
-    gate_task("P6", 11, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
+    T("T-P6-11", "Stabilize Hallway Tube Blink Determinism in qa_quality_gate.gd", "P6", 11, "S",
+      deps=["T-P6-10"],
+      owns=["tools/qa_quality_gate.gd"],
+      work="Khoa co dinh den tuyp HallwayLighting trong qa_quality_gate.gd de phep do do sang CH-2 va 7 NPC qua lo cua dat tinh tat dinh 100% khong bi nhiễu do nhip chop ngau nhien.",
+      criteria=[
+          C("Deterministic Quality Gate PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p6_det", expect="ALL_QUALITY_GATES_PASS")),
+      ]),
+
+    gate_task("P6", 12, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
 ]
