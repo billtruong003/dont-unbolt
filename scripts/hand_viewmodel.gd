@@ -52,7 +52,7 @@ func _ready() -> void:
 	var fl_ps := load(FLASHLIGHT_PATH) as PackedScene
 	if fl_ps != null:
 		_flashlight_mesh = fl_ps.instantiate() as Node3D
-		_flashlight_mesh.rotation_degrees = Vector3(4.0, -90.0, 0.0)
+		_flashlight_mesh.rotation_degrees = Vector3(3.0, 180.0, 0.0)
 		_flashlight_mesh.scale = Vector3.ONE * 0.85
 		right_slot.add_child(_flashlight_mesh)
 
