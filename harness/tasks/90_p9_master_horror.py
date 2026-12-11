@@ -139,6 +139,7 @@ TASKS = [
       owns=[
           "scripts/interactable.gd",
           "scripts/player_controller.gd",
+          "assets/models_v4/props/saferoom/**",
       ],
       work="Viet shader PSX inverted-hull shaders/hover_outline.gdshader (unshaded, cull_front, vien vang am nhip 6-FPS) gan qua material_overlay; tich hop set_hovered() & auto-resolver trong Interactable va noi voi PlayerController._process_interaction() de moi vat the tuong tac (NotePaper, Logbook, Phich Tra, Dien Thoai, Den Pin, Cau Dao, Bat Huong, Vat Chung, Cua Sat...) deu sang vien 3D ro rang khi lia chuot vao.",
       criteria=[

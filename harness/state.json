@@ -2770,11 +2770,33 @@
    "status": "integrated"
   },
   "T-P9-06": {
-   "attempts": 0,
+   "attempts": 1,
+   "base": "8eec072c330a5aae930409196c6637ead6559eee",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T20:03:34",
+     "base": "8eec072c330a5aae930409196c6637ead6559eee",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T20:05:14",
+     "event": "post",
+     "overall": "red"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T20:05:14",
+    "dir": "harness/logs/T-P9-06/1",
+    "errors": [],
+    "overall": "red",
+    "pending": [],
+    "tree_sha": "9446a4c70d53342b564cd84e21873b5f721a274c"
+   },
+   "posts": 1,
+   "started_at": "2026-12-11T20:03:34",
+   "status": "red"
   },
   "T-P9-GATE": {
    "attempts": 0,
