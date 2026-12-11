@@ -409,6 +409,46 @@
    "phase": "P13",
    "red": [],
    "tasks": 3
+  },
+  {
+   "at": "2026-12-12T02:42:08",
+   "dir": "harness/logs/audit/20261212T024127",
+   "phase": "P13",
+   "red": [],
+   "tasks": 9
+  },
+  {
+   "at": "2026-12-12T02:42:33",
+   "dir": "harness/logs/audit/20261212T024208",
+   "phase": "P4",
+   "red": [
+    "T-P4-04"
+   ],
+   "tasks": 4
+  },
+  {
+   "at": "2026-12-12T02:43:35",
+   "dir": "harness/logs/audit/20261212T024233",
+   "phase": "P8",
+   "red": [
+    "T-P8-03",
+    "T-P8-05",
+    "T-P8-06",
+    "T-P8-08",
+    "T-P8-09"
+   ],
+   "tasks": 9
+  },
+  {
+   "at": "2026-12-12T02:44:20",
+   "dir": "harness/logs/audit/20261212T024335",
+   "phase": "P10",
+   "red": [
+    "T-P10-01",
+    "T-P10-04",
+    "T-P10-06"
+   ],
+   "tasks": 6
   }
  ],
  "tasks": {
