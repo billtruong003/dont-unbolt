@@ -634,6 +634,55 @@
    "posts": 0,
    "status": "todo"
   },
+  "T-P10-01": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-02": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-03": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-04": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-05": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-06": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P10-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P2-01": {
    "attempts": 0,
    "base": "f4ef0bf47371cb4345a93bfded24eaeabf65eacd",

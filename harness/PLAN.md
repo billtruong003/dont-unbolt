@@ -18,6 +18,7 @@
 | P7 | Live Playtest Bugfixes, Anti-Void Bounds, Cursor Guarantee & Tactical Mirror Upgrade | `tasks/70_p7_playtest_polish.py` |
 | P8 | Complete v4.0 Overhaul: Artist WYSIWYG, Real Horror Audio, Incense-Sealed Puddle, 12 Random Jumpscares, 6-Hr Story, Difficulty, VI/EN & Retro Sketch UI/Intro | `tasks/80_p8_overhaul_v4.py` |
 | P9 | Master Horror Polish: 3D Audio Fix, Slow-Burn Pacing, 3-Layer Onboarding, 12 Randomized Evidence Collection & Agency-Driven Gaze-Triggered Jumpscares | `tasks/90_p9_master_horror.py` |
+| P10 | v5.0 Master Experience: MinionsArt Smooth Ink Outline, 3D Digital Watch + Fear/Madness VFX, 3D Evidence Shelf & 360 Inspector, 2-Page 6 Endings | `tasks/100_p10_polish_v5.py` |
 
 ## 3. Quy tắc bắt buộc
 - Mỗi lần chỉ một task mở (`start -> post --dry -> post -> finish`).
