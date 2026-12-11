@@ -223,7 +223,7 @@ func _play_voice_blip() -> void:
 	if audio == null:
 		return
 	var clip: StringName = _current_blip if audio.clips.has(_current_blip) else &"blip_guard"
-	audio.play_sfx_varied(clip, -6.5, 0.94, 1.06)
+	audio.play_sfx_varied(clip, -1.5, 0.94, 1.06)
 
 
 func _infer_blip(speaker: String) -> StringName:

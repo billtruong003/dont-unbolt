@@ -83,6 +83,9 @@ func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null and eb.has_signal("locale_changed"):
 		eb.locale_changed.connect(func(_l: StringName) -> void: _refresh_texts())
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null and audio.has_method("start_menu_ambient"):
+		audio.start_menu_ambient()
 	_refresh_texts()
 
 
@@ -107,7 +110,7 @@ func _toggle_locale() -> void:
 func _play_scribble_sfx() -> void:
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null:
-		audio.play_sfx_varied(&"paper_rustle", -10.0, 0.95, 1.25)
+		audio.play_sfx_varied(&"paper_rustle", -4.0, 0.95, 1.25)
 
 
 func _build_sketch_sliders() -> void:

@@ -37,34 +37,34 @@ const CLIP_BUS := {
 }
 
 const CLIP_DEFAULT_DB := {
-	&"crt_hum": -26.0,
-	&"radio_static": -20.0,
-	&"neg_coord_screech": -14.0,
-	&"phone_ring": -11.0,
-	&"door_knock": -6.0,
-	&"iron_door_creak": -10.0,
-	&"footstep": -15.0,
-	&"breaker_clunk": -8.0,
-	&"match_strike": -10.0,
-	&"water_pour": -13.0,
-	&"cig_inhale": -12.0,
-	&"tube_flicker": -15.0,
-	&"heartbeat": -10.0,
-	&"jumpscare_burst": -5.0,
-	&"morning_chime": -7.0,
-	&"switch_click": -12.0,
-	&"crt_btn_clunk": -11.0,
-	&"paper_rustle": -13.0,
-	&"lighter_flick": -11.0,
-	&"cup_gulp": -10.0,
-	&"door_latch_heavy": -8.0,
-	&"watch_beep": -21.0,
-	&"wet_footstep": -11.0,
-	&"wooden_moktak": -9.0,
-	&"blip_guard": -18.0,
-	&"blip_male": -17.0,
-	&"blip_female": -17.0,
-	&"blip_anomaly": -15.0,
+	&"crt_hum": -14.0,
+	&"radio_static": -10.0,
+	&"neg_coord_screech": -4.0,
+	&"phone_ring": -2.5,
+	&"door_knock": 0.0,
+	&"iron_door_creak": -2.0,
+	&"footstep": -4.5,
+	&"breaker_clunk": -1.0,
+	&"match_strike": -2.0,
+	&"water_pour": -3.5,
+	&"cig_inhale": -4.0,
+	&"tube_flicker": -5.0,
+	&"heartbeat": -2.0,
+	&"jumpscare_burst": 0.0,
+	&"morning_chime": -2.0,
+	&"switch_click": -2.5,
+	&"crt_btn_clunk": -3.0,
+	&"paper_rustle": -4.0,
+	&"lighter_flick": -2.5,
+	&"cup_gulp": -3.0,
+	&"door_latch_heavy": -1.0,
+	&"watch_beep": -9.0,
+	&"wet_footstep": -2.0,
+	&"wooden_moktak": -1.5,
+	&"blip_guard": -8.0,
+	&"blip_male": -7.0,
+	&"blip_female": -7.0,
+	&"blip_anomaly": -6.0,
 }
 
 const HORROR_BANK_KEYS: Array[StringName] = [
@@ -152,7 +152,7 @@ func _ensure_hallway_bus() -> void:
 		idx = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(idx, String(HALLWAY_BUS))
 		AudioServer.set_bus_send(idx, &"Master")
-		AudioServer.set_bus_volume_db(idx, -5.5)
+		AudioServer.set_bus_volume_db(idx, -1.0)
 	var has_lpf := false
 	var has_rev := false
 	for ei in range(AudioServer.get_bus_effect_count(idx)):
@@ -202,13 +202,25 @@ func set_ambient_duck(ducked: bool) -> void:
 	for bname: StringName in [&"Ambient", HALLWAY_BUS]:
 		var idx := AudioServer.get_bus_index(bname)
 		if idx >= 0:
-			var base_db := -14.0 if bname == &"Ambient" else -5.5
+			var base_db := -4.0 if bname == &"Ambient" else -1.0
 			AudioServer.set_bus_volume_db(idx, -38.0 if ducked else base_db)
+
+
+func start_menu_ambient() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	set_ambient_duck(false)
+	if _horror_amb_player == null:
+		_horror_amb_player = AudioStreamPlayer.new()
+		_horror_amb_player.bus = &"Ambient"
+		add_child(_horror_amb_player)
+	_set_horror_ambient_bed(&"ambient_wind", -7.5)
 
 
 func start_shift_ambient() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
+	set_ambient_duck(false)
 	if _ambient_player == null:
 		_ambient_player = AudioStreamPlayer.new()
 		_ambient_player.bus = &"Ambient"
@@ -217,7 +229,7 @@ func start_shift_ambient() -> void:
 	if hum != null:
 		hum.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		hum.loop_begin = 0
-		hum.loop_end = int(2.0 * SAMPLE_RATE)
+		hum.loop_end = maxi(1, int(hum.data.size() / 2) - 32)
 		_ambient_player.stream = hum
 		_ambient_player.volume_db = CLIP_DEFAULT_DB[&"crt_hum"]
 		if not _ambient_player.playing:
@@ -226,7 +238,7 @@ func start_shift_ambient() -> void:
 		_horror_amb_player = AudioStreamPlayer.new()
 		_horror_amb_player.bus = &"Ambient"
 		add_child(_horror_amb_player)
-	_set_horror_ambient_bed(&"ambient_wind", -18.5)
+	_set_horror_ambient_bed(&"ambient_wind", -6.5)
 
 
 func _set_horror_ambient_bed(bed_id: StringName, vol_db: float) -> void:
@@ -306,9 +318,9 @@ func _connect_events() -> void:
 			play_sfx_3d(&"breaker_clunk", Vector3(-3.75, 1.30, -13.65), 3.0)
 		elif not is_on and dp_id == &"dp2":
 			play_sfx_3d(&"puddle_bubble", Vector3(5.20, 0.35, -7.85), 2.5)
-			_set_horror_ambient_bed(&"ambient_occult", -15.5)
+			_set_horror_ambient_bed(&"ambient_occult", -4.5)
 		elif is_on and dp_id == &"dp2":
-			_set_horror_ambient_bed(&"ambient_pipes" if _in_hallway else &"ambient_wind", -18.0)
+			_set_horror_ambient_bed(&"ambient_pipes" if _in_hallway else &"ambient_wind", -6.5)
 	)
 	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx_varied(&"neg_coord_screech", 0.0, 0.88, 1.12))
 	eb.jumpscare_requested.connect(func(ent: StringName, _f: bool) -> void: play_layered_jumpscare(ent))
@@ -403,8 +415,8 @@ func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0, p
 	var p3 := AudioStreamPlayer3D.new()
 	p3.stream = stream
 	p3.bus = HALLWAY_BUS
-	p3.unit_size = 4.0
-	p3.max_distance = 19.0
+	p3.unit_size = 6.5
+	p3.max_distance = 24.0
 	p3.pitch_scale = _rng.randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.001 else 1.0
 	p3.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -10.0)) + vol_db
 	world_audio_root.add_child(p3)
