@@ -35,6 +35,7 @@ TASKS = [
       owns=[
           "scripts/radar_controller.gd",
           "scripts/door_controller.gd",
+          "data/loc_data.gd",
           "data/npc_catalog.gd",
           "scenes/prefabs/crt_rig.tscn",
       ],
@@ -54,6 +55,8 @@ TASKS = [
           "autoload/GameState.gd",
           "scripts/ftue_phone.gd",
           "scripts/door_controller.gd",
+          "data/loc_data.gd",
+          "data/loc_story_data.gd",
       ],
       work="Them co che goi dien len can ho cu dan xac minh (gioi han 2-3 luot/ca), co tieng chuong dien thoai va cau tra loi ngan xac nhan cu dan dang o nha hay dang ra ngoai.",
       criteria=[
@@ -71,6 +74,7 @@ TASKS = [
           "scripts/hud_controller.gd",
           "scripts/radar_controller.gd",
           "scripts/door_controller.gd",
+          "data/loc_data.gd",
       ],
       work="Hien phieu khach nho (ten tu xung, so phong) kem 3 o checklist tu tich (Mat meo, TV, Dien thoai); o gio 1-2, kenh TV can xem nhap nhay nhe tren bang kenh de day khong can chu.",
       criteria=[
@@ -104,6 +108,8 @@ TASKS = [
           "scripts/hud_controller.gd",
           "autoload/AudioSynth.gd",
           "scripts/event_director.gd",
+          "data/loc_data.gd",
+          "data/loc_story_data.gd",
       ],
       work="Them goi y tu lam bam khi nguoi choi bi ket (tat o che do Hard), tach biet am thanh tung moi nguy (mo go = nhang, rup = cau dao, keo ket = ke len vao) va viet lai FTUE 0-1h Anh Tuan dan tung buoc an toan.",
       criteria=[

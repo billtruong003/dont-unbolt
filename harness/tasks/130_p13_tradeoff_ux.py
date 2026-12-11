@@ -77,6 +77,8 @@ TASKS = [
           "scripts/hand_viewmodel.gd",
           "scripts/radar_controller.gd",
           "scripts/tea_cigarette_controller.gd",
+          "tests/test_p10_watch_fear.gd",
+          "tests/test_p4_tempo.gd",
       ],
       work="Bo co che tu tut Fear (-1.1/s) trong SafeRoom; Hoang so cao gay run tay/den pin chop tat, TV nhieu nang va meo giong; thuoc la va tra chi hoi tung phan kem danh doi (ho khu khu / khoi che man hinh CRT).",
       criteria=[
@@ -112,6 +114,8 @@ TASKS = [
           "scripts/hud_controller.gd",
           "scripts/ending_screen.gd",
           "autoload/GameState.gd",
+          "data/loc_data.gd",
+          "data/loc_story_data.gd",
       ],
       work="Them bang den LED trang thai tren tuong (Cau dao, Nhang, Cua) nhin ro tu ghe ngoi; them loi lam bam giai thich nguyen nhan hau qua; them Bien ban cuoi ca (so luot dung/sai, ai bi duoi oan, nguyen nhan thua) + banner NEW ENDING UNLOCKED (X/6).",
       criteria=[
@@ -134,6 +138,14 @@ TASKS = [
           "scripts/ftue_phone.gd",
           "scripts/ending_screen.gd",
           "scripts/hud_controller.gd",
+          "scenes/prefabs/iron_door.tscn",
+          "scenes/prefabs/water_cooler.tscn",
+          "scenes/prefabs/convex_mirror.tscn",
+          "scenes/prefabs/defense_breaker.tscn",
+          "scenes/prefabs/defense_incense.tscn",
+          "scenes/prefabs/security_desk.tscn",
+          "scenes/prefabs/crt_rig.tscn",
+          "tests/test_p8_loc_diff.gd",
       ],
       work="Di doi toan bo chuoi tieng Viet viet cung con sot o cac file cu (door_controller, evidence_shelf_3d, main_menu Credits, event_director, ftue_phone) va toan bo chuoi moi P13 sang LocData/LocStoryData (100% VI tu nhien + 100% EN tu nhien) kem test tu dong quet 0 hardcoded string & 100% parity.",
       criteria=[

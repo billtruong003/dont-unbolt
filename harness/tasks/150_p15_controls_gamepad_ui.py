@@ -57,8 +57,10 @@ TASKS = [
           "scripts/hud_controller.gd",
           "scripts/main_menu.gd",
           "scripts/pause_menu.gd",
+          "data/loc_data.gd",
           "scripts/ending_screen.gd",
           "scripts/evidence_inspector_3d.gd",
+          "data/loc_data.gd",
       ],
       work="Giu khung phim [E]/[R] dang keycap gon sach va tu dong doi sang icon Xbox/PS khi cam tay cam; ho tro focus & dieu huong full tay cam cho MainMenu, Pause, Ending va Soi vat chung 360.",
       criteria=[
@@ -77,6 +79,7 @@ TASKS = [
           "scripts/player_controller.gd",
           "scripts/main_menu.gd",
           "scripts/pause_menu.gd",
+          "data/loc_data.gd",
       ],
       work="Cho phep gan lai phim (remap) luu vao user://settings.cfg, them tuy chon Invert Y, va chon Giu (Hold) hoac Bat/tat (Toggle) cho Chay nhanh va Xem dong ho.",
       criteria=[
@@ -95,6 +98,7 @@ TASKS = [
           "shaders/psx_post.gdshader",
           "scripts/main_menu.gd",
           "scripts/pause_menu.gd",
+          "data/loc_data.gd",
       ],
       work="Them thanh truot FOV, cuong do hieu ung PSX, che do Giam nhap nhay (Photosensitivity), va tuy chon Toan man hinh / Cua so / Gioi han FPS / VSync ngay trong Settings.",
       criteria=[
@@ -113,8 +117,10 @@ TASKS = [
           "scripts/door_controller.gd",
           "scripts/main_menu.gd",
           "scripts/pause_menu.gd",
+          "data/loc_data.gd",
           "autoload/AudioSynth.gd",
           "autoload/GameState.gd",
+          "data/loc_data.gd",
       ],
       work="Bo hoan toan ky hieu thua >> va //, tach cac lua chon o cua thanh tung dong ro rang, them cong tac bat/tat chu goi y tren vat the, tuy chinh co chu phu de + nen mo va bo sung Phu de am thanh (SFX Closed Captions).",
       criteria=[
@@ -133,6 +139,7 @@ TASKS = [
           "scripts/sfx_captions_ui.gd",
           "scripts/main_menu.gd",
           "scripts/pause_menu.gd",
+          "data/loc_data.gd",
       ],
       work="Dich chuan 100% VI/EN toan bo nhan Settings moi, ten phim/nut tay cam, mo ta tuy chon Accessibility va toan bo SFX Closed Captions + chay test tu dong kiem tra 0 hardcoded string & 100% parity VI/EN.",
       criteria=[
