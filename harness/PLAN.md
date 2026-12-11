@@ -16,6 +16,7 @@
 | P5 | Redesign & Polish: Quality Gate, Unified PSX Shaders, Map Logic, Tactile CRT & NPCs | `tasks/50_p5_redesign.py` |
 | P6 | V4 3D Package & Chilla's Art v3.0 Complete Overhaul (7 Rigged NPCs, 5-Zone UI, 11 Scares, 4 Endings) | `tasks/60_p6_v4_overhaul.py` |
 | P7 | Live Playtest Bugfixes, Anti-Void Bounds, Cursor Guarantee & Tactical Mirror Upgrade | `tasks/70_p7_playtest_polish.py` |
+| P8 | Complete v4.0 Overhaul: Artist WYSIWYG, Real Horror Audio, Incense-Sealed Puddle, 12 Random Jumpscares, 6-Hr Story, Difficulty, VI/EN & Retro Sketch UI/Intro | `tasks/80_p8_overhaul_v4.py` |
 
 ## 3. Quy tắc bắt buộc
 - Mỗi lần chỉ một task mở (`start -> post --dry -> post -> finish`).
