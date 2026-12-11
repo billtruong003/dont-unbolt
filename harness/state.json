@@ -2647,6 +2647,8 @@
   "T-P9-03": {
    "attempts": 0,
    "base": "3d97f9a20fe86c52c1dc14e9df0ce52fef52225a",
+   "commit": "d82983e1bdecdaecc1aa320c6562859d685ac01c",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2659,8 +2661,14 @@
      "at": "2026-12-11T19:12:13",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T19:12:15",
+     "commit": "d82983e1bdecdaecc1aa320c6562859d685ac01c",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T19:12:15",
    "last_check": {
     "at": "2026-12-11T19:12:13",
     "dir": "harness/logs/T-P9-03/1",
@@ -2671,7 +2679,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T19:09:24",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P9-04": {
    "attempts": 0,
