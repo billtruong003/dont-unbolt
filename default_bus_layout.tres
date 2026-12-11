@@ -1,4 +1,15 @@
-[gd_resource type="AudioBusLayout" format=3]
+[gd_resource type="AudioBusLayout" load_steps=3 format=3]
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_hall"]
+resource_name = "HallwayDoorLowPass"
+cutoff_hz = 720.0
+resonance = 0.45
+
+[sub_resource type="AudioEffectReverb" id="AudioEffectReverb_hall"]
+resource_name = "HallwayReverb"
+room_size = 0.62
+damping = 0.52
+wet = 0.22
 
 [resource]
 bus/1/name = &"Ambient"
@@ -17,7 +28,7 @@ bus/3/name = &"VoiceRadio"
 bus/3/solo = false
 bus/3/mute = false
 bus/3/bypass_fx = false
-bus/3/volume_db = -3.0
+bus/3/volume_db = -4.0
 bus/3/send = &"Master"
 bus/4/name = &"Jumpscare"
 bus/4/solo = false
@@ -25,3 +36,13 @@ bus/4/mute = false
 bus/4/bypass_fx = false
 bus/4/volume_db = -4.0
 bus/4/send = &"Master"
+bus/5/name = &"World3D_Hallway"
+bus/5/solo = false
+bus/5/mute = false
+bus/5/bypass_fx = false
+bus/5/volume_db = -5.5
+bus/5/send = &"Master"
+bus/5/effect/0/effect = SubResource("AudioEffectLowPassFilter_hall")
+bus/5/effect/0/enabled = true
+bus/5/effect/1/effect = SubResource("AudioEffectReverb_hall")
+bus/5/effect/1/enabled = true

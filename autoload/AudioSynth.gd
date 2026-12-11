@@ -1,22 +1,39 @@
 extends Node
 
 const SAMPLE_RATE: int = 22050
+const HALLWAY_BUS: StringName = &"World3D_Hallway"
+const OCCLUDED_CUTOFF_HZ: float = 720.0
+const OPEN_CUTOFF_HZ: float = 20000.0
+
 const CLIP_BUS := {
 	&"crt_hum": &"Ambient",
 	&"radio_static": &"SFX",
 	&"neg_coord_screech": &"SFX",
 	&"phone_ring": &"SFX",
-	&"door_knock": &"SFX",
-	&"iron_door_creak": &"SFX",
+	&"door_knock": &"World3D_Hallway",
+	&"iron_door_creak": &"World3D_Hallway",
 	&"footstep": &"SFX",
-	&"breaker_clunk": &"SFX",
+	&"breaker_clunk": &"World3D_Hallway",
 	&"match_strike": &"SFX",
-	&"water_pour": &"SFX",
+	&"water_pour": &"World3D_Hallway",
 	&"cig_inhale": &"SFX",
-	&"tube_flicker": &"SFX",
+	&"tube_flicker": &"World3D_Hallway",
 	&"heartbeat": &"SFX",
 	&"jumpscare_burst": &"Jumpscare",
 	&"morning_chime": &"Ambient",
+	&"switch_click": &"SFX",
+	&"crt_btn_clunk": &"SFX",
+	&"paper_rustle": &"SFX",
+	&"lighter_flick": &"SFX",
+	&"cup_gulp": &"SFX",
+	&"door_latch_heavy": &"SFX",
+	&"watch_beep": &"SFX",
+	&"wet_footstep": &"World3D_Hallway",
+	&"wooden_moktak": &"World3D_Hallway",
+	&"blip_guard": &"VoiceRadio",
+	&"blip_male": &"VoiceRadio",
+	&"blip_female": &"VoiceRadio",
+	&"blip_anomaly": &"VoiceRadio",
 }
 
 const CLIP_DEFAULT_DB := {
@@ -24,30 +41,48 @@ const CLIP_DEFAULT_DB := {
 	&"radio_static": -20.0,
 	&"neg_coord_screech": -14.0,
 	&"phone_ring": -11.0,
-	&"door_knock": -7.0,
-	&"iron_door_creak": -11.0,
+	&"door_knock": -6.0,
+	&"iron_door_creak": -10.0,
 	&"footstep": -15.0,
-	&"breaker_clunk": -9.0,
+	&"breaker_clunk": -8.0,
 	&"match_strike": -10.0,
 	&"water_pour": -13.0,
 	&"cig_inhale": -12.0,
-	&"tube_flicker": -16.0,
-	&"heartbeat": -11.0,
+	&"tube_flicker": -15.0,
+	&"heartbeat": -10.0,
 	&"jumpscare_burst": -5.0,
 	&"morning_chime": -7.0,
+	&"switch_click": -12.0,
+	&"crt_btn_clunk": -11.0,
+	&"paper_rustle": -13.0,
+	&"lighter_flick": -11.0,
+	&"cup_gulp": -10.0,
+	&"door_latch_heavy": -8.0,
+	&"watch_beep": -21.0,
+	&"wet_footstep": -11.0,
+	&"wooden_moktak": -9.0,
+	&"blip_guard": -18.0,
+	&"blip_male": -17.0,
+	&"blip_female": -17.0,
+	&"blip_anomaly": -15.0,
 }
 
 var clips: Dictionary = {}
+var world_audio_root: Node = null
 var _rng := RandomNumberGenerator.new()
 var _ambient_player: AudioStreamPlayer = null
 var _in_hallway: bool = false
 var _phone_ringing: bool = false
 var _phone_timer: float = 0.0
 var _last_tune_sfx_ms: int = 0
+var _last_channel: int = 1
+var _last_tea_cups: int = 1
 
 
 func _ready() -> void:
 	_rng.seed = 20261210
+	_ensure_hallway_bus()
+	set_hallway_occlusion(false)
 	_build_all_clips()
 	_connect_events()
 
@@ -58,6 +93,67 @@ func _process(delta: float) -> void:
 		if _phone_timer <= 0.0:
 			_phone_timer = 3.4
 			play_sfx(&"phone_ring")
+
+
+func _ensure_hallway_bus() -> void:
+	var idx := AudioServer.get_bus_index(HALLWAY_BUS)
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, String(HALLWAY_BUS))
+		AudioServer.set_bus_send(idx, &"Master")
+		AudioServer.set_bus_volume_db(idx, -5.5)
+	var has_lpf := false
+	var has_rev := false
+	for ei in range(AudioServer.get_bus_effect_count(idx)):
+		var fx := AudioServer.get_bus_effect(idx, ei)
+		if fx is AudioEffectLowPassFilter:
+			has_lpf = true
+		elif fx is AudioEffectReverb:
+			has_rev = true
+	if not has_lpf:
+		var lpf := AudioEffectLowPassFilter.new()
+		lpf.cutoff_hz = OCCLUDED_CUTOFF_HZ
+		lpf.resonance = 0.45
+		AudioServer.add_bus_effect(idx, lpf, 0)
+	if not has_rev:
+		var rev := AudioEffectReverb.new()
+		rev.room_size = 0.62
+		rev.damping = 0.52
+		rev.wet = 0.22
+		AudioServer.add_bus_effect(idx, rev)
+
+
+func set_hallway_occlusion(in_hallway: bool) -> void:
+	_in_hallway = in_hallway
+	_ensure_hallway_bus()
+	var idx := AudioServer.get_bus_index(HALLWAY_BUS)
+	if idx < 0:
+		return
+	for ei in range(AudioServer.get_bus_effect_count(idx)):
+		var fx := AudioServer.get_bus_effect(idx, ei)
+		if fx is AudioEffectLowPassFilter:
+			(fx as AudioEffectLowPassFilter).cutoff_hz = OPEN_CUTOFF_HZ if in_hallway else OCCLUDED_CUTOFF_HZ
+			break
+
+
+func get_hallway_lowpass_cutoff() -> float:
+	var idx := AudioServer.get_bus_index(HALLWAY_BUS)
+	if idx < 0:
+		return 0.0
+	for ei in range(AudioServer.get_bus_effect_count(idx)):
+		var fx := AudioServer.get_bus_effect(idx, ei)
+		if fx is AudioEffectLowPassFilter:
+			return (fx as AudioEffectLowPassFilter).cutoff_hz
+	return 0.0
+
+
+func set_ambient_duck(ducked: bool) -> void:
+	for bname: StringName in [&"Ambient", HALLWAY_BUS]:
+		var idx := AudioServer.get_bus_index(bname)
+		if idx >= 0:
+			var base_db := -14.0 if bname == &"Ambient" else -5.5
+			AudioServer.set_bus_volume_db(idx, -38.0 if ducked else base_db)
 
 
 func start_shift_ambient() -> void:
@@ -80,6 +176,7 @@ func start_shift_ambient() -> void:
 
 func stop_shift_ambient() -> void:
 	_phone_ringing = false
+	set_ambient_duck(false)
 	if _ambient_player != null and _ambient_player.playing:
 		_ambient_player.stop()
 
@@ -88,7 +185,12 @@ func _connect_events() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb == null:
 		return
-	eb.hallway_entered.connect(func(entered: bool) -> void: _in_hallway = entered)
+	eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
+		_last_tea_cups = 1
+		set_hallway_occlusion(false)
+		set_ambient_duck(false)
+	)
+	eb.hallway_entered.connect(func(entered: bool) -> void: set_hallway_occlusion(entered))
 	eb.phone_ring_changed.connect(func(r: bool) -> void:
 		_phone_ringing = r
 		_phone_timer = 3.4
@@ -99,7 +201,10 @@ func _connect_events() -> void:
 		if off and _in_hallway:
 			play_sfx(&"tube_flicker")
 	)
-	eb.radar_tuned.connect(func(_ch: int, _f: float, cl: float, in_neg: bool) -> void:
+	eb.radar_tuned.connect(func(ch: int, _f: float, cl: float, in_neg: bool) -> void:
+		if ch != _last_channel:
+			_last_channel = ch
+			play_sfx(&"crt_btn_clunk")
 		var now_ms := Time.get_ticks_msec()
 		if now_ms - _last_tune_sfx_ms > 280 and cl < 0.85:
 			_last_tune_sfx_ms = now_ms
@@ -109,10 +214,26 @@ func _connect_events() -> void:
 			else:
 				play_sfx(&"radio_static", duck_db)
 	)
-	eb.door_knock_started.connect(func(_c: Dictionary) -> void: play_sfx(&"door_knock"))
+	eb.document_inspect_changed.connect(func(_open: bool, _k: StringName) -> void:
+		play_sfx(&"paper_rustle")
+	)
+	eb.tea_changed.connect(func(cups: int, _max_c: int) -> void:
+		if cups < _last_tea_cups and not _in_hallway:
+			play_sfx(&"cup_gulp")
+		_last_tea_cups = cups
+	)
+	eb.smoke_started.connect(func(_d: float) -> void:
+		play_sfx(&"lighter_flick")
+		play_sfx(&"cig_inhale", -2.0)
+	)
+	eb.door_knock_started.connect(func(_c: Dictionary) -> void:
+		play_sfx_3d(&"door_knock", Vector3(0.0, 1.45, -2.02), 2.0)
+	)
 	eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
 		if not is_on and dp_id == &"dp1":
-			play_sfx(&"breaker_clunk", 2.0)
+			play_sfx_3d(&"breaker_clunk", Vector3(-3.75, 1.30, -13.65), 3.0)
+		elif not is_on and dp_id == &"dp2":
+			play_sfx_3d(&"wooden_moktak", Vector3(5.20, 1.05, -7.85), 3.0)
 	)
 	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx(&"neg_coord_screech"))
 	eb.jumpscare_requested.connect(func(_e: StringName, _f: bool) -> void: play_sfx(&"jumpscare_burst"))
@@ -136,6 +257,27 @@ func play_sfx(clip_id: StringName, vol_db: float = 0.0) -> void:
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
+
+
+func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	if world_audio_root == null or not is_instance_valid(world_audio_root) or not world_audio_root.is_inside_tree():
+		play_sfx(clip_id, vol_db)
+		return
+	var stream: AudioStream = clips.get(clip_id, null)
+	if stream == null:
+		return
+	var p3 := AudioStreamPlayer3D.new()
+	p3.stream = stream
+	p3.bus = HALLWAY_BUS
+	p3.unit_size = 4.0
+	p3.max_distance = 19.0
+	p3.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -8.0)) + vol_db
+	world_audio_root.add_child(p3)
+	p3.global_position = world_pos
+	p3.finished.connect(p3.queue_free)
+	p3.play()
 
 
 func set_master_volume(linear: float) -> void:
@@ -188,18 +330,15 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 			dur = 1.2
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				var env := sin(PI * t / 1.2)
-				var beat := 0.55 * sin(TAU * 110.0 * t) + 0.45 * sin(TAU * 116.5 * t) + 0.22 * sin(TAU * 330.0 * t)
-				return env * beat
+				return env * (0.55 * sin(TAU * 110.0 * t) + 0.45 * sin(TAU * 116.5 * t) + 0.22 * sin(TAU * 330.0 * t))
 			)
 		&"phone_ring":
 			dur = 1.1
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var on := (t < 0.38) or (t > 0.56 and t < 0.94)
-				if not on:
+				if not ((t < 0.38) or (t > 0.56 and t < 0.94)):
 					return 0.0
 				var mod := 0.4 + 0.6 * absf(sin(TAU * 16.0 * t))
-				var bell := 0.5 * sin(TAU * 520.0 * t) + 0.35 * sin(TAU * 660.0 * t) + 0.15 * sin(TAU * 1040.0 * t)
-				return mod * bell
+				return mod * (0.5 * sin(TAU * 520.0 * t) + 0.35 * sin(TAU * 660.0 * t) + 0.15 * sin(TAU * 1040.0 * t))
 			)
 		&"door_knock":
 			dur = 0.9
@@ -210,8 +349,7 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 				for kt: float in [0.05, 0.32, 0.58]:
 					var dt: float = t - kt
 					if dt >= 0.0 and dt < 0.16:
-						var env := exp(-dt * 24.0)
-						s += env * (0.6 * sin(TAU * 82.0 * dt) + 0.25 * sin(TAU * 145.0 * dt) + 0.15 * lp_k)
+						s += exp(-dt * 24.0) * (0.6 * sin(TAU * 82.0 * dt) + 0.25 * sin(TAU * 145.0 * dt) + 0.15 * lp_k)
 				return s
 			)
 		&"iron_door_creak":
@@ -220,41 +358,35 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp_c = lerpf(lp_c, _rng.randf_range(-1.0, 1.0), 0.12)
 				var f := lerpf(145.0, 290.0, t / 0.65)
-				var env := sin(PI * t / 0.65)
-				return env * (0.55 * sin(TAU * f * t) + 0.45 * lp_c)
+				return sin(PI * t / 0.65) * (0.55 * sin(TAU * f * t) + 0.45 * lp_c)
 			)
 		&"footstep":
 			dur = 0.13
 			var lp_f: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp_f = lerpf(lp_f, _rng.randf_range(-1.0, 1.0), 0.18)
-				var env := exp(-t * 28.0)
-				return env * (0.7 * sin(TAU * 68.0 * t) + 0.3 * lp_f)
+				return exp(-t * 28.0) * (0.7 * sin(TAU * 68.0 * t) + 0.3 * lp_f)
 			)
 		&"breaker_clunk":
-			dur = 0.4
+			dur = 0.40
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
-				var click := exp(-t * 36.0) * sin(TAU * 150.0 * t)
-				var hum := (1.0 - t / 0.4) * 0.4 * sin(TAU * 55.0 * t)
-				return click + hum
+				return exp(-t * 36.0) * sin(TAU * 150.0 * t) + (1.0 - t / 0.4) * 0.4 * sin(TAU * 55.0 * t)
 			)
 		&"match_strike":
 			dur = 0.55
 			var lp_m: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp_m = lerpf(lp_m, _rng.randf_range(-1.0, 1.0), 0.32)
-				var scrape := exp(-t * 16.0) * lp_m
 				var whoosh := sin(PI * clampf((t - 0.1) / 0.45, 0.0, 1.0)) * 0.55 * sin(TAU * 120.0 * t)
-				return scrape * 0.5 + whoosh
+				return exp(-t * 16.0) * lp_m * 0.5 + whoosh
 			)
 		&"water_pour":
 			dur = 1.2
 			var lp2: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp2 = lerpf(lp2, _rng.randf_range(-1.0, 1.0), 0.15)
-				var env := sin(PI * t / 1.2)
 				var bub := 0.3 * sin(TAU * (320.0 + 180.0 * sin(TAU * 5.0 * t)) * t)
-				return env * (0.7 * lp2 + 0.3 * bub)
+				return sin(PI * t / 1.2) * (0.7 * lp2 + 0.3 * bub)
 			)
 		&"cig_inhale":
 			dur = 1.0
@@ -269,8 +401,7 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp_t = lerpf(lp_t, _rng.randf_range(-1.0, 1.0), 0.25)
 				var p2: float = exp(-maxf(0.0, t - 0.045) * 48.0) if t >= 0.045 else 0.0
-				var env := exp(-t * 48.0) + p2
-				return env * (0.45 * sin(TAU * 380.0 * t) + 0.55 * lp_t)
+				return (exp(-t * 48.0) + p2) * (0.45 * sin(TAU * 380.0 * t) + 0.55 * lp_t)
 			)
 		&"heartbeat":
 			dur = 0.65
@@ -284,9 +415,94 @@ func _synth_clip(cid: StringName) -> AudioStreamWAV:
 			var lp_j: float = 0.0
 			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
 				lp_j = lerpf(lp_j, _rng.randf_range(-1.0, 1.0), 0.4)
-				var env := exp(-t * 1.6)
 				var chord := sin(TAU * 155.0 * t) + sin(TAU * 164.0 * t) + 0.5 * sin(TAU * 466.0 * t)
-				return env * (0.6 * (chord / 2.5) + 0.4 * lp_j)
+				return exp(-t * 1.6) * (0.6 * (chord / 2.5) + 0.4 * lp_j)
+			)
+		&"switch_click":
+			dur = 0.08
+			var lp_sw: float = 0.0
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_sw = lerpf(lp_sw, _rng.randf_range(-1.0, 1.0), 0.35)
+				return exp(-t * 46.0) * (0.65 * sin(TAU * 430.0 * t) + 0.35 * lp_sw)
+			)
+		&"crt_btn_clunk":
+			dur = 0.09
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				var c1 := exp(-t * 42.0) * sin(TAU * 195.0 * t)
+				var c2: float = exp(-maxf(0.0, t - 0.036) * 48.0) * sin(TAU * 335.0 * (t - 0.036)) if t >= 0.036 else 0.0
+				return c1 + 0.72 * c2
+			)
+		&"paper_rustle":
+			dur = 0.22
+			var lp_pr: float = 0.0
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_pr = lerpf(lp_pr, _rng.randf_range(-1.0, 1.0), 0.24)
+				var env := sin(PI * t / 0.22) * (0.65 + 0.35 * sin(TAU * 14.0 * t))
+				return env * lp_pr
+			)
+		&"lighter_flick":
+			dur = 0.30
+			var lp_lf: float = 0.0
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_lf = lerpf(lp_lf, _rng.randf_range(-1.0, 1.0), 0.38)
+				var spark: float = exp(-t * 36.0) * (0.5 * sin(TAU * 1650.0 * t) + 0.5 * lp_lf) if t < 0.08 else 0.0
+				var flame: float = sin(PI * clampf((t - 0.05) / 0.25, 0.0, 1.0)) * 0.55 * lp_lf
+				return spark + flame
+			)
+		&"cup_gulp":
+			dur = 0.55
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				var g1: float = sin(PI * clampf((t - 0.04) / 0.17, 0.0, 1.0)) * sin(TAU * lerpf(165.0, 105.0, clampf((t - 0.04) / 0.17, 0.0, 1.0)) * t)
+				var g2: float = sin(PI * clampf((t - 0.28) / 0.19, 0.0, 1.0)) * sin(TAU * lerpf(155.0, 96.0, clampf((t - 0.28) / 0.19, 0.0, 1.0)) * t)
+				return g1 + 0.85 * g2
+			)
+		&"door_latch_heavy":
+			dur = 0.48
+			var lp_dl: float = 0.0
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_dl = lerpf(lp_dl, _rng.randf_range(-1.0, 1.0), 0.28)
+				var thud := exp(-t * 18.0) * (0.7 * sin(TAU * 62.0 * t) + 0.3 * lp_dl)
+				var bolt: float = exp(-maxf(0.0, t - 0.21) * 28.0) * (0.55 * sin(TAU * 280.0 * (t - 0.21)) + 0.45 * lp_dl) if t >= 0.21 else 0.0
+				return thud + 0.8 * bolt
+			)
+		&"watch_beep":
+			dur = 0.075
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				return sin(PI * t / 0.075) * sin(TAU * 2400.0 * t)
+			)
+		&"wet_footstep":
+			dur = 0.18
+			var lp_wf: float = 0.0
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				lp_wf = lerpf(lp_wf, _rng.randf_range(-1.0, 1.0), 0.30)
+				var slap := exp(-t * 22.0) * (0.45 * sin(TAU * 76.0 * t) + 0.55 * lp_wf * (0.6 + 0.4 * sin(TAU * 420.0 * t)))
+				return slap
+			)
+		&"wooden_moktak":
+			dur = 0.24
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				var env := exp(-t * 16.5)
+				return env * (0.62 * sin(TAU * 392.0 * t) + 0.28 * sin(TAU * 588.0 * t) + 0.10 * sin(TAU * 820.0 * t))
+			)
+		&"blip_guard":
+			dur = 0.07
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				return sin(PI * t / 0.07) * (0.72 * sin(TAU * 132.0 * t) + 0.28 * sin(TAU * 264.0 * t))
+			)
+		&"blip_male":
+			dur = 0.07
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				return sin(PI * t / 0.07) * (0.68 * sin(TAU * 164.0 * t) + 0.32 * sin(TAU * 328.0 * t))
+			)
+		&"blip_female":
+			dur = 0.07
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				return sin(PI * t / 0.07) * (0.68 * sin(TAU * 220.0 * t) + 0.32 * sin(TAU * 440.0 * t))
+			)
+		&"blip_anomaly":
+			dur = 0.08
+			samples = _gen_samples(dur, func(t: float, _i: int) -> float:
+				return sin(PI * t / 0.08) * (0.48 * sin(TAU * 78.0 * t) + 0.42 * sin(TAU * 83.5 * t) + 0.20 * sin(TAU * 195.0 * t))
 			)
 		_: # morning_chime
 			dur = 2.5

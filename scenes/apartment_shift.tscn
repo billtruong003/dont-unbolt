@@ -294,6 +294,7 @@ func _wire_systems() -> void:
 		_door.bind_deduction(npc_actor, social, _dm)
 	if js != null:
 		js.bind_refs(player, social, _dm)
+		js.bind_world_refs(crt_rig, _door, _desk, _radar)
 	if drowned != null:
 		drowned.bind_mirror_and_tea(mirror_vp, _tc, player)
 		player.bind_drowned(drowned)
@@ -341,6 +342,8 @@ func _wire_systems() -> void:
 					if _desk != null:
 						_desk.set_phone_off_hook(true)
 					ftue.answer_phone()
+				elif ed != null and ed.answer_dead_phone():
+					pass
 				elif ftue.completed:
 					_say(\"Đường dây điện thoại chết ngắt từ 1 giờ sáng rồi, chỉ toàn tiếng rè tĩnh điện...\")
 			)
@@ -351,13 +354,16 @@ func _wire_systems() -> void:
 			ftue.start_ftue()
 	if ed != null:
 		ed.bind_refs(ftue, _radar, _door, social, _dm)
+		ed.bind_scare_refs(sv, player, drowned, _desk, crt_rig, _lobby_light)
 	if _hud != null:
 		_hud.bind_systems(_dm, ftue, _door, _radar, _drowned, _tc)
 	_on_dp_visuals_changed(&\"dp1\", _dm == null or _dm.dp1_on, 1.0)
 	_on_dp_visuals_changed(&\"dp2\", _dm == null or _dm.dp2_on, 1.0)
 	var audio := get_node_or_null(\"/root/AudioSynth\")
-	if audio != null and audio.has_method(\"start_shift_ambient\"):
-		audio.start_shift_ambient()
+	if audio != null:
+		audio.world_audio_root = sv
+		if audio.has_method(\"start_shift_ambient\"):
+			audio.start_shift_ambient()
 
 func _process(delta: float) -> void:
 	_fx_time += delta
@@ -483,6 +489,9 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 		safe_room.add_child(sw_root)
 		sw_int.interacted.connect(func(_a: Node) -> void:
 			_room_switch_on = not _room_switch_on
+			var ed_ref := get_node_or_null(\"Systems/EventDirector\") as EventDirector
+			if ed_ref != null:
+				ed_ref.room_light_on = _room_switch_on
 			rocker.rotation_degrees.x = -14.0 if _room_switch_on else 14.0
 			var audio := get_node_or_null(\"/root/AudioSynth\")
 			if audio != null:
@@ -604,6 +613,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var kc := (event as InputEventKey).physical_keycode
+		if kc == KEY_TAB:
+			var audio_w := get_node_or_null(\"/root/AudioSynth\")
+			if audio_w != null and audio_w.clips.has(&\"watch_beep\"):
+				audio_w.play_sfx(&\"watch_beep\")
 		if kc == KEY_R:
 			if _door != null and not _door.active_case.is_empty():
 				_door.reject_active_case()
