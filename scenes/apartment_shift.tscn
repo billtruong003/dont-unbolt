@@ -75,6 +75,7 @@ var _dp1_lever: Node3D = null
 var _dp1_sparks: GPUParticles3D = null
 var _dp2_glow: OmniLight3D = null
 var _dp2_smoke: GPUParticles3D = null
+var _ending_stage: Node3D = null
 
 func _strip_duplicate_v4_nodes(shell: Node) -> void:
 	if shell == null:
@@ -298,6 +299,14 @@ func _wire_systems() -> void:
 	if drowned != null:
 		drowned.bind_mirror_and_tea(mirror_vp, _tc, player)
 		player.bind_drowned(drowned)
+		var dr_rim := OmniLight3D.new()
+		dr_rim.name = \"DrownedMirrorRim\"
+		dr_rim.light_cull_mask = 2
+		dr_rim.light_color = Color(0.68, 0.90, 0.96)
+		dr_rim.light_energy = 2.1
+		dr_rim.omni_range = 2.6
+		dr_rim.position = Vector3(0.0, 1.38, 0.52)
+		drowned.add_child(dr_rim)
 	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
 	if note_int != null and _note != null:
 		note_int.interacted.connect(func(_a: Node) -> void: _note.open_rules_note())
@@ -330,6 +339,8 @@ func _wire_systems() -> void:
 					_desk.set_bonus_coffee_visible(true)
 		)
 		eb2.dp_state_changed.connect(_on_dp_visuals_changed)
+		eb2.shift_started.connect(func(_m: StringName, _s: int) -> void: _reset_3d_ending())
+		eb2.shift_ended.connect(func(eid: StringName, st: Dictionary) -> void: stage_3d_ending(eid, st))
 	var ftue := get_node_or_null(\"Systems/FtuePhone\") as FtuePhone
 	_ftue = ftue
 	var ed := get_node_or_null(\"Systems/EventDirector\") as EventDirector
@@ -572,6 +583,172 @@ func _try_smoke_cig() -> void:
 			pl.hands.play_consume_gesture(&\"cig\")
 	else:
 		_say(\"Cháy túi rồi, điếu Con Ngựa cuối cùng cũng hút xong. Ráng uống trà cầm cự tới sáng.\")
+
+func _reset_3d_ending() -> void:
+	if _ending_stage != null and is_instance_valid(_ending_stage):
+		if _ending_stage.get_parent() != null:
+			_ending_stage.get_parent().remove_child(_ending_stage)
+		_ending_stage.queue_free()
+	_ending_stage = null
+	var sv := get_node_or_null(\"SubViewportContainer/SubViewport\")
+	if sv == null:
+		return
+	var we := sv.get_node_or_null(\"WorldEnvironment\") as WorldEnvironment
+	if we != null and we.environment != null:
+		we.environment.fog_density = 0.042
+		we.environment.ambient_light_color = Color(0.09, 0.11, 0.16, 1.0)
+		we.environment.ambient_light_energy = 0.32
+	var pl := sv.get_node_or_null(\"Player\") as PlayerController
+	if pl != null:
+		if pl.hands != null:
+			pl.hands.visible = true
+		if pl.mode == &\"JUMPSCARE\":
+			pl.set_mode(&\"SEATED\")
+	if _hud != null:
+		_hud.visible = true
+
+func stage_3d_ending(eid: StringName, stats: Dictionary) -> void:
+	_reset_3d_ending()
+	var sv := get_node_or_null(\"SubViewportContainer/SubViewport\")
+	if sv == null:
+		return
+	_ending_stage = Node3D.new()
+	_ending_stage.name = \"EndingStage3D\"
+	sv.add_child(_ending_stage)
+	if _hud != null:
+		_hud.visible = false
+	if _note != null and _note.visible:
+		_note.close_doc()
+	var peep_r := get_node_or_null(\"FxOverlay/PeepholeOverlay\") as ColorRect
+	if peep_r != null:
+		peep_r.visible = false
+	if _drowned != null:
+		_drowned.set_in_hallway(false)
+	var npc_a := sv.get_node_or_null(\"SafeRoom/IronDoor/NpcSpot/NpcActor\") as NpcActor
+	if npc_a != null:
+		npc_a.hide_npc()
+	var we := sv.get_node_or_null(\"WorldEnvironment\") as WorldEnvironment
+	var pl := sv.get_node_or_null(\"Player\") as PlayerController
+	if pl != null:
+		pl.set_carrying_thermos(false)
+		pl.set_flashlight(false)
+		if pl.hands != null:
+			pl.hands.visible = false
+
+	if eid == &\"dawn_6am\":
+		if _door != null:
+			_door.set_door_open(true)
+		_room_switch_on = true
+		_dp1_off = false
+		if we != null and we.environment != null:
+			we.environment.fog_density = 0.008
+			we.environment.ambient_light_color = Color(0.54, 0.42, 0.28, 1.0)
+			we.environment.ambient_light_energy = 0.72
+		var sun := SpotLight3D.new()
+		sun.name = \"DawnSunLight\"
+		sun.light_color = Color(1.0, 0.74, 0.36)
+		sun.light_energy = 4.2
+		sun.spot_range = 9.0
+		sun.spot_angle = 46.0
+		sun.shadow_enabled = true
+		_ending_stage.add_child(sun)
+		sun.global_position = Vector3(0.22, 2.18, -2.55)
+		sun.look_at(Vector3(-0.18, 0.76, -0.32), Vector3.UP)
+		var bounce := OmniLight3D.new()
+		bounce.light_color = Color(1.0, 0.78, 0.46)
+		bounce.light_energy = 1.45
+		bounce.omni_range = 5.5
+		bounce.position = Vector3(-0.35, 1.65, -0.85)
+		_ending_stage.add_child(bounce)
+		if pl != null:
+			pl.set_mode(&\"SEATED\")
+			pl.yaw = deg_to_rad(12.0)
+			pl.pitch = deg_to_rad(-8.0)
+			if pl.camera_rig != null:
+				pl.camera_rig.snap_to_target()
+				pl.camera_rig.update_rig(0.05, 0.0, pl.pitch, pl.yaw)
+		if int(stats.get(\"neg_coord_hits\", 0)) >= 2:
+			var glow := OmniLight3D.new()
+			glow.name = \"StingerCrtGlow\"
+			glow.light_color = Color(1.0, 0.20, 0.22)
+			glow.light_energy = 2.4
+			glow.omni_range = 2.4
+			glow.position = Vector3(-0.02, 0.98, -0.36)
+			_ending_stage.add_child(glow)
+			if _stage != null:
+				var dios := sv.get_node_or_null(\"Dioramas\") as Node3D
+				_stage.set_active_channel(2)
+				_stage.update_crt_fx(0.85, true, 0.35)
+				_stage.set_negative_subliminal(0.95, dios)
+	elif eid == &\"madman\":
+		if _door != null:
+			_door.set_door_open(false)
+		_room_switch_on = true
+		_dp1_off = true
+		if _desk != null:
+			_desk.set_phone_off_hook(true)
+		var audio_m := get_node_or_null(\"/root/AudioSynth\")
+		if audio_m != null:
+			audio_m.play_sfx(&\"phone_ring\")
+			audio_m.play_sfx_3d(&\"door_knock\", Vector3(0.0, 1.45, -2.02), 3.0)
+		if pl != null:
+			pl.set_mode(&\"SEATED\")
+			pl.yaw = deg_to_rad(-16.0)
+			pl.pitch = deg_to_rad(-22.0)
+			if pl.camera_rig != null:
+				pl.camera_rig.snap_to_target()
+				pl.camera_rig.update_rig(0.05, 0.0, pl.pitch, pl.yaw)
+	else:
+		if _door != null:
+			_door.set_door_open(true)
+		if we != null and we.environment != null:
+			we.environment.fog_density = 0.014
+			we.environment.ambient_light_color = Color(0.30, 0.36, 0.44, 1.0)
+			we.environment.ambient_light_energy = 0.62
+		var cctv_fill := OmniLight3D.new()
+		cctv_fill.light_color = Color(0.74, 0.84, 0.92)
+		cctv_fill.light_energy = 1.45
+		cctv_fill.omni_range = 7.0
+		cctv_fill.position = Vector3(-0.2, 2.35, -2.85)
+		_ending_stage.add_child(cctv_fill)
+		var fl_packed := load(\"res://assets/models_v4/props/saferoom/H12_Flashlight_90s.gltf\") as PackedScene
+		if fl_packed != null:
+			var fl_drop := fl_packed.instantiate() as Node3D
+			fl_drop.name = \"EndingDroppedFlashlight\"
+			_ending_stage.add_child(fl_drop)
+			fl_drop.position = Vector3(-0.08, 0.075, -2.78)
+			fl_drop.scale = Vector3(1.35, 1.35, 1.35)
+			fl_drop.rotation = Vector3(deg_to_rad(6.0), deg_to_rad(-28.0), deg_to_rad(88.0))
+			var sd := get_node_or_null(\"/root/ShaderDirector\")
+			if sd != null:
+				sd.apply_psx_to_tree(fl_drop)
+			var beam := SpotLight3D.new()
+			beam.name = \"DroppedBeam\"
+			beam.light_color = Color(1.0, 0.90, 0.66)
+			beam.light_energy = 4.2
+			beam.spot_range = 6.5
+			beam.spot_angle = 36.0
+			beam.shadow_enabled = true
+			_ending_stage.add_child(beam)
+			beam.global_position = Vector3(-0.06, 0.11, -2.70)
+			beam.look_at(Vector3(0.32, 0.18, -0.75), Vector3.UP)
+			var pool := OmniLight3D.new()
+			pool.light_color = Color(1.0, 0.88, 0.62)
+			pool.light_energy = 1.6
+			pool.omni_range = 1.9
+			pool.position = Vector3(-0.08, 0.25, -2.68)
+			_ending_stage.add_child(pool)
+		if pl != null:
+			pl.set_flashlight(false)
+			if pl.hands != null:
+				pl.hands.visible = false
+			pl.mode = &\"JUMPSCARE\"
+			if pl.camera_rig != null:
+				pl.camera_rig.global_position = Vector3(-0.38, 2.06, -4.35)
+				pl.camera_rig.look_at(Vector3(0.20, 0.55, -1.65), Vector3.UP)
+				if pl.camera_rig.camera != null:
+					pl.camera_rig.camera.position = Vector3.ZERO
+					pl.camera_rig.camera.fov = 66.0
 
 func _run_cold_open(ftue: FtuePhone, gs: Node) -> void:
 	var fx := get_node_or_null(\"FxOverlay\")

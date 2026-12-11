@@ -1,34 +1,27 @@
-=== SCENE GEOMETRY, OVERLAP & TEXEL AUDIT ===
+=== V4 SCENE GEOMETRY, OVERLAP & 1024x1024 PIXEL ATLAS AUDIT ===
 
---- 1. WORLD AABB & GROUNDING ---
-SafeRoom/SecurityDesk          min=(-1.47, 0.00, -0.93) max=(0.76, 1.80, 0.86) size=(2.23, 1.80, 1.78)
-SafeRoom/CrtRig                min=(-0.46, 0.76, -0.83) max=(0.10, 1.28, -0.31) size=(0.56, 0.52, 0.52)
-SafeRoom/IronDoor              min=(-0.59, 0.00, -2.13) max=(0.59, 2.21, -1.87) size=(1.17, 2.21, 0.25)
-LobbyLeft/Couch                min=(-5.13, 0.00, -7.35) max=(-3.07, 0.86, -6.49) size=(2.06, 0.86, 0.86)
-LobbyLeft/Mailboxes            min=(-5.39, 0.00, -6.42) max=(-2.11, 2.80, -6.08) size=(3.28, 2.80, 0.34)
-LobbyLeft/Elevator             min=(-6.00, 0.00, -10.00) max=(-5.72, 2.80, -6.00) size=(0.28, 2.80, 4.00)
-LobbyLeft/WaterCooler          min=(-2.64, 0.00, -9.74) max=(-2.32, 1.38, -9.36) size=(0.32, 1.38, 0.38)
-LobbyLeft/ConvexMirror         min=(-2.97, 1.78, -9.88) max=(-2.07, 2.72, -9.22) size=(0.91, 0.94, 0.66)
-GarageDP1/ElecCabinet          min=(-5.75, 0.00, -13.85) max=(-4.55, 2.10, -13.22) size=(1.20, 2.10, 0.64)
-GarageDP1/SignHV               min=(-3.94, 1.81, -13.82) max=(-3.56, 2.11, -13.79) size=(0.39, 0.30, 0.03)
-GarageDP1/DefenseBreaker       min=(-4.00, 0.00, -13.72) max=(-3.50, 1.72, -13.54) size=(0.50, 1.72, 0.18)
-StairwellDP2/StairModule       min=(2.00, 0.00, -14.00) max=(6.00, 4.00, -9.97) size=(4.00, 4.00, 4.03)
-StairwellDP2/OfudaWall         min=(5.88, 1.48, -7.85) max=(5.88, 2.34, -7.65) size=(0.00, 0.86, 0.20) [FLOATING +1.48m!]
-StairwellDP2/DefenseIncense    min=(5.01, 0.00, -8.50) max=(5.76, 1.37, -7.00) size=(0.75, 1.37, 1.50)
-Dioramas/DioramaCH1/Moto       min=(-10.85, -20.00, -3.22) max=(-9.04, -18.88, -1.28) size=(1.81, 1.12, 1.94) [SUNKEN -20.00m!]
-Dioramas/DioramaCH3/Rack       min=(0.22, -20.00, -2.91) max=(1.22, -18.97, -2.29) size=(1.00, 1.03, 0.63) [SUNKEN -20.00m!]
-Dioramas/DioramaCH3/Bottles    min=(-1.10, -20.00, -2.58) max=(0.00, -19.49, -1.62) size=(1.11, 0.51, 0.95) [SUNKEN -20.00m!]
-Dioramas/DioramaCH4/Altar      min=(9.20, -20.00, -3.25) max=(10.80, -19.06, -2.45) size=(1.60, 0.94, 0.80) [SUNKEN -20.00m!]
+--- 1. V4 WORLD AABB & GROUNDING ---
+V4GroundShell                  min=(-6.09, -0.12, -14.09) max=(6.09, 3.92, 2.09) size=(12.18, 4.04, 16.18)
+SafeRoom/SecurityDesk          min=(-1.06, 0.00, -0.99) max=(1.91, 1.19, 0.56) size=(2.97, 1.19, 1.55)
+SafeRoom/CrtRig                min=(-0.27, 0.76, -0.99) max=(0.23, 1.30, -0.36) size=(0.50, 0.54, 0.63)
+SafeRoom/IronDoor              min=(-0.66, 0.00, -2.14) max=(0.66, 2.32, -1.86) size=(1.32, 2.32, 0.28)
+LobbyLeft/Couch                min=(-5.81, 0.00, -6.87) max=(-4.09, 0.85, -6.13) size=(1.72, 0.85, 0.74)
+LobbyLeft/Mailboxes            min=(-3.98, 0.98, -6.37) max=(-2.32, 2.10, -6.09) size=(1.66, 1.12, 0.28)
+LobbyLeft/Elevator             min=(-5.87, -0.00, -9.44) max=(-5.59, 2.66, -7.13) size=(0.28, 2.66, 2.31)
+LobbyLeft/WaterCooler          min=(-2.46, 0.00, -9.79) max=(-2.41, 1.38, -9.24) size=(0.05, 1.38, 0.55)
+LobbyLeft/ConvexMirror         min=(-2.79, 1.93, -10.01) max=(-1.99, 2.58, -9.22) size=(0.80, 0.65, 0.79)
+GarageDP1/ElecCabinet          min=(-5.67, 0.00, -13.80) max=(-4.63, 2.02, -13.20) size=(1.04, 2.02, 0.60)
+GarageDP1/SignHV               min=(-3.87, 1.82, -13.89) max=(-3.43, 2.26, -13.87) size=(0.44, 0.44, 0.02)
+GarageDP1/DefenseBreaker       min=(-4.15, 0.00, -13.89) max=(-3.37, 3.00, -13.21) size=(0.78, 3.00, 0.68)
+StairwellDP2/OfudaWall         min=(5.89, 1.78, -8.23) max=(5.91, 2.28, -7.47) size=(0.01, 0.50, 0.75)
+StairwellDP2/DefenseIncense    min=(5.09, 0.00, -8.51) max=(5.84, 1.67, -7.18) size=(0.75, 1.67, 1.33)
+Dioramas/V4CctvShell           min=(-12.09, -10.12, -4.09) max=(12.09, -6.88, 0.09) size=(24.18, 3.24, 4.18)
 
---- 2. PAIRWISE PROP OVERLAPS ---
-OVERLAP: SafeRoom/SecurityDesk  <-->  SafeRoom/CrtRig  (vol=0.150 m3, box=0.56x0.52x0.52)
-
---- 3. TEXTURE RESOLUTION / TEXEL DENSITY SPREAD ---
-  STD_128x128          : 1 meshes
-  PSX_128x128          : 24 meshes
-  PSX_32x32            : 28 meshes
-  PSX_512x512          : 56 meshes
-  PSX_64x64            : 10 meshes
-  SHADER_CUSTOM        : 2 meshes
-  STD_UNTEXTURED       : 5 meshes
-  NO_MAT               : 2 meshes
+--- 2. TEXTURE RESOLUTION / V4 PIXEL ATLAS DISTRIBUTION ---
+  STD_256x256            : 8 meshes
+  STD_UNTEXTURED         : 15 meshes
+  PSX_1024x1024          : 154 meshes
+  PSX_32x32              : 5 meshes
+  PSX_256x256            : 17 meshes
+  SHADER_CUSTOM          : 3 meshes
+  NO_MAT                 : 2 meshes

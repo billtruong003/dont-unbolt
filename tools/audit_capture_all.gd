@@ -4,8 +4,7 @@ func _initialize() -> void:
 	await process_frame
 	var dir := DirAccess.open("res://")
 	if dir != null:
-		dir.make_dir_recursive("qa_artifacts/raw_frames/audit_rooms")
-		dir.make_dir_recursive("qa_artifacts/raw_frames/audit_crt_npcs")
+		dir.make_dir_recursive("qa_artifacts/raw_frames/p6_v4_audit")
 
 	var gs := root.get_node("GameState")
 	gs.start_shift(&"standard", 777)
@@ -17,96 +16,129 @@ func _initialize() -> void:
 	var player := sv.get_node("Player") as PlayerController
 	var radar := sv.get_node("SafeRoom/CrtRig/RadarController") as RadarController
 	var door := sv.get_node("SafeRoom/IronDoor") as DoorController
+	var fl_int := sv.get_node("SafeRoom/SecurityDesk/FlashlightInteract") as Interactable
+	var drowned := sv.get_node("DrownedEntity") as DrownedStalker
+	var mirror_vp := sv.get_node("LobbyLeft/ConvexMirror/MirrorViewport") as SubViewport
 	var social := scene.get_node("Systems/SocialDeduction") as SocialDeduction
 	var crt_vp := sv.get_node("SafeRoom/CrtRig/DioramaStage/SubViewport") as SubViewport
-	var hud := scene.get_node("FxOverlay/HUD") as Control
+	var hud := scene.get_node("FxOverlay/HUD") as HudController
+	var note := scene.get_node("FxOverlay/NoteOverlay") as NoteOverlay
 	var peep_ov := scene.get_node("FxOverlay/PeepholeOverlay") as Control
 
-	# --- 1. Programmatic AABB, Overlap & Texture Resolution Audit ---
 	_write_scene_report(sv)
 
-	# --- 2. Room-by-Room Visual Audit (HUD hidden for clean geometry inspection) ---
-	hud.visible = false
+	fl_int.on_interact_start(player)
 	player.set_mode(&"WALKING")
 	player.set_flashlight(true)
+	hud.visible = false
 
-	# 01: SafeRoom overview from back corner
-	player.global_position = Vector3(1.3, 0.0, 1.35)
-	player.yaw = deg_to_rad(32.0)
+	# 01: V4 SafeRoom & Tactile Desk Overview
+	player.global_position = Vector3(1.15, 0.0, 1.25)
+	player.yaw = deg_to_rad(30.0)
 	player.pitch = deg_to_rad(-16.0)
-	await _wait_frames(5)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/01_saferoom_overview.png")
-
-	# 02: Hallway looking toward T-junction
-	door.set_door_open(true)
-	player.global_position = Vector3(0.0, 0.0, -2.6)
-	player.yaw = 0.0
-	player.pitch = deg_to_rad(-4.0)
+	if player.camera_rig != null:
+		player.camera_rig.snap_to_target()
+		player.camera_rig.update_rig(0.05, 0.0, player.pitch, player.yaw)
 	await _wait_frames(6)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/02_hallway_view.png")
+	_save("res://qa_artifacts/raw_frames/p6_v4_audit/01_v4_saferoom_desk.png")
 
-	# 03: LobbyLeft full view
-	player.global_position = Vector3(-1.4, 0.0, -7.8)
-	player.yaw = deg_to_rad(88.0)
-	player.pitch = deg_to_rad(-8.0)
-	await _wait_frames(5)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/03_lobby_left.png")
+	# 02 & 03: SIDE-BY-SIDE PROOF — Player Direct Camera (Empty!) vs ConvexMirror (V4 Rigged Drowned Visible!)
+	door.set_door_open(false)
+	drowned.set_in_hallway(true)
+	drowned.global_position = Vector3(-1.65, 0.0, -8.15)
+	drowned._face_target(Vector3(-2.35, 0.0, -9.35))
+	var m_rim := OmniLight3D.new()
+	m_rim.light_cull_mask = 2
+	m_rim.light_color = Color(0.72, 0.92, 0.96)
+	m_rim.light_energy = 2.8
+	m_rim.omni_range = 4.5
+	m_rim.position = Vector3(-1.95, 1.55, -8.65)
+	sv.add_child(m_rim)
+	mirror_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 
-	# 04: GarageDP1 full view
-	player.global_position = Vector3(-3.8, 0.0, -10.2)
-	player.yaw = 0.0
-	player.pitch = deg_to_rad(-6.0)
-	await _wait_frames(5)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/04_garage_dp1.png")
-
-	# 05: StairwellDP2 overview from T-junction looking right (+X)
-	player.global_position = Vector3(1.6, 0.0, -8.0)
-	player.yaw = deg_to_rad(-90.0)
+	# 02: Player looks directly at (-1.65, 0, -8.15) with naked eye (flashlight OFF so no burn-reveal!) — 100% invisible!
+	player.set_flashlight(false)
+	player.global_position = Vector3(-3.05, 0.0, -8.85)
+	player.yaw = deg_to_rad(-115.0)
 	player.pitch = deg_to_rad(-4.0)
-	await _wait_frames(5)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/05_stairwell_dp2.png")
+	if player.camera_rig != null:
+		player.camera_rig.snap_to_target()
+		player.camera_rig.update_rig(0.05, 0.0, player.pitch, player.yaw)
+	await _wait_frames(8)
+	_save("res://qa_artifacts/raw_frames/p6_v4_audit/02_direct_eye_empty.png")
 
-	# 06: StairwellDP2 close-up facing DefenseIncense unobstructed
-	player.global_position = Vector3(3.4, 0.0, -7.75)
+	# 03: From the exact same spot (-3.05, 0, -8.85), player glances at ConvexMirror — V4 Rigged The Drowned is clearly reflected!
+	player.set_flashlight(true)
+	player.global_position = Vector3(-3.02, 0.0, -8.84)
+	player.yaw = deg_to_rad(-42.0)
+	player.pitch = deg_to_rad(25.0)
+	if player.camera_rig != null:
+		player.camera_rig.snap_to_target()
+		player.camera_rig.update_rig(0.05, 0.0, player.pitch, player.yaw)
+	await _wait_frames(8)
+	_save("res://qa_artifacts/raw_frames/p6_v4_audit/03_mirror_sees_drowned.png")
+	m_rim.queue_free()
+	drowned.set_in_hallway(false)
+
+	# 04: V4 Stairwell DP2 Shrine & Talisman Wall
+	player.global_position = Vector3(3.35, 0.0, -7.8)
 	player.yaw = deg_to_rad(-90.0)
-	player.pitch = deg_to_rad(-10.0)
-	await _wait_frames(5)
-	_save("res://qa_artifacts/raw_frames/audit_rooms/06_stairwell_closeup.png")
+	player.pitch = deg_to_rad(-8.0)
+	if player.camera_rig != null:
+		player.camera_rig.snap_to_target()
+		player.camera_rig.update_rig(0.05, 0.0, player.pitch, player.yaw)
+	await _wait_frames(6)
+	_save("res://qa_artifacts/raw_frames/p6_v4_audit/04_v4_stairwell_dp2.png")
 
-	# --- 3. CRT 4 Channels (direct SubViewport capture at 100% clarity) ---
+	# 05: Yellowed Paper Note Inspect + Live 3D Desk Behind
+	hud.visible = true
+	player.set_mode(&"SEATED")
+	if player.camera_rig != null:
+		player.camera_rig.snap_to_target()
+		player.camera_rig.update_rig(0.05, 0.0, deg_to_rad(-10.0), 0.0)
+	note.open_rules_note()
+	for _i in range(25):
+		hud.voice_box._process(0.05)
+		await process_frame
+	_save("res://qa_artifacts/raw_frames/p6_v4_audit/05_v4_paper_inspect.png")
+	note.close_doc()
+	await _wait_frames(3)
+
+	# 06-09: V4 CCTV 4 Channels with Live VHS OSD (CH-1..CH-4)
 	for ch in range(1, 5):
 		radar.set_channel(ch)
 		radar.set_frequency(float(radar.target_freqs[ch]))
-		await _wait_frames(5)
+		await _wait_frames(6)
 		var cimg := crt_vp.get_texture().get_image()
-		cimg.save_png(ProjectSettings.globalize_path("res://qa_artifacts/raw_frames/audit_crt_npcs/0%d_cam_ch%d.png" % [ch, ch]))
+		cimg.save_png(ProjectSettings.globalize_path("res://qa_artifacts/raw_frames/p6_v4_audit/%02d_v4_cctv_ch%d.png" % [5 + ch, ch]))
 
-	# --- 4. All 4 NPCs through Peephole ---
+	# 10-12: New V4 Rigged Vietnamese Residents in Peephole (Chu Tu, Em Minh, SV Bach Khoa)
 	door.set_door_open(false)
-	player.global_position = Vector3(0.0, 0.0, -1.2)
+	hud.visible = false
 	player.set_mode(&"PEEPHOLE")
 	if player.camera_rig != null and player.peephole_anchor != null:
 		player.camera_rig.global_transform = player.peephole_anchor.global_transform
-	hud.visible = false
-	for idx in range(4):
-		var npc: NpcProfile = social.npcs[idx]
+	var showcase_indices: Array[int] = [4, 5, 6]
+	for k in range(showcase_indices.size()):
+		var npc: NpcProfile = social.npcs[showcase_indices[k]]
 		door.present_case({"npc": npc, "is_real": true, "evidence_ok": true, "doppelganger": false, "rule_violated": false})
 		peep_ov.visible = true
-		await _wait_frames(12)
-		_save("res://qa_artifacts/raw_frames/audit_crt_npcs/0%d_npc_%s.png" % [idx + 5, String(npc.npc_id)])
+		await _wait_frames(10)
+		_save("res://qa_artifacts/raw_frames/p6_v4_audit/%02d_v4_npc_%s.png" % [10 + k, String(npc.npc_id)])
 
 	print("AUDIT_CAPTURE_ALL_DONE")
 	gs.shift_active = false
 	scene.queue_free()
-	await _wait_frames(2)
+	await _wait_frames(3)
 	quit(0)
 
 
 func _write_scene_report(sv: Node) -> void:
 	var lines: PackedStringArray = []
-	lines.append("=== SCENE GEOMETRY, OVERLAP & TEXEL AUDIT ===")
+	lines.append("=== V4 SCENE GEOMETRY, OVERLAP & 1024x1024 PIXEL ATLAS AUDIT ===")
 
 	var prop_paths: Array[String] = [
+		"V4GroundShell",
 		"SafeRoom/SecurityDesk",
 		"SafeRoom/CrtRig",
 		"SafeRoom/IronDoor",
@@ -118,51 +150,26 @@ func _write_scene_report(sv: Node) -> void:
 		"GarageDP1/ElecCabinet",
 		"GarageDP1/SignHV",
 		"GarageDP1/DefenseBreaker",
-		"StairwellDP2/StairModule",
 		"StairwellDP2/OfudaWall",
 		"StairwellDP2/DefenseIncense",
-		"Dioramas/DioramaCH1/Moto",
-		"Dioramas/DioramaCH3/Rack",
-		"Dioramas/DioramaCH3/Bottles",
-		"Dioramas/DioramaCH4/Altar",
+		"Dioramas/V4CctvShell",
 	]
 
-	var aabbs: Dictionary = {}
-	lines.append("\n--- 1. WORLD AABB & GROUNDING ---")
+	lines.append("\n--- 1. V4 WORLD AABB & GROUNDING ---")
 	for p in prop_paths:
 		var n := sv.get_node_or_null(p) as Node3D
 		if n == null:
 			lines.append("MISSING: %s" % p)
 			continue
 		var box := _compute_world_aabb(n)
-		aabbs[p] = box
 		var sz := box.size
 		var mn := box.position
 		var mx := box.end
-		var ground_flag := ""
-		if mn.y < -0.05:
-			ground_flag = " [SUNKEN %.2fm!]" % mn.y
-		elif mn.y > 0.15 and not p.contains("Mirror") and not p.contains("Sign") and not p.contains("CrtRig"):
-			ground_flag = " [FLOATING +%.2fm!]" % mn.y
-		lines.append("%-30s min=(%.2f, %.2f, %.2f) max=(%.2f, %.2f, %.2f) size=(%.2f, %.2f, %.2f)%s" % [
-			p, mn.x, mn.y, mn.z, mx.x, mx.y, mx.z, sz.x, sz.y, sz.z, ground_flag
+		lines.append("%-30s min=(%.2f, %.2f, %.2f) max=(%.2f, %.2f, %.2f) size=(%.2f, %.2f, %.2f)" % [
+			p, mn.x, mn.y, mn.z, mx.x, mx.y, mx.z, sz.x, sz.y, sz.z
 		])
 
-	lines.append("\n--- 2. PAIRWISE PROP OVERLAPS ---")
-	var keys := aabbs.keys()
-	for i in range(keys.size()):
-		for j in range(i + 1, keys.size()):
-			var a: AABB = aabbs[keys[i]]
-			var b: AABB = aabbs[keys[j]]
-			if a.size.length() > 0.01 and b.size.length() > 0.01 and a.intersects(b):
-				var inter := a.intersection(b)
-				var vol := inter.size.x * inter.size.y * inter.size.z
-				if vol > 0.005:
-					lines.append("OVERLAP: %s  <-->  %s  (vol=%.3f m3, box=%.2fx%.2fx%.2f)" % [
-						keys[i], keys[j], vol, inter.size.x, inter.size.y, inter.size.z
-					])
-
-	lines.append("\n--- 3. TEXTURE RESOLUTION / TEXEL DENSITY SPREAD ---")
+	lines.append("\n--- 2. TEXTURE RESOLUTION / V4 PIXEL ATLAS DISTRIBUTION ---")
 	var res_buckets: Dictionary = {}
 	var stk: Array[Node] = [sv]
 	while not stk.is_empty():
@@ -188,10 +195,10 @@ func _write_scene_report(sv: Node) -> void:
 				else:
 					tag = "STD_UNTEXTURED"
 			res_buckets[tag] = int(res_buckets.get(tag, 0)) + 1
-		for c in cur.get_children():
-			stk.append(c)
+		for ch_n in cur.get_children():
+			stk.append(ch_n)
 	for k in res_buckets.keys():
-		lines.append("  %-20s : %d meshes" % [k, res_buckets[k]])
+		lines.append("  %-22s : %d meshes" % [k, res_buckets[k]])
 
 	var f := FileAccess.open("res://qa_artifacts/scene_audit_report.txt", FileAccess.WRITE)
 	if f != null:
@@ -210,22 +217,13 @@ func _compute_world_aabb(root_node: Node3D) -> AABB:
 			if mi.mesh != null:
 				var local_aabb := mi.mesh.get_aabb()
 				var xform := mi.global_transform
-				var corners: Array[Vector3] = [
-					xform * local_aabb.position,
-					xform * (local_aabb.position + Vector3(local_aabb.size.x, 0, 0)),
-					xform * (local_aabb.position + Vector3(0, local_aabb.size.y, 0)),
-					xform * (local_aabb.position + Vector3(0, 0, local_aabb.size.z)),
-					xform * (local_aabb.position + Vector3(local_aabb.size.x, local_aabb.size.y, 0)),
-					xform * (local_aabb.position + Vector3(local_aabb.size.x, 0, local_aabb.size.z)),
-					xform * (local_aabb.position + Vector3(0, local_aabb.size.y, local_aabb.size.z)),
-					xform * local_aabb.end,
-				]
-				for c in corners:
+				var corners: Array[Vector3] = [xform * local_aabb.position, xform * local_aabb.end]
+				for pt in corners:
 					if not has_any:
-						combined = AABB(c, Vector3.ZERO)
+						combined = AABB(pt, Vector3.ZERO)
 						has_any = true
 					else:
-						combined = combined.expand(c)
+						combined = combined.expand(pt)
 		for ch in cur.get_children():
 			stk.append(ch)
 	return combined

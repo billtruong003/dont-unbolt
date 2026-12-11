@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ending_screen.gd" id="1_end"]
+[ext_resource type="FontFile" path="res://assets/fonts/segoeuib.ttf" id="2_font"]
 
 [node name="EndingScreen" type="Control"]
 process_mode = 3
@@ -21,43 +22,135 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.08, 0.08, 0.1, 0.92)
+mouse_filter = 2
+color = Color(0.04, 0.04, 0.05, 0.18)
 
-[node name="Box" type="VBoxContainer" parent="."]
+[node name="TopLetterbox" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -150.0
-offset_right = 280.0
-offset_bottom = 150.0
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+mouse_filter = 2
+color = Color(0.015, 0.018, 0.024, 0.9)
+
+[node name="OsdHeader" type="Label" parent="TopLetterbox"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -24.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 16
+theme_override_colors/font_color = Color(0.92, 0.88, 0.76, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "● 06:00 AM — KẾT THÚC CA TRỰC ĐÊM"
+vertical_alignment = 1
 
-[node name="TitleLabel" type="Label" parent="Box"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 20
-text = "KẾT THÚC CA TRỰC"
-horizontal_alignment = 1
+[node name="BottomLetterbox" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+color = Color(0.015, 0.018, 0.024, 0.9)
 
-[node name="BodyLabel" type="Label" parent="Box"]
+[node name="SceneCaption" type="Label" parent="BottomLetterbox"]
 unique_name_in_owner = true
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_right = -24.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.86, 0.84, 0.78, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
 text = "..."
 horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DossierCard" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -548.0
+offset_top = -205.0
+offset_right = -36.0
+offset_bottom = 205.0
+grow_horizontal = 0
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="DossierCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="Box" type="VBoxContainer" parent="DossierCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StampLabel" type="Label" parent="DossierCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.76, 0.34, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "BAN QUẢN LÝ CHUNG CƯ HOÀNG HÔN — LÔ C"
+
+[node name="TitleLabel" type="Label" parent="DossierCard/Margin/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.97, 0.95, 0.9, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 19
+text = "KẾT THÚC CA TRỰC"
 autowrap_mode = 2
 
-[node name="BtnRetry" type="Button" parent="Box"]
-unique_name_in_owner = true
+[node name="Sep" type="HSeparator" parent="DossierCard/Margin/Box"]
 layout_mode = 2
-text = "Trực Lại Ngay"
 
-[node name="BtnMenu" type="Button" parent="Box"]
+[node name="BodyLabel" type="Label" parent="DossierCard/Margin/Box"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(0.9, 0.88, 0.82, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "..."
+autowrap_mode = 2
+
+[node name="ButtonsRow" type="HBoxContainer" parent="DossierCard/Margin/Box"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BtnRetry" type="Button" parent="DossierCard/Margin/Box/ButtonsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "Trực Lại Ca Đêm"
+
+[node name="BtnMenu" type="Button" parent="DossierCard/Margin/Box/ButtonsRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
 text = "Về Menu Chính"
