@@ -21,6 +21,17 @@ func _initialize() -> void:
 	var hud := scene.get_node("FxOverlay/HUD") as Control
 	var peep_ov := scene.get_node("FxOverlay/PeepholeOverlay") as Control
 	hud.visible = false
+	var hl := sv.get_node_or_null("Hallway/HallwayLighting")
+	if hl != null:
+		hl.set_process(false)
+		var tl1 := hl.get_node_or_null("TubeLight1") as OmniLight3D
+		var tl2 := hl.get_node_or_null("TubeLight2") as OmniLight3D
+		if tl1 != null:
+			tl1.visible = true
+			tl1.light_energy = 1.85
+		if tl2 != null:
+			tl2.visible = true
+			tl2.light_energy = 1.55
 
 	var shell_ok := sv.get_node_or_null("V4GroundShell") != null
 	if not shell_ok:
@@ -182,6 +193,8 @@ func _check_npcs(player: PlayerController, door: DoorController, social: SocialD
 			print("FAIL[NPC]: %s not confirmed facing door" % String(npc.npc_id))
 			ok = false
 		door.reject_active_case()
+		if npc_actor != null:
+			npc_actor.hide_npc()
 	return ok
 
 
