@@ -199,11 +199,11 @@ func _on_mode_changed(m: StringName) -> void:
 		return
 	match m:
 		&"SEATED":
-			_micro_hint.text = "[SPACE] Đứng dậy   ·   [Giữ TAB] Xem đồng hồ"
+			_micro_hint.text = "[E / Chuột Trái] Tương tác   ·   [SPACE] Đứng dậy   ·   [Giữ TAB] Đồng hồ"
 		&"CRT_FOCUS":
 			_micro_hint.text = "[1-4] Chọn kênh   ·   [Cuộn / A-D] Xoay núm tần số   ·   [Chuột Phải] Lùi ra"
 		&"WALKING":
-			_micro_hint.text = "[Chuột Trái / F] Đèn pin   ·   [Giữ TAB] Xem đồng hồ"
+			_micro_hint.text = "[E / Chuột Trái] Tương tác   ·   [F] Đèn pin   ·   [Giữ TAB] Đồng hồ"
 		&"PEEPHOLE":
 			_micro_hint.text = "[Chuột Phải] Rút mắt khỏi lỗ cửa"
 		_:

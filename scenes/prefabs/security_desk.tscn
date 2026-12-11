@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/diegetic_desk.gd" id="1_desk"]
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="2_inter"]
@@ -25,10 +25,13 @@ bottom_radius = 0.09
 height = 0.004
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_int"]
-size = Vector3(0.24, 0.24, 0.24)
+size = Vector3(0.28, 0.28, 0.28)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tall"]
+size = Vector3(0.38, 0.54, 0.38)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_chair"]
-size = Vector3(0.6, 0.95, 0.6)
+size = Vector3(0.55, 0.78, 0.52)
 
 [node name="SecurityDesk" type="Node3D"]
 script = ExtResource("1_desk")
@@ -181,3 +184,19 @@ prompt_text = "[E] Xem Sổ Biên Bản Kỷ Luật"
 
 [node name="Shape" type="CollisionShape3D" parent="LogbookInteract"]
 shape = SubResource("BoxShape3D_int")
+
+[node name="ThermosInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 0.98, -0.22)
+script = ExtResource("2_inter")
+prompt_text = "[E] Phích Nước Rạng Đông (1/2)"
+
+[node name="Shape" type="CollisionShape3D" parent="ThermosInteract"]
+shape = SubResource("BoxShape3D_tall")
+
+[node name="LampInteract" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.74, 0.98, -0.2)
+script = ExtResource("2_inter")
+prompt_text = "[E] Công Tắc Đèn Bàn Xanh"
+
+[node name="Shape" type="CollisionShape3D" parent="LampInteract"]
+shape = SubResource("BoxShape3D_tall")

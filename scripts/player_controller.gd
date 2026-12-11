@@ -9,8 +9,8 @@ const SPRINT_SPEED: float = 4.75
 const STAMINA_MAX: float = 100.0
 const STAMINA_DRAIN: float = 25.0
 const STAMINA_REGEN: float = 16.0
-const INTERACT_RANGE_WALK: float = 2.15
-const INTERACT_RANGE_SEAT: float = 1.72
+const INTERACT_RANGE_WALK: float = 2.38
+const INTERACT_RANGE_SEAT: float = 2.12
 const SEATED_YAW_LIMIT: float = deg_to_rad(125.0)
 const SEATED_PITCH_LIMIT: float = deg_to_rad(46.0)
 
@@ -209,13 +209,6 @@ func _input(event: InputEvent) -> void:
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
 			if mode in [&"CRT_FOCUS", &"PEEPHOLE"]:
 				set_mode(&"SEATED" if mode == &"CRT_FOCUS" else &"WALKING")
-				get_viewport().set_input_as_handled()
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT and mode in [&"WALKING", &"SEATED"]:
-			if _active_interactable != null and _active_interactable.can_interact({"mode": mode}) and _active_interactable.hold_duration <= 0.0:
-				_active_interactable.on_interact_start(self)
-				get_viewport().set_input_as_handled()
-			elif mode == &"WALKING":
-				toggle_flashlight()
 				get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand_toggle"):
 		# Only stand up from the desk chair; never teleport back through walls from hallway!

@@ -173,6 +173,21 @@ func _wire_systems() -> void:
 	var tea_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/TeaInteract\") as Interactable
 	if tea_int != null and _tc != null:
 		tea_int.interacted.connect(func(_a: Node) -> void: _try_drink_tea())
+	var thermos_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/ThermosInteract\") as Interactable
+	if thermos_int != null and _tc != null:
+		thermos_int.interacted.connect(func(_a: Node) -> void: _try_interact_thermos())
+	var lamp_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/LampInteract\") as Interactable
+	if lamp_int != null and _desk != null:
+		lamp_int.interacted.connect(func(_a: Node) -> void:
+			var audio := get_node_or_null(\"/root/AudioSynth\")
+			if audio != null and audio.clips.has(&\"switch_click\"):
+				audio.play_sfx(&\"switch_click\", -4.0)
+			if _dp1_off:
+				_say(\"Mất điện cầu dao tổng rồi, đèn bàn cũng không lên điện được.\")
+				return
+			var on_now := _desk.toggle_lamp()
+			_say(\"Bật đèn bàn xanh cho sáng mặt bàn trực.\" if on_now else \"Tắt đèn bàn xanh nhìn màn hình CRT cho rõ nét.\")
+		)
 	var coffee_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/CoffeeInteract\") as Interactable
 	if coffee_int != null and _tc != null:
 		coffee_int.interacted.connect(func(_a: Node) -> void: _try_drink_bonus_coffee())
@@ -477,6 +492,17 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 		rocker.position = Vector3(0.0, 0.0, 0.012)
 		rocker.rotation_degrees.x = -14.0
 		sw_root.add_child(rocker)
+		var led := MeshInstance3D.new()
+		led.name = \"SwitchLocatorLed\"
+		var led_box := BoxMesh.new()
+		led_box.size = Vector3(0.014, 0.008, 0.006)
+		var led_mat := StandardMaterial3D.new()
+		led_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		led_mat.albedo_color = Color(1.0, 0.45, 0.12)
+		led_box.material = led_mat
+		led.mesh = led_box
+		led.position = Vector3(0.0, 0.042, 0.016)
+		sw_root.add_child(led)
 		var sw_int := Interactable.new()
 		sw_int.name = \"Interact\"
 		sw_int.prompt_text = \"[E] Công Tắc Đèn Trần Phòng Trực\"
@@ -520,6 +546,28 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 			lobby.add_child(fi)
 			var line_txt := str(pair[3])
 			fi.interacted.connect(func(_a: Node) -> void: _say(line_txt))
+
+func _try_interact_thermos() -> void:
+	if _tc == null:
+		return
+	var sv := get_node(\"SubViewportContainer/SubViewport\")
+	var pl := sv.get_node(\"Player\") as PlayerController
+	if pl != null and pl.carrying_thermos:
+		pl.set_carrying_thermos(false)
+		if _desk != null:
+			_desk.set_thermos_on_desk(true)
+		var audio_p := get_node_or_null(\"/root/AudioSynth\")
+		if audio_p != null and audio_p.clips.has(&\"crt_btn_clunk\"):
+			audio_p.play_sfx(&\"crt_btn_clunk\", -3.0)
+		_say(\"Đặt phích Rạng Đông ngay ngắn lại trên bàn rồi (%d/2 ly).\" % _tc.tea_cups)
+		return
+	if _tc.tea_cups < 2 and pl != null:
+		pl.set_carrying_thermos(true)
+		if _desk != null:
+			_desk.set_thermos_on_desk(false)
+		_say(\"Xách phích Rạng Đông ra bình nước ngoài sảnh chờ hứng cho đầy 2/2 luôn!\")
+		return
+	_try_drink_tea()
 
 func _try_drink_tea() -> void:
 	if _tc == null:

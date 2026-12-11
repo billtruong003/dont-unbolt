@@ -2005,10 +2005,32 @@
   },
   "T-P7-01": {
    "attempts": 0,
+   "base": "93df953c5dc2faea735a5ce5b2a45eb60abdd39c",
    "extra_attempts": 0,
-   "history": [],
-   "posts": 0,
-   "status": "todo"
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T15:34:35",
+     "base": "93df953c5dc2faea735a5ce5b2a45eb60abdd39c",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T15:36:26",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T15:36:26",
+    "dir": "harness/logs/T-P7-01/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "63dc120e1edb918102cb17e06fe8d2782ea34953"
+   },
+   "posts": 1,
+   "started_at": "2026-12-11T15:34:35",
+   "status": "green"
   },
   "T-P7-02": {
    "attempts": 0,

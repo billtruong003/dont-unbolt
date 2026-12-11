@@ -10,13 +10,20 @@ extends Node3D
 @onready var _flashlight_prop: Node3D = get_node_or_null("FlashlightProp")
 @onready var _coffee_bonus: Node3D = get_node_or_null("BonusCoffeeCup")
 @onready var _tea_interact: Interactable = get_node_or_null("TeaInteract")
+@onready var _thermos_interact: Interactable = get_node_or_null("ThermosInteract")
+@onready var _lamp_interact: Interactable = get_node_or_null("LampInteract")
+@onready var _chair_interact: Interactable = get_node_or_null("ChairInteract")
+@onready var _desk_lamp_light: SpotLight3D = get_node_or_null("DeskLampLight")
 @onready var _cig_interact: Interactable = get_node_or_null("CigInteract")
 @onready var _blood_stain: Node3D = get_node_or_null("BloodStain")
 @onready var _alarm_glow: OmniLight3D = get_node_or_null("AlarmGlow")
 @onready var _phone_glow: OmniLight3D = get_node_or_null("PhoneGlow")
 
 var fan_on: bool = true
+var lamp_on: bool = true
 var power_available: bool = true
+var _last_cups: int = 1
+var _last_max_cups: int = 2
 
 var _fan_head: Node3D = null
 var _fan_blades: Node3D = null
@@ -75,19 +82,27 @@ func _ready() -> void:
 	var ci0 := get_node_or_null("CoffeeInteract") as Interactable
 	if ci0 != null:
 		ci0.enabled = false
+	if _chair_interact != null:
+		_chair_interact.enabled = false
 
 	set_dp_led(1, true)
 	set_dp_led(2, true)
 	set_tea_cups(1, 2)
 	set_cigarettes_left(3)
+	_sync_lamp_light()
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.dp_state_changed.connect(func(dp_id: StringName, is_on: bool, _d: float) -> void:
 			if dp_id == &"dp1":
 				power_available = is_on
 				set_dp_led(1, is_on)
+				_sync_lamp_light()
 			else:
 				set_dp_led(2, is_on)
+		)
+		eb.player_mode_changed.connect(func(m: StringName) -> void:
+			if _chair_interact != null:
+				_chair_interact.enabled = (m == &"WALKING")
 		)
 		eb.tea_changed.connect(func(c: int, m: int) -> void: set_tea_cups(c, m))
 		eb.cigarette_changed.connect(func(left: int) -> void: set_cigarettes_left(left))
@@ -148,6 +163,19 @@ func toggle_fan() -> bool:
 	return fan_on
 
 
+func toggle_lamp() -> bool:
+	lamp_on = not lamp_on
+	_sync_lamp_light()
+	return lamp_on
+
+
+func _sync_lamp_light() -> void:
+	if _desk_lamp_light != null:
+		_desk_lamp_light.visible = lamp_on and power_available
+	if _lamp_interact != null:
+		_lamp_interact.prompt_text = "[E] Tắt Đèn Bàn Xanh" if (lamp_on and power_available) else "[E] Bật Đèn Bàn Xanh"
+
+
 func set_phone_off_hook(off_hook: bool) -> void:
 	_phone_off_hook = off_hook
 
@@ -160,6 +188,19 @@ func set_flashlight_on_desk(on_desk: bool) -> void:
 func set_thermos_on_desk(on_desk: bool) -> void:
 	if _thermos != null:
 		_thermos.visible = on_desk
+	_refresh_thermos_prompt()
+
+
+func _refresh_thermos_prompt() -> void:
+	if _thermos_interact == null:
+		return
+	var on_desk := _thermos == null or _thermos.visible
+	if not on_desk:
+		_thermos_interact.prompt_text = "[E] Đặt Phích Rạng Đông Lên Bàn (%d/%d)" % [_last_cups, _last_max_cups]
+	elif _last_cups < _last_max_cups:
+		_thermos_interact.prompt_text = "[E] Xách Phích Rạng Đông Đi Hứng Nước (%d/%d)" % [_last_cups, _last_max_cups]
+	else:
+		_thermos_interact.prompt_text = "[E] Rót Uống Trà Từ Phích (2/2)"
 
 
 func set_bonus_coffee_visible(vis: bool) -> void:
@@ -193,6 +234,8 @@ func set_dp_led(dp_idx: int, is_on: bool) -> void:
 
 
 func set_tea_cups(cups: int, max_cups: int) -> void:
+	_last_cups = cups
+	_last_max_cups = max_cups
 	if _tea_liquid != null:
 		_tea_liquid.visible = cups > 0
 		if cups > 0:
@@ -202,6 +245,7 @@ func set_tea_cups(cups: int, max_cups: int) -> void:
 			_tea_interact.prompt_text = "[E] Uống Trà Đá (%d/%d)" % [cups, max_cups]
 		else:
 			_tea_interact.prompt_text = "[E] Xách Phích Rạng Đông Đi Hứng Nước"
+	_refresh_thermos_prompt()
 
 
 func set_cigarettes_left(left: int) -> void:
