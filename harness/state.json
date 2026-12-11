@@ -449,6 +449,42 @@
     "T-P10-06"
    ],
    "tasks": 6
+  },
+  {
+   "at": "2026-12-12T02:49:40",
+   "dir": "harness/logs/audit/20261212T024848",
+   "phase": "P13",
+   "red": [],
+   "tasks": 9
+  },
+  {
+   "at": "2026-12-12T02:50:04",
+   "dir": "harness/logs/audit/20261212T024940",
+   "phase": "P4",
+   "red": [],
+   "tasks": 4
+  },
+  {
+   "at": "2026-12-12T02:51:06",
+   "dir": "harness/logs/audit/20261212T025004",
+   "phase": "P8",
+   "red": [
+    "T-P8-03",
+    "T-P8-06",
+    "T-P8-08",
+    "T-P8-09"
+   ],
+   "tasks": 9
+  },
+  {
+   "at": "2026-12-12T02:51:52",
+   "dir": "harness/logs/audit/20261212T025106",
+   "phase": "P10",
+   "red": [
+    "T-P10-01",
+    "T-P10-06"
+   ],
+   "tasks": 6
   }
  ],
  "tasks": {
