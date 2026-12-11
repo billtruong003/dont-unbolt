@@ -10,6 +10,7 @@ const GameStateScript = preload("res://autoload/GameState.gd")
 @onready var _pivot: Node3D = get_node_or_null("DoorPivot")
 @onready var _peephole_interact: Interactable = get_node_or_null("DoorPivot/PeepholeInteract")
 @onready var _handle_interact: Interactable = get_node_or_null("DoorPivot/DoorHandleInteract")
+@onready var _idle_handle_prompt: String = _handle_interact.prompt_text if _handle_interact != null else ""
 @onready var _exterior_interact: Interactable = get_node_or_null("ExteriorReturnInteract")
 @onready var _peephole_anchor: Node3D = get_node_or_null("PeepholeAnchor")
 @onready var _face_light: OmniLight3D = get_node_or_null("PeepholeFaceLight")
@@ -114,7 +115,10 @@ func _process(delta: float) -> void:
 			if audio != null:
 				audio.play_sfx(&"door_knock")
 		if _knock_timer >= get_knock_timeout_sec() and not active_case.is_empty() and not ftue_protect_visitor:
-			reject_active_case()
+			if gs_k != null and gs_k.in_hallway:
+				clear_unattended_case(true)
+			else:
+				reject_active_case()
 
 
 func present_case(case_data: Dictionary) -> void:
@@ -304,6 +308,32 @@ func reject_active_case() -> void:
 		_npc_actor.walk_away_and_hide(Vector3(1.0, 0.0, -0.35), 1.5)
 	else:
 		_play_mimic_reject_vanish(seq)
+
+
+func clear_unattended_case(walk_off: bool) -> void:
+	if active_case.is_empty():
+		return
+	var was_real: bool = bool(active_case.get("is_real", false))
+	_case_seq_id += 1
+	active_case = {}
+	set_knocking(false)
+	if _face_light != null:
+		_face_light.visible = false
+	if _handle_interact != null:
+		_handle_interact.prompt_text = _idle_handle_prompt
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.door_choices_changed.emit(false, "", "")
+	if walk_off and was_real:
+		var gs := get_node_or_null("/root/GameState") as GameStateScript
+		if gs != null and gs.shift_active:
+			gs.missed_residents += 1
+			gs.modify_complain(float(gs.get_diff_param("complain_strike", 34.0)) * 0.5)
+	if _npc_actor != null:
+		if walk_off and was_real and DisplayServer.get_name() != "headless":
+			_npc_actor.walk_away_and_hide(Vector3(1.0, 0.0, -0.35), 1.5)
+		else:
+			_npc_actor.hide_npc()
 
 
 func _play_mimic_reject_vanish(seq: int) -> void:

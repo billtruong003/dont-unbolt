@@ -7,6 +7,8 @@ const MICRO_SCARE_MIN_GAP_SEC: float = 65.0
 const FIRST_VISITOR_DELAY_SEC: float = 90.0
 const MIMIC_RETURN_CHANCE: float = 0.35
 const MIMIC_RETURN_DELAY_SEC: float = 95.0
+const BOOTH_INTRUSION_DELAY: float = 18.0
+const BOOTH_MIMIC_MODEL := preload("res://assets/models_v4/monsters_rigged/MON_04_MimicTwisted_Rigged.glb")
 const SHADOW_MODEL_PATH := "res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb"
 
 var knock_cooldown: float = FIRST_VISITOR_DELAY_SEC
@@ -36,6 +38,8 @@ var _lobby_light: OmniLight3D = null
 var _jumpscare_cooldown: float = 0.0
 var _breathing_timer: float = 0.0
 var _return_ambush_timer: float = -1.0
+var _unguarded_knock_time: float = 0.0
+var _hidden_mimic: Node3D = null
 var _micro_scare_cooldown: float = 35.0
 var _dead_phone_window: float = 0.0
 var _player_in_hallway: bool = false
@@ -69,6 +73,9 @@ func _ready() -> void:
 			knock_cooldown = FIRST_VISITOR_DELAY_SEC
 			pending_visitor = false
 			_return_ambush_timer = -1.0
+			_unguarded_knock_time = 0.0
+			_player_in_hallway = false
+			_clear_hidden_mimic()
 			_return_rng.seed = seed_value ^ 13003
 			_returning_mimic_id = &""
 			_returning_mimic_due_sec = 0.0
@@ -125,11 +132,13 @@ func _ready() -> void:
 			var was_out := _player_in_hallway
 			_player_in_hallway = in_hall
 			if was_out and not in_hall:
+				_unguarded_knock_time = 0.0
 				if pending_visitor:
 					_return_ambush_timer = 2.5
 				if _drowned != null and _drowned.step_pos <= 2 and not triggered_micro_scares.has(&"ms04_door_slam_behind"):
 					trigger_micro_scare(&"ms04_door_slam_behind")
 		)
+		eb.shift_ended.connect(func(_ending: StringName, _stats: Dictionary) -> void: _clear_hidden_mimic())
 
 
 func _process(delta: float) -> void:
@@ -186,6 +195,7 @@ func step(delta: float) -> void:
 		return
 	if _ftue != null and not _ftue.completed and gs.in_game_hours >= 1.0:
 		_ftue.finish_ftue()
+	_step_booth_intrusion(eff_dt, gs)
 
 	if gs.in_game_hours >= 4.0 and not drift_4am_applied:
 		drift_4am_applied = true
@@ -215,22 +225,57 @@ func step(delta: float) -> void:
 	if gs.in_game_hours >= 3.15 and gs.in_game_hours <= 3.42:
 		return
 
-	if pending_visitor and not _player_in_hallway and _return_ambush_timer >= 0.0:
-		_return_ambush_timer -= eff_dt
-		if _return_ambush_timer <= 0.0:
-			_return_ambush_timer = -1.0
-			pending_visitor = false
-		else:
-			return
-
-	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
+	if not pending_visitor and _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
 		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
-			if _player_in_hallway:
-				pending_visitor = true
+			_spawn_door_knock(gs)
+			var tension: float = clampf(float(gs.get_hourly_tension_mult()), 0.90, 1.18)
+			knock_cooldown = (110.0 if gs.in_game_hours < 4.0 else 86.0) / tension
+
+
+func _step_booth_intrusion(delta: float, gs: Node) -> void:
+	if pending_visitor:
+		if _player_in_hallway or _return_ambush_timer < 0.0:
+			return
+		_return_ambush_timer = maxf(0.0, _return_ambush_timer - delta)
+		if _return_ambush_timer == 0.0 and _jumpscare_cooldown <= 0.0:
+			var js := get_node_or_null("../JumpscareDirector") as JumpscareDirector
+			if js != null and js.is_busy():
+				return
+			_clear_hidden_mimic()
+			if js != null:
+				_jumpscare_cooldown = JUMPSCARE_LOCK_SEC
+				js.trigger_jumpscare_variant(&"mimic", &"mimic_under_desk", false)
 			else:
-				_spawn_door_knock(gs)
-				var tension: float = clampf(float(gs.get_hourly_tension_mult()), 0.90, 1.18)
-				knock_cooldown = (110.0 if gs.in_game_hours < 4.0 else 86.0) / tension
+				gs.modify_fear(26.0, &"booth_intrusion")
+		return
+	if not _player_in_hallway or _door == null or _door.active_case.is_empty() or bool(_door.active_case.get("is_real", true)):
+		_unguarded_knock_time = 0.0
+		return
+	var has_access: bool = _door.is_open or (_dm != null and (not _dm.dp1_on or not _dm.dp2_on))
+	_unguarded_knock_time = _unguarded_knock_time + delta if has_access else 0.0
+	if _unguarded_knock_time < BOOTH_INTRUSION_DELAY:
+		return
+	_unguarded_knock_time = 0.0
+	_door.clear_unattended_case(false)
+	pending_visitor = true
+	gs.booth_intrusions += 1
+	var audio := get_node_or_null("/root/AudioSynth")
+	if audio != null:
+		audio.play_sfx_3d(&"iron_door_creak", Vector3(0.0, 0.8, -2.02), -4.0)
+	if _world_root != null:
+		_hidden_mimic = BOOTH_MIMIC_MODEL.instantiate() as Node3D
+		_world_root.add_child(_hidden_mimic)
+		_hidden_mimic.global_position = Vector3(0.0, -0.33, -0.63)
+		_hidden_mimic.rotation.z = 0.42
+		_hidden_mimic.scale = Vector3.ONE * 0.52
+
+
+func _clear_hidden_mimic() -> void:
+	pending_visitor = false
+	_return_ambush_timer = -1.0
+	if is_instance_valid(_hidden_mimic):
+		_hidden_mimic.queue_free()
+		_hidden_mimic = null
 
 
 func _check_ambient_micro_scares(gs: Node) -> void:

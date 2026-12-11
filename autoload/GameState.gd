@@ -29,6 +29,9 @@ var wake_state: StringName = &"NORMAL"
 var fear: float = 0.0
 var fear_state: StringName = &"CALM"
 var in_hallway: bool = false
+var missed_residents: int = 0
+var booth_intrusions: int = 0
+const HALLWAY_FEAR_PER_SECOND: float = 0.26
 var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
@@ -140,6 +143,8 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	fear = 0.0
 	fear_state = &"CALM"
 	in_hallway = false
+	missed_residents = 0
+	booth_intrusions = 0
 	complain = 0.0
 	neg_coord_hits = 0
 	incense_sticks = INCENSE_STICKS_PER_BUNDLE
@@ -267,6 +272,8 @@ func advance_time(delta: float) -> void:
 	if shift_mode == &"full_moon":
 		wake_loss *= config.full_moon_decay_mult
 	modify_wakefulness(-wake_loss * float(get_diff_param("wake_mult", 1.0)), &"decay")
+	if in_hallway and shift_active:
+		modify_fear(HALLWAY_FEAR_PER_SECOND * eff_delta, &"hallway")
 
 
 func _publish_hour() -> void:
