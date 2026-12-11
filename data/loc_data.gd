@@ -3,12 +3,12 @@ extends RefCounted
 
 const STRINGS := {
 	&"GAME_TITLE": {
-		&"vi": "TỌA ĐỘ ÂM",
-		&"en": "NEGATIVE COORDINATE",
+		&"vi": "ĐỪNG MỞ CỬA CHO CHÚNG",
+		&"en": "DON'T UNBOLT",
 	},
 	&"GAME_SUBTITLE": {
-		&"vi": "HỒ SƠ CA TRỰC ĐÊM — LÔ C (13.11.1998)",
-		&"en": "NIGHT SHIFT DOSSIER — BLOCK C (NOV 13, 1998)",
+		&"vi": "CA TRỰC ĐÊM LÔ C — CHUNG CƯ HOÀNG HÔN (13.11.1998)",
+		&"en": "BLOCK C NIGHT WATCH — TWILIGHT APT (NOV 13, 1998)",
 	},
 	&"MENU_PLAY": {
 		&"vi": "VÀO CA TRỰC",
@@ -37,6 +37,14 @@ const STRINGS := {
 	&"MENU_LANGUAGE": {
 		&"vi": "NGÔN NGỮ: TIẾNG VIỆT",
 		&"en": "LANGUAGE: ENGLISH",
+	},
+	&"MENU_DLC": {
+		&"vi": "CHƯƠNG MỞ RỘNG / DLC",
+		&"en": "EXPANSIONS / DLC",
+	},
+	&"MENU_CREDITS": {
+		&"vi": "TÁC GIẢ / BILL STUDIO",
+		&"en": "CREDITS / BILL STUDIO",
 	},
 	&"MENU_QUIT": {
 		&"vi": "RÚT BĂNG / THOÁT",

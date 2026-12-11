@@ -12,11 +12,18 @@ extends Control
 @onready var _menu_light: OmniLight3D = get_node_or_null("MenuStage/SubViewport/MenuHallLight")
 @onready var _menu_cam: Camera3D = get_node_or_null("MenuStage/SubViewport/MenuCam")
 
+const STUDIO_NAME := "Bill Studio"
+const STUDIO_URL := "https://billthedevstudio.com"
+const STUDIO_HANDLE := "billthedevstudio"
+
 var settings_open: bool = false
+var credits_open: bool = false
 var active_haunt: StringName = &""
 var last_haunt_triggered: StringName = &""
 var _manual_overlay: NoteOverlay = null
 var _archive_overlay: EvidenceArchiveOverlay = null
+var _credits_overlay: Control = null
+var _studio_footer: Label = null
 var _elapsed: float = 0.0
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
@@ -50,13 +57,13 @@ func _ready() -> void:
 		_menu_cam.basis = _base_cam_basis
 	_rng.randomize()
 
-	SketchUi.style_title_label(_title_lbl, 46, Color(0.96, 0.21, 0.15, 1.0))
+	SketchUi.style_title_label(_title_lbl, 38, Color(0.96, 0.21, 0.15, 1.0))
 	SketchUi.style_retro_label(_sub_lbl, 14, Color(0.88, 0.84, 0.74, 0.92), 4)
 	SketchUi.style_retro_label(_record_lbl, 13, Color(0.95, 0.78, 0.38, 0.94), 4)
 	SketchUi.style_retro_label(_diff_desc, 13, Color(0.74, 0.84, 0.78, 0.88), 3)
 	SketchUi.style_retro_label(_cam_clock, 14, Color(0.92, 0.89, 0.78, 0.92), 4)
 
-	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnArchive, %BtnSettings, %BtnLang, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
+	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnArchive, %BtnSettings, %BtnLang, %BtnCredits, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
 	for b in all_btns:
 		SketchUi.style_text_button(b, 18)
 		b.mouse_entered.connect(func() -> void:
@@ -87,6 +94,7 @@ func _ready() -> void:
 	%BtnSettings.pressed.connect(func() -> void: open_settings(true))
 	%BtnLang.pressed.connect(_toggle_locale)
 	%BtnSetLang.pressed.connect(_toggle_locale)
+	%BtnCredits.pressed.connect(func() -> void: open_credits(true))
 	%BtnShake.pressed.connect(func() -> void:
 		var gs := get_node_or_null("/root/GameState")
 		if gs != null:
@@ -104,6 +112,17 @@ func _ready() -> void:
 	var audio := get_node_or_null("/root/AudioSynth")
 	if audio != null and audio.has_method("start_menu_ambient"):
 		audio.start_menu_ambient()
+	_studio_footer = Label.new()
+	_studio_footer.name = "StudioFooter"
+	_studio_footer.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_studio_footer.offset_left = -420.0
+	_studio_footer.offset_right = -24.0
+	_studio_footer.offset_top = -34.0
+	_studio_footer.offset_bottom = -10.0
+	_studio_footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	SketchUi.style_retro_label(_studio_footer, 12, Color(0.78, 0.74, 0.66, 0.78), 3)
+	_studio_footer.text = "© %s  ·  %s" % [STUDIO_NAME, STUDIO_HANDLE]
+	add_child(_studio_footer)
 	_refresh_texts()
 
 
@@ -113,6 +132,95 @@ func open_archive() -> void:
 		_archive_overlay.name = "EvidenceArchiveOverlay"
 		add_child(_archive_overlay)
 	_archive_overlay.open_archive()
+
+
+func open_credits(open_flag: bool) -> void:
+	credits_open = open_flag
+	if not open_flag:
+		if _credits_overlay != null:
+			_credits_overlay.visible = false
+		return
+	if _credits_overlay == null:
+		_build_credits_overlay()
+	_credits_overlay.visible = true
+	_play_scribble_sfx()
+
+
+func _build_credits_overlay() -> void:
+	_credits_overlay = Control.new()
+	_credits_overlay.name = "CreditsOverlay"
+	_credits_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_credits_overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(_credits_overlay)
+
+	var bg := ColorRect.new()
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.color = Color(0.02, 0.02, 0.025, 0.86)
+	_credits_overlay.add_child(bg)
+
+	var card := PanelContainer.new()
+	card.anchor_left = 0.20
+	card.anchor_right = 0.80
+	card.anchor_top = 0.14
+	card.anchor_bottom = 0.86
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.06, 0.055, 0.055, 0.96)
+	sb.border_color = Color(0.84, 0.24, 0.18, 0.92)
+	sb.set_border_width_all(2)
+	sb.content_margin_left = 28
+	sb.content_margin_right = 28
+	sb.content_margin_top = 22
+	sb.content_margin_bottom = 22
+	card.add_theme_stylebox_override("panel", sb)
+	_credits_overlay.add_child(card)
+
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 12)
+	card.add_child(vb)
+
+	var h := Label.new()
+	h.text = "ĐỪNG MỞ CỬA CHO CHÚNG  //  DON'T UNBOLT"
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	SketchUi.style_retro_label(h, 20, Color(0.96, 0.28, 0.22, 1.0), 4)
+	vb.add_child(h)
+
+	var body := Label.new()
+	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	SketchUi.style_retro_label(body, 14, Color(0.92, 0.89, 0.80, 0.96), 2)
+	body.text = (
+		"PHÁT TRIỂN & PHÁT HÀNH / DEVELOPED & PUBLISHED BY:\n"
+		+ "  • BILL STUDIO  (%s)\n"
+		+ "  • Trang chủ / Website: %s\n\n"
+		+ "ENGINE & CÔNG NGHỆ:\n"
+		+ "  • Bill The Dev Engine (Godot 4.8 Custom Fork — Vulkan Forward+)\n"
+		+ "  • 4-Layer PSX Shader Pipeline & MinionsArt Smooth Ink Outline\n\n"
+		+ "BẢN QUYỀN TÀI NGUYÊN / ASSET & AUDIO CREDITS:\n"
+		+ "  • 3D Models & Props: Bill Studio Original v4/v5 Assets + Licensed Commercial Packs\n"
+		+ "  • Audio & SFX: Bill Studio Procedural AudioSynth + Licensed & CC0 Sound Libraries\n"
+		+ "  • All rights reserved © Bill Studio (%s)."
+	) % [STUDIO_HANDLE, STUDIO_URL, STUDIO_HANDLE]
+	vb.add_child(body)
+
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	vb.add_child(row)
+
+	var link_btn := Button.new()
+	link_btn.text = "> TRUY CẬP BILLTHEDEVSTUDIO <"
+	SketchUi.style_text_button(link_btn, 15)
+	link_btn.pressed.connect(func() -> void:
+		if DisplayServer.get_name() != "headless":
+			OS.shell_open(STUDIO_URL)
+	)
+	row.add_child(link_btn)
+
+	var close_btn := Button.new()
+	close_btn.text = "[ ĐÓNG / CLOSE ]"
+	SketchUi.style_text_button(close_btn, 15)
+	close_btn.pressed.connect(func() -> void: open_credits(false))
+	row.add_child(close_btn)
 
 
 func open_manual() -> void:
@@ -259,6 +367,7 @@ func _refresh_texts() -> void:
 	%BtnArchive.text = "%s  [ %d / %d ]" % [_t(&"MENU_ARCHIVE"), ev_cnt, EvidenceCatalog.TOTAL_COUNT]
 	%BtnSettings.text = _t(&"MENU_SETTINGS")
 	%BtnLang.text = _t(&"MENU_LANGUAGE")
+	%BtnCredits.text = _t(&"MENU_CREDITS")
 	%BtnQuit.text = _t(&"MENU_QUIT")
 
 	var shake_on := gs == null or bool(gs.user_shake_enabled)

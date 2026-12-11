@@ -186,6 +186,14 @@ text = "NGÔN NGỮ: TIẾNG VIỆT"
 flat = true
 alignment = 0
 
+[node name="BtnCredits" type="Button" parent="CoverBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_menu")
+text = "TÁC GIẢ / BILL STUDIO"
+flat = true
+alignment = 0
+
 [node name="BtnQuit" type="Button" parent="CoverBox"]
 unique_name_in_owner = true
 layout_mode = 2

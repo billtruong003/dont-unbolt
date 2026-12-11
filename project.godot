@@ -10,10 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Tọa Độ Âm v2.0"
+config/name="Don't Unbolt"
 run/main_scene="res://scenes/main_menu.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
-config/icon=""
+config/icon="res://assets/icon_dont_unbolt.png"
 
 [autoload]
 

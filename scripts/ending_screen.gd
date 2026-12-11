@@ -78,6 +78,18 @@ func _ready() -> void:
 	_btn_page.pressed.connect(func() -> void: flip_next_page())
 	_paper.add_child(_btn_page)
 
+	var credit_lbl := Label.new()
+	credit_lbl.name = "StudioCreditFooter"
+	credit_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	credit_lbl.offset_left = -380.0
+	credit_lbl.offset_right = -24.0
+	credit_lbl.offset_top = -30.0
+	credit_lbl.offset_bottom = -8.0
+	credit_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	SketchUi.style_retro_label(credit_lbl, 11, Color(0.84, 0.80, 0.72, 0.72), 3)
+	credit_lbl.text = "DON'T UNBOLT  ·  © Bill Studio (billthedevstudio)"
+	add_child(credit_lbl)
+
 	_btn_retry.pressed.connect(func() -> void:
 		get_tree().paused = false
 		var gs := get_node_or_null("/root/GameState")

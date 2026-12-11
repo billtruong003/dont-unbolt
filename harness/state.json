@@ -365,6 +365,13 @@
    "phase": "P9",
    "red": [],
    "tasks": 6
+  },
+  {
+   "at": "2026-12-11T20:44:14",
+   "dir": "harness/logs/audit/20261211T204331",
+   "phase": "P10",
+   "red": [],
+   "tasks": 6
   }
  ],
  "tasks": {
@@ -968,6 +975,35 @@
    "history": [],
    "posts": 0,
    "status": "todo"
+  },
+  "T-P11-01": {
+   "attempts": 0,
+   "base": "1c86cf1e4bf3c4c0f2de2af6f118598b6084b45a",
+   "extra_attempts": 0,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-11T22:30:00",
+     "base": "1c86cf1e4bf3c4c0f2de2af6f118598b6084b45a",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-11T22:33:07",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-11T22:33:07",
+    "dir": "harness/logs/T-P11-01/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "a1601a7c527b40975facad7b143328f28898e102"
+   },
+   "posts": 1,
+   "started_at": "2026-12-11T22:30:00",
+   "status": "green"
   },
   "T-P2-01": {
    "attempts": 0,
