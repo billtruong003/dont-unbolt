@@ -2117,6 +2117,8 @@
   "T-P7-04": {
    "attempts": 0,
    "base": "0919167b7277d5313c3ab2b920fac2a86c3a8bd2",
+   "commit": "453e0b046642faa293a7349155eac24e88439e56",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2129,8 +2131,14 @@
      "at": "2026-12-11T15:45:58",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-11T15:46:00",
+     "commit": "453e0b046642faa293a7349155eac24e88439e56",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-11T15:46:00",
    "last_check": {
     "at": "2026-12-11T15:45:58",
     "dir": "harness/logs/T-P7-04/1",
@@ -2141,7 +2149,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-11T15:42:15",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P7-GATE": {
    "attempts": 0,
