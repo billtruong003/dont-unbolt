@@ -271,13 +271,14 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not is_open:
 		return
+	if PlayerController.is_back_input(event):
+		close_inspector()
+		get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging = mb.pressed
-			get_viewport().set_input_as_handled()
-		elif mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-			close_inspector()
 			get_viewport().set_input_as_handled()
 		elif mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
 			zoom_by(-0.05)
@@ -291,7 +292,7 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var kc := (event as InputEventKey).physical_keycode
-		if kc == KEY_ESCAPE or kc == KEY_E:
+		if kc == KEY_E:
 			close_inspector()
 			get_viewport().set_input_as_handled()
 		elif kc == KEY_A or kc == KEY_LEFT:

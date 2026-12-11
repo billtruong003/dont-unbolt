@@ -222,12 +222,8 @@ func _input(event: InputEvent) -> void:
 			var dp := -mm.relative.y * mouse_sensitivity
 			_look_frame_delta += Vector2(dy, dp)
 			apply_look_delta(dy, dp)
-	elif event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_RIGHT:
-			if mode in [&"CRT_FOCUS", &"PEEPHOLE"]:
-				set_mode(&"SEATED" if mode == &"CRT_FOCUS" else &"WALKING")
-				get_viewport().set_input_as_handled()
+	elif is_back_input(event) and leave_focus_mode():
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("stand_toggle"):
 		# Only stand up from the desk chair; never teleport back through walls from hallway!
 		if mode == &"SEATED" or mode == &"CRT_FOCUS":
@@ -243,6 +239,24 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("flashlight") and mode in [&"WALKING", &"SEATED"]:
 		toggle_flashlight()
 		get_viewport().set_input_as_handled()
+
+
+static func is_back_input(event: InputEvent) -> bool:
+	if event.is_action_pressed(&"ui_cancel"):
+		return true
+	var button := event as InputEventMouseButton
+	return button != null and button.pressed and button.button_index == MOUSE_BUTTON_RIGHT
+
+
+func leave_focus_mode() -> bool:
+	match mode:
+		&"CRT_FOCUS":
+			set_mode(&"SEATED")
+		&"PEEPHOLE":
+			set_mode(&"WALKING")
+		_:
+			return false
+	return true
 
 
 func apply_look_delta(dyaw: float, dpitch: float) -> void:

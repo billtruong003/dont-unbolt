@@ -177,20 +177,42 @@ func _draw_pause_retro() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if PlayerController.is_back_input(event) and handle_back():
+		get_viewport().set_input_as_handled()
+
+
+func handle_back() -> bool:
 	var gs := get_node_or_null("/root/GameState")
 	if gs != null and bool(gs.shift_ended_flag):
-		return
-	if event.is_action_pressed("ui_cancel"):
-		if visible:
-			_resume()
-		else:
-			visible = true
-			get_tree().paused = true
-			if DisplayServer.get_name() != "headless":
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			_refresh_texts()
-			%BtnResume.grab_focus()
-		get_viewport().set_input_as_handled()
+		return false
+	if _manual_overlay != null and _manual_overlay.visible:
+		_manual_overlay.close_doc()
+		return true
+	if visible:
+		_resume()
+		return true
+	var scene: Node = get_parent().get_parent()
+	var inspector := scene.find_child("EvidenceInspector3D", true, false) as EvidenceInspector3D
+	if inspector != null and inspector.is_open:
+		inspector.close_inspector()
+		return true
+	var note := scene.get_node_or_null("FxOverlay/NoteOverlay") as NoteOverlay
+	if note != null and note.visible:
+		note.close_doc()
+		return true
+	var player := scene.get_node_or_null("SubViewportContainer/SubViewport/Player") as PlayerController
+	if player != null:
+		if player.leave_focus_mode():
+			return true
+		if player.mode not in [&"WALKING", &"SEATED"]:
+			return false
+	visible = true
+	get_tree().paused = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_refresh_texts()
+	%BtnResume.grab_focus()
+	return true
 
 
 func _resume() -> void:

@@ -54,12 +54,12 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if event is InputEventMouseButton and (event as InputEventMouseButton).pressed and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT:
+	if PlayerController.is_back_input(event):
 		close_doc()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
 		var kc := (event as InputEventKey).physical_keycode
-		if kc == KEY_ESCAPE or kc == KEY_E:
+		if kc == KEY_E:
 			close_doc()
 			get_viewport().set_input_as_handled()
 		elif kc == KEY_H and current_doc_kind == &"manual":
