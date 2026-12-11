@@ -309,6 +309,20 @@
    "phase": "P6",
    "red": [],
    "tasks": 12
+  },
+  {
+   "at": "2026-12-11T15:57:04",
+   "dir": "harness/logs/audit/20261211T155620",
+   "phase": "P7",
+   "red": [],
+   "tasks": 5
+  },
+  {
+   "at": "2026-12-11T15:58:03",
+   "dir": "harness/logs/audit/20261211T155704",
+   "phase": "P6",
+   "red": [],
+   "tasks": 12
   }
  ],
  "tasks": {
