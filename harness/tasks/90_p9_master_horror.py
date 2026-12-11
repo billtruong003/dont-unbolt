@@ -96,6 +96,7 @@ TASKS = [
           "scripts/jumpscare_director.gd",
           "scripts/event_director.gd",
           "scripts/player_controller.gd",
+          "scripts/evidence_archive_overlay.gd",
           "scenes/apartment_shift.tscn",
           "tools/record_clip.gd",
       ],
