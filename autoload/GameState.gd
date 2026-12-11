@@ -1,6 +1,7 @@
 extends Node
 
 const SAVE_PATH := "user://toadoam_save.cfg"
+const PlaytestTelemetryScript = preload("res://scripts/playtest_telemetry.gd")
 const INCENSE_STICKS_PER_BUNDLE: int = 3
 const MAX_INCENSE_STICKS: int = 2 * INCENSE_STICKS_PER_BUNDLE
 const MAX_SPARE_FUSES: int = 2
@@ -70,6 +71,11 @@ func _ready() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.door_decision_made.connect(_record_door_decision)
+		if DisplayServer.get_name() != "headless":
+			var telemetry := PlaytestTelemetryScript.new()
+			telemetry.name = "PlaytestTelemetry"
+			add_child(telemetry)
+			telemetry.bind(self, eb)
 	if not OS.has_feature("editor") and DisplayServer.get_name() != "headless":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 
@@ -150,7 +156,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	in_hallway = false
 	missed_residents = 0
 	booth_intrusions = 0
-	_door_report = {"correct": 0, "incorrect": 0, "wrongly_rejected": []}
+	_door_report = {"correct": 0, "incorrect": 0, "wrongly_rejected": [], "rejected": 0}
 	_last_ending_id = &""
 	complain = 0.0
 	neg_coord_hits = 0
@@ -410,6 +416,8 @@ func _record_door_decision(opened: bool, is_real: bool, npc_id: StringName) -> v
 		return
 	var bucket: String = "correct" if opened == is_real else "incorrect"
 	_door_report[bucket] = int(_door_report[bucket]) + 1
+	if not opened:
+		_door_report["rejected"] = int(_door_report["rejected"]) + 1
 	if not opened and is_real:
 		var rejected: Array = _door_report["wrongly_rejected"]
 		if not rejected.has(npc_id):
