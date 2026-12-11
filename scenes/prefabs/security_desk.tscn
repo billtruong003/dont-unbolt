@@ -15,6 +15,58 @@
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H12_Flashlight_90s.gltf" id="13_flash"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/props/saferoom/H13_Logbook_VN.gltf" id="14_log"]
 
+[sub_resource type="StandardMaterial3D" id="Mat_tea_glass"]
+albedo_color = Color(0.68, 0.50, 0.22, 1)
+roughness = 0.32
+
+[sub_resource type="CylinderMesh" id="Mesh_tea_body"]
+material = SubResource("Mat_tea_glass")
+top_radius = 0.036
+bottom_radius = 0.029
+height = 0.102
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_tea_ice"]
+albedo_color = Color(0.86, 0.92, 0.95, 1)
+roughness = 0.18
+
+[sub_resource type="BoxMesh" id="Mesh_tea_ice"]
+material = SubResource("Mat_tea_ice")
+size = Vector3(0.022, 0.018, 0.022)
+
+[sub_resource type="StandardMaterial3D" id="Mat_coffee_cup"]
+albedo_color = Color(0.76, 0.56, 0.36, 1)
+roughness = 0.52
+
+[sub_resource type="CylinderMesh" id="Mesh_coffee_body"]
+material = SubResource("Mat_coffee_cup")
+top_radius = 0.036
+bottom_radius = 0.026
+height = 0.115
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_coffee_lid"]
+albedo_color = Color(0.86, 0.84, 0.80, 1)
+roughness = 0.38
+
+[sub_resource type="CylinderMesh" id="Mesh_coffee_lid"]
+material = SubResource("Mat_coffee_lid")
+top_radius = 0.039
+bottom_radius = 0.039
+height = 0.012
+radial_segments = 12
+
+[sub_resource type="StandardMaterial3D" id="Mat_coffee_straw"]
+albedo_color = Color(0.84, 0.18, 0.16, 1)
+roughness = 0.45
+
+[sub_resource type="CylinderMesh" id="Mesh_coffee_straw"]
+material = SubResource("Mat_coffee_straw")
+top_radius = 0.0035
+bottom_radius = 0.0035
+height = 0.068
+radial_segments = 8
+
 [sub_resource type="StandardMaterial3D" id="Mat_blood"]
 albedo_color = Color(0.42, 0.03, 0.03, 1)
 
@@ -64,12 +116,36 @@ transform = Transform3D(0.927, 0, 0.375, 0, 1, 0, -0.375, 0, 0.927, -0.72, 0.76,
 [node name="Kettle" parent="." instance=ExtResource("9_kettle")]
 transform = Transform3D(0.819, 0, -0.574, 0, 1, 0, 0.574, 0, 0.819, 0.8, 0.76, -0.22)
 
-[node name="CoffeeMug" parent="." instance=ExtResource("10_mug")]
+[node name="CoffeeMug" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.36, 0.76, 0.31)
 
-[node name="BonusCoffeeCup" parent="." instance=ExtResource("10_mug")]
-transform = Transform3D(1.1, 0, 0, 0, 1.15, 0, 0, 0, 1.1, 0.16, 0.76, 0.31)
+[node name="TeaBody" type="MeshInstance3D" parent="CoffeeMug"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.051, 0)
+mesh = SubResource("Mesh_tea_body")
+
+[node name="TeaIce1" type="MeshInstance3D" parent="CoffeeMug"]
+transform = Transform3D(0.92, 0, 0.38, 0, 1, 0, -0.38, 0, 0.92, -0.01, 0.098, 0.005)
+mesh = SubResource("Mesh_tea_ice")
+
+[node name="TeaIce2" type="MeshInstance3D" parent="CoffeeMug"]
+transform = Transform3D(0.85, 0, -0.52, 0, 1, 0, 0.52, 0, 0.85, 0.012, 0.097, -0.008)
+mesh = SubResource("Mesh_tea_ice")
+
+[node name="BonusCoffeeCup" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.76, 0.31)
 visible = false
+
+[node name="CoffeeBody" type="MeshInstance3D" parent="BonusCoffeeCup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.058, 0)
+mesh = SubResource("Mesh_coffee_body")
+
+[node name="CoffeeLid" type="MeshInstance3D" parent="BonusCoffeeCup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.118, 0)
+mesh = SubResource("Mesh_coffee_lid")
+
+[node name="CoffeeStraw" type="MeshInstance3D" parent="BonusCoffeeCup"]
+transform = Transform3D(0.966, -0.259, 0, 0.259, 0.966, 0, 0, 0, 1, 0.008, 0.148, 0)
+mesh = SubResource("Mesh_coffee_straw")
 
 [node name="CigPack" parent="." instance=ExtResource("11_cig")]
 transform = Transform3D(0.961, 0, 0.276, 0, 1, 0, -0.276, 0, 0.961, 0.56, 0.76, 0.34)

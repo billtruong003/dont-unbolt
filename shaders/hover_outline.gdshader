@@ -1,10 +1,10 @@
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_opaque;
+render_mode unshaded, cull_front, depth_draw_opaque;
 
-// MinionsArt Smooth Ink/Noise Outline (Baked Smooth Normals in CUSTOM0 + Reverse-Z Offset + Subtle Warm Amber Ink)
+// MinionsArt Smooth Ink/Noise Outline (cull_front inverted-hull + Baked Smooth Normals CUSTOM0 — zero interior fill on hollow mugs/cups!)
 uniform vec4 outline_color : source_color = vec4(0.92, 0.76, 0.44, 1.0);
-uniform float outline_px : hint_range(0.8, 8.0) = 1.65;
-uniform float outline_z_offset : hint_range(0.0, 0.02) = 0.0028;
+uniform float outline_px : hint_range(0.8, 8.0) = 1.85;
+uniform float outline_z_offset : hint_range(0.0, 0.02) = 0.0012;
 uniform float noise_scale : hint_range(1.0, 32.0) = 8.0;
 uniform float boil_fps : hint_range(0.0, 12.0) = 3.0;
 

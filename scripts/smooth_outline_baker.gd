@@ -65,7 +65,8 @@ static func ensure_smooth_normals(mi: MeshInstance3D) -> bool:
 		var new_arrays := arrays.duplicate()
 		new_arrays[Mesh.ARRAY_CUSTOM0] = custom0
 		var flags: int = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-		dst.add_surface_from_arrays(src.surface_get_primitive_type(si), new_arrays, [], {}, flags)
+		var ptype: Mesh.PrimitiveType = (src as ArrayMesh).surface_get_primitive_type(si) if src is ArrayMesh else Mesh.PRIMITIVE_TRIANGLES
+		dst.add_surface_from_arrays(ptype, new_arrays, [], {}, flags)
 		var smat := src.surface_get_material(si)
 		if smat == null:
 			smat = mi.get_surface_override_material(si)

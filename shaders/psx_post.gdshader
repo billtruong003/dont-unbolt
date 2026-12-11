@@ -61,10 +61,13 @@ void fragment() {
 		}
 
 		float luma = dot(graded, vec3(0.299, 0.587, 0.114));
-		vec3 shadow_tint = vec3(0.84, 0.96, 1.05);
-		vec3 high_tint = vec3(1.08, 0.98, 0.88);
-		graded *= mix(shadow_tint, high_tint, smoothstep(0.12, 0.70, luma));
-		graded = clamp((graded - 0.5) * 1.10 + 0.5, 0.0, 1.0);
+		// Cinematic cool-mist shadow & warm-tungsten highlight (zero muddy moss-green cast!)
+		vec3 shadow_tint = vec3(0.92, 0.94, 1.03);
+		vec3 high_tint = vec3(1.06, 0.97, 0.89);
+		graded *= mix(shadow_tint, high_tint, smoothstep(0.14, 0.72, luma));
+		// Soft cinematic ambient haze lift in deep shadows
+		graded += vec3(0.014, 0.017, 0.024) * (1.0 - smoothstep(0.0, 0.42, luma));
+		graded = clamp((graded - 0.5) * 1.08 + 0.5, 0.0, 1.0);
 		graded = pow(max(graded, vec3(0.0)), vec3(1.0 / max(gamma_val, 0.5)));
 
 		float vig = 1.0 - smoothstep(0.34, 0.92, length(centered)) * vignette_strength;

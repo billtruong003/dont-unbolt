@@ -43,12 +43,12 @@ func _build_ui() -> void:
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
 
-	# Upper 64%: 3D SubViewport studio for 360-degree rotating prop
+	# Upper 60%: 3D SubViewport studio for 360-degree rotating prop (centered lower above caption!)
 	_vp_container = SubViewportContainer.new()
 	_vp_container.anchor_left = 0.08
 	_vp_container.anchor_right = 0.92
-	_vp_container.anchor_top = 0.04
-	_vp_container.anchor_bottom = 0.66
+	_vp_container.anchor_top = 0.09
+	_vp_container.anchor_bottom = 0.69
 	_vp_container.stretch = true
 	_vp_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_vp_container)
@@ -93,8 +93,8 @@ func _build_ui() -> void:
 	studio_root.add_child(_pivot)
 
 	_studio_cam = Camera3D.new()
-	_studio_cam.fov = 38.0
-	_studio_cam.look_at_from_position(Vector3(0.0, 0.02, cam_dist), Vector3.ZERO, Vector3.UP)
+	_studio_cam.fov = 40.0
+	_studio_cam.look_at_from_position(Vector3(0.0, 0.02, 0.62), Vector3(0.0, 0.02, 0.0), Vector3.UP)
 	studio_root.add_child(_studio_cam)
 
 	# Bottom 30%: Retro VHS ink-smudge caption box
@@ -213,14 +213,30 @@ func _load_current_item() -> void:
 	var it := EvidenceCatalog.get_item(current_ev_id)
 	for c in _pivot.get_children():
 		c.queue_free()
-	var prop := EvidenceCatalog.instantiate_evidence_mesh(current_ev_id, 0.28)
-	# Center vertically inside the 360-degree studio pivot
-	prop.position = Vector3(0.0, -0.06, 0.0)
+	var prop := EvidenceCatalog.instantiate_evidence_mesh(current_ev_id, 0.24)
+	# Compute exact transformed AABB so tall/flat items sit dead-center in viewport!
+	var min_y: float = 999.0
+	var max_y: float = -999.0
+	var stk_b: Array[Array] = [[prop, Transform3D.IDENTITY]]
+	while not stk_b.is_empty():
+		var pair: Array = stk_b.pop_back()
+		var nd: Node = pair[0] as Node
+		var xf: Transform3D = pair[1] as Transform3D
+		if nd is Node3D and nd != prop:
+			xf = xf * (nd as Node3D).transform
+		if nd is MeshInstance3D and (nd as MeshInstance3D).mesh != null:
+			var ab := xf * (nd as MeshInstance3D).mesh.get_aabb()
+			min_y = minf(min_y, ab.position.y)
+			max_y = maxf(max_y, ab.end.y)
+		for ch in nd.get_children():
+			stk_b.append([ch, xf])
+	var mid_y: float = ((min_y + max_y) * 0.5) if max_y > min_y else 0.08
+	prop.position = Vector3(0.0, -mid_y - 0.01, 0.0)
 	_pivot.add_child(prop)
 
 	rot_yaw = 0.42
 	rot_pitch = -0.20
-	cam_dist = 0.52
+	cam_dist = 0.62
 	_apply_pivot_transform()
 	zoom_by(0.0)
 
