@@ -2246,6 +2246,8 @@
   "T-P15-06": {
    "attempts": 0,
    "base": "5628485f90a7774988d84998a126876662b342e9",
+   "commit": "e2b5736e4b7f402fe0358d7e91f9ec4fc63527b0",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2258,8 +2260,14 @@
      "at": "2026-12-12T03:14:33",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-12T03:14:35",
+     "commit": "e2b5736e4b7f402fe0358d7e91f9ec4fc63527b0",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-12T03:14:35",
    "last_check": {
     "at": "2026-12-12T03:14:33",
     "dir": "harness/logs/T-P15-06/1",
@@ -2270,7 +2278,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-12T03:13:22",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P2-01": {
    "attempts": 0,
