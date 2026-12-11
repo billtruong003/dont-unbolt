@@ -24,15 +24,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n1.cam_channel = 4
 	n1.model_path = "res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb"
 	n1.dialogue_variants = PackedStringArray([
-		"Chú bảo vệ ơi, gió lùa tắt mất bát nhang ông Địa dưới cầu thang rồi, mở chốt cho dì xin hộp quẹt châm lại đi chú...",
-		"Con ơi dì Năm phòng 102 dưới trệt nè... Nãy dì đi ngang thấy miếu thờ tối thui hết khói hương rồi, cho dì mượn bật lửa chút nghen.",
-		"Chú trực đêm còn thức hôn? Mở cửa cho dì xin ba cây nhang ra cắm lại bàn thiên dưới gầm cầu thang cho ấm chỗ...",
+		"Chú ơi, dì Năm dưới phòng 102 đây. Nãy đi ngang gầm cầu thang thấy gió lùa tắt mất bát nhang rồi, chú cho dì mượn hộp quẹt ra thắp lại chút.",
+		"Chú bảo vệ còn thức không? Dì Năm ở 102 nè. Ngoài miếu thờ dưới cầu thang tắt hết nhang rồi, cho dì mượn bao diêm chút xíu thôi.",
+		"Chú ơi, mở cửa cho dì xin mấy cây nhang với hộp quẹt. Nãy dì đi ngang cầu thang thấy bàn thờ tối om, lạnh lẽo quá.",
 	])
 	n1.dialogue = n1.dialogue_variants[0]
 	n1.dialogue_variants_en = PackedStringArray([
-		"Guard son, cold wind blew out the Earth God incense under the stairs... Unbolt the door and lend Auntie a lighter to relight it...",
-		"Son, it's Auntie Nam from 102... The stairwell shrine went pitch dark with zero smoke, let me borrow matches for a moment.",
-		"Still awake on night watch? Open up so Auntie can light three fresh incense sticks over the old stairwell slab...",
+		"Guard, it's Auntie Nam from 102. I just passed the stairwell and saw the draft blew out the incense. Let me borrow your lighter for a minute.",
+		"Still awake in there? It's Auntie Nam from 102. The stairwell altar went dark—could I borrow some matches to relight the incense?",
+		"Excuse me, could you spare a few incense sticks and a lighter? The altar under the stairs is completely out.",
 	])
 	n1.real_evidence_text = "CH-4: Bát hương đang tối/tắt, không có ai ở miếu; CH-2 thấy bóng lưng Dì Năm."
 	n1.fake_evidence_text = "CH-4: Nhang vẫn đang cháy sáng rực!"
@@ -47,15 +47,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n2.cam_channel = 3
 	n2.model_path = "res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb"
 	n2.dialogue_variants = PackedStringArray([
-		"Anh trai ơi! Nãy em tập khuya làm rớt bình shaker xanh ngoài sân phơi đồ, mở chốt cho em mượn chùm chìa khóa phụ lấy lại với!",
-		"Anh bảo vệ ơi mở giúp em một tí! Bình nước tập gym xanh của em lăn ngay dưới chân giàn phơi đồ tầng 3 kìa!",
-		"Ông anh còn thức không? Cho em mượn cây móc lấy lại cái bình shaker xanh rớt bên khu phơi đồ chút xíu!",
+		"Anh ơi, cho em mượn chìa khóa sân phơi một lát. Hồi tối tập về em làm rớt cái bình nước xanh ngoài đó, quên không lấy.",
+		"Anh bảo vệ mở cửa giùm em chút. Bình nước tập của em lăn xuống dưới chân giàn phơi lầu 3, em lên lấy rồi xuống liền.",
+		"Anh còn thức không? Cho em mượn chìa khóa lên khu phơi đồ tìm lại bình nước xanh cái, chiều em để quên trên đó.",
 	])
 	n2.dialogue = n2.dialogue_variants[0]
 	n2.dialogue_variants_en = PackedStringArray([
-		"Bro! Dropped my neon shaker bottle out on the laundry deck after a late workout—unbolt the door and lend me the spare key!",
-		"Hey guard bro, help me out! My blue gym bottle rolled right under the 3rd-floor drying rack!",
-		"Still up man? Let me grab the hook pole to fish my shaker bottle off the laundry balcony real quick!",
+		"Hey, could I borrow the laundry deck key for a minute? I dropped my blue water bottle out there after my workout.",
+		"Mind letting me in for a second? My blue gym bottle rolled under the third-floor drying rack and I forgot to grab it.",
+		"Still up? I need the key to the laundry deck—left my blue bottle out by the racks earlier.",
 	])
 	n2.real_evidence_text = "CH-3: Bình shaker xanh nằm rõ dưới sàn cạnh giàn phơi; CH-2 có bóng lưng."
 	n2.fake_evidence_text = "CH-3: Sàn sân phơi trống trơn, không có bình shaker nào!"
@@ -70,15 +70,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n3.cam_channel = 3
 	n3.model_path = "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 	n3.dialogue_variants = PackedStringArray([
-		"Chú ơi, bóng đèn khu phơi đồ tầng chị tự dưng chớp nháy xẹt điện ghê quá, mở cửa cho chị xin cái bóng dự phòng đi...",
-		"Em ơi mở cửa giúp chị Lan phòng 404 với... Đèn ngoài hành lang phơi đồ chập mạch nháy loạn xạ nãy giờ sợ muốn xỉu...",
-		"Có ai trong phòng trực không?! Đèn trên sân phơi đồ chớp tắt tối thui rồi chú ơi, mở chốt cho chị báo chút việc!",
+		"Em ơi, chị Lan phòng 404 đây. Đèn ngoài sân phơi lầu 3 nãy giờ cứ chớp rồi tắt luôn, chị không thấy đường gom đồ. Trong phòng trực có bóng dự phòng không cho chị xin một cái.",
+		"Mở cửa giùm chị với em, chị Lan ở 404 nè. Bóng đèn ngoài khu phơi đồ cứ nhấp nháy mãi, chị sợ chập điện nên xuống báo em hay.",
+		"Em bảo vệ ơi, còn trong đó không? Đèn sân phơi lầu 3 chập chờn nãy giờ rồi, em mở cửa chị nói chút việc.",
 	])
 	n3.dialogue = n3.dialogue_variants[0]
 	n3.dialogue_variants_en = PackedStringArray([
-		"Guard! The tube light on our laundry deck started arcing and flickering wildly—please open up and spare a replacement bulb...",
-		"Please open the door, it's Lan from 404... The laundry corridor light has been shorting out nonstop, I'm terrified...",
-		"Anyone in the booth?! The 3rd-floor laundry light keeps strobing in the dark—let me report this quick!",
+		"Hey, it's Lan from 404. The light on the third-floor laundry deck kept flickering and just went out—I can't see to grab my clothes. Do you have a spare bulb?",
+		"Please open up, it's Lan from 404. The laundry deck light has been flickering nonstop and I'm worried it's shorting out.",
+		"Anyone in the booth? The third-floor laundry light keeps blinking on and off—I came down to let you know.",
 	])
 	n3.real_evidence_text = "CH-3: Đèn sân phơi đang chớp tắt liên tục thật; CH-2 có bóng lưng áo đỏ."
 	n3.fake_evidence_text = "CH-3: Đèn sân phơi vẫn sáng trưng êm ru không hề chớp!"
@@ -93,15 +93,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n4.cam_channel = 1
 	n4.model_path = "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
 	n4.dialogue_variants = PackedStringArray([
-		"Anh trai mở chốt cho em giao hộp cơm tấm sườn bì chả lên lầu 3 với, chiếc Dream em mới dựng sát cổng nhà xe nè!",
-		"Anh bảo vệ ơi! Đơn cháo đêm khách phòng 204 đặt, xe máy với thùng hàng trắng em để ngay dưới đèn cổng CH-1 đó!",
-		"Mở cửa cho thằng Hậu giao lẹ đơn đồ ăn khuya anh ruột ơi, xe Dream còn dựng ngay cổng rào sắt nè!",
+		"Anh ơi, em Hậu đây. Em mang cháo lên cho phòng 204. Anh cho em gửi chiếc Dream ngoài cổng nhà xe một lát nha, em lên giao rồi xuống liền.",
+		"Anh bảo vệ ơi, em Hậu mang hộp cơm tấm lên lầu 3. Em để chiếc Dream sát cổng nhà xe một chút rồi em ra ngay, anh mở cửa giùm em với.",
+		"Anh ơi mở cửa cho em Hậu chút nha, khách trên lầu gọi đồ ăn khuya. Xe em dựng tạm ngoài cổng nhà xe thôi, lên xong em xuống liền.",
 	])
 	n4.dialogue = n4.dialogue_variants[0]
 	n4.dialogue_variants_en = PackedStringArray([
-		"Big bro, buzz me in to run a broken-rice box up to the 3rd floor—parked my Dream motorbike right under the CH-1 gate lamp!",
-		"Night guard! Late porridge order for Room 204—my bike and white delivery box are sitting right outside the iron gate on CH-1!",
-		"Unbolt the latch for Hau real quick bro, hot supper delivery—my Dream bike's idling right at the front gate!",
+		"Hey, it's Hau. I've got a bowl of porridge for room 204. Mind if I leave my Dream by the garage gate for a minute? I'll be right back down.",
+		"Evening, it's Hau with a late rice box for the third floor. I left my bike right outside the garage gate—could you let me in real quick?",
+		"Hey, could you open the door for Hau? Got a late supper drop upstairs. I'll only leave my motorbike by the gate for a couple minutes.",
 	])
 	n4.real_evidence_text = "CH-1: Xe Dream dựng ở cổng có hộp đồ ăn trắng trên yên."
 	n4.fake_evidence_text = "CH-1: Cổng sắt nhà xe trống không, không có chiếc xe máy nào!"
@@ -116,15 +116,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n5.cam_channel = 1
 	n5.model_path = "res://assets/models_v4/npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb"
 	n5.dialogue_variants = PackedStringArray([
-		"Chú em bảo vệ ơi, chú Tư chạy cuốc xe ôm cuối mới dựng chiếc Dream ngoài cổng nhà xe, mở chốt cho chú gửi bình ắc-quy vô sạc nhờ chút!",
-		"Mở giùm chú Tư cái chốt cửa sắt chú em ơi, mưa ướt lạnh quá, xe Dream chú đậu sát rào cổng CH-1 rồi đó!",
-		"Cậu bảo vệ còn thức không? Chú Tư đầu hẻm mới đậu xe ngoài cổng nè, cho chú xin ly nước ấm với!",
+		"Chú em ơi, chú Tư chạy cuốc cuối mới về. Chú để tạm chiếc Dream ngoài cổng nhà xe, mở cửa cho chú vô gửi bình ắc-quy sạc nhờ tới sáng với.",
+		"Mở cửa giùm chú Tư chút đi chú em, ngoài này mưa lạnh quá. Chú dựng xe sát cổng nhà xe rồi, vô xin ngụm nước ấm thôi.",
+		"Cậu bảo vệ còn thức không? Chú Tư đầu hẻm mới chạy về tới, cho chú gửi xe ngoài cổng một lát vô tránh gió chút.",
 	])
 	n5.dialogue = n5.dialogue_variants[0]
 	n5.dialogue_variants_en = PackedStringArray([
-		"Kid, it's Uncle Tu after my last fare—parked my Dream bike at the garage gate, let me plug my battery in to charge a bit!",
-		"Open the latch for Uncle Tu, freezing rain tonight—my motorbike is parked right beside the CH-1 gate bars!",
-		"Still awake in there kid? Uncle Tu from the alley corner just pulled up outside the gate—spare a cup of hot tea!",
+		"Kid, it's Uncle Tu—just finished my last fare. Left my Dream by the garage gate, mind letting me plug my battery in until morning?",
+		"Open up for Uncle Tu, will you? It's freezing out in this rain. Parked my bike by the gate, just came in for a cup of warm water.",
+		"Still awake in there? Uncle Tu from the alley corner. Left my motorbike by the garage gate—mind if I step out of the wind for a minute?",
 	])
 	n5.real_evidence_text = "CH-1: Chiếc xe Dream của Chú Tư đang đậu ngay cổng sắt."
 	n5.fake_evidence_text = "CH-1: Ngoài cổng sắt trống trơn không thấy xe Dream của Chú Tư!"
@@ -139,15 +139,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n6.cam_channel = 3
 	n6.model_path = "res://assets/models_v4/npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb"
 	n6.dialogue_variants = PackedStringArray([
-		"Anh bảo vệ ơi, em Minh sinh viên thuê phòng 308 nè! Chiều em để quên bình nước xanh ngay chỗ giàn phơi đồ, mở cho em xin chìa khóa sân phơi với ạ!",
-		"Anh ơi làm ơn mở chốt giùm em chút, ôn thi khuya khát nước quá mà bình nước em bỏ quên dưới sàn khu phơi đồ CH-3 mất rồi!",
-		"Chú bảo vệ ơi, cho con mượn chìa khóa lên sân phơi lấy đồ với cái bình nước để dưới chân giàn phơi hồi tối ạ!",
+		"Anh ơi, em Minh phòng 308 ạ. Hồi chiều em phơi đồ mà để quên bình nước xanh ngoài sân phơi, anh cho em mượn chìa khóa lên lấy chút nhé.",
+		"Anh bảo vệ mở cửa giùm em với, em ngồi học khuya khát nước mà bình nước lại bỏ quên dưới giàn phơi đồ mất rồi.",
+		"Chú ơi, cho con mượn chìa khóa lên sân phơi gom đồ với lấy cái bình nước con để quên hồi tối ạ.",
 	])
 	n6.dialogue = n6.dialogue_variants[0]
 	n6.dialogue_variants_en = PackedStringArray([
-		"Excuse me sir, it's Minh from Room 308! Left my blue water bottle by the laundry rack—could I borrow the deck key please?",
-		"Please open up for a second, cramming for exams and left my bottle down on the CH-3 laundry floor!",
-		"Sir, could I borrow the key to grab my laundry and the water bottle sitting under the drying rack?",
+		"Excuse me, it's Minh from 308. I left my blue water bottle out on the laundry deck this afternoon—could I borrow the key for a second?",
+		"Sorry to bother you, I'm up studying and realized I left my water bottle under the drying rack. Could you lend me the key?",
+		"Sir, could I borrow the laundry deck key? I forgot my clothes and my water bottle out there earlier tonight.",
 	])
 	n6.real_evidence_text = "CH-3: Có bình nước nằm dưới sàn cạnh giàn phơi đồ, trần nhà bình thường."
 	n6.fake_evidence_text = "CH-3: Sàn sân phơi sạch trơn không hề có bình nước nào!"
@@ -162,15 +162,15 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n7.cam_channel = 4
 	n7.model_path = "res://assets/models_v4/npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb"
 	n7.dialogue_variants = PackedStringArray([
-		"Anh bảo vệ ơi, em Nam học Bách Khoa lầu 2 mới đi làm đồ án về, đi ngang gầm cầu thang thấy bát nhang miếu thờ tắt lạnh rồi nên xuống báo anh!",
-		"Anh trai ơi mở chốt cho em mượn cây tua-vít chút! Tiện em thấy bàn thờ chỗ cầu thang CH-4 tắt hết lửa nhang rồi kìa!",
-		"Anh trực ca đêm ơi, ngoài hốc miếu thờ cầu thang gió thổi tắt sạch nhang đèn rồi, mở cửa em phụ thắp lại cho đỡ rợn!",
+		"Anh ơi, em Nam ở lầu 2 mới đi làm đồ án về. Nãy đi ngang gầm cầu thang thấy bát nhang tắt hết rồi, em xuống báo anh hay.",
+		"Anh bảo vệ cho em mượn cây tua-vít chút được không? Tiện em báo luôn, bàn thờ dưới cầu thang nãy em đi qua thấy tắt hết nhang rồi.",
+		"Anh còn thức không? Gió ngoài cầu thang thổi tắt hết nhang ở bàn thờ rồi, anh có bận không để em phụ ra thắp lại.",
 	])
 	n7.dialogue = n7.dialogue_variants[0]
 	n7.dialogue_variants_en = PackedStringArray([
-		"Hey guard bro, Nam from 2nd floor getting back from lab—noticed the stairwell shrine incense on CH-4 went stone cold!",
-		"Bro open up so I can borrow a screwdriver! Also heads-up: the stairwell altar incense on CH-4 completely burned out!",
-		"Night watch! Drafts snuffed out every stick of incense at the stairwell shrine—let me help relight it before things get weird!",
+		"Hey, it's Nam from the second floor, just got back from the lab. Passed the stairwell on the way up and saw the incense had gone out.",
+		"Mind if I borrow a screwdriver for a minute? Also, just letting you know the incense at the stairwell altar is out.",
+		"Still awake? The draft in the stairwell blew out the incense at the altar—I can help relight it if you're busy.",
 	])
 	n7.real_evidence_text = "CH-4: Bát hương miếu thờ đang tắt lửa đúng như lời báo, không có bóng lạ."
 	n7.fake_evidence_text = "CH-4: Lửa nhang trên bàn thờ vẫn đang đỏ rực!"
