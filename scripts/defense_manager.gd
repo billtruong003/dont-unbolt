@@ -9,6 +9,7 @@ var dp1_durability: float = 1.0
 var dp2_durability: float = 1.0
 var dp1_cycle_sec: float = 85.0
 var dp2_cycle_sec: float = 95.0
+var dp2_prewarn_emitted: bool = false
 
 var door_knock_active: bool = false
 var both_down_elapsed: float = 0.0
@@ -25,14 +26,37 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+func _get_life_mult() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("get_diff_param"):
+		return float(gs.get_diff_param("dp_life_mult", 1.0))
+	return 1.0
+
+
+func _get_max_events() -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("get_diff_param"):
+		return int(gs.get_diff_param("max_events", 2))
+	return 2
+
+
+func _get_prewarn_sec() -> float:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("get_diff_param"):
+		return float(gs.get_diff_param("dp2_prewarn_sec", 10.0))
+	return 10.0
+
+
 func init_seed(seed_val: int) -> void:
 	_rng.seed = seed_val
 	dp1_on = true
 	dp2_on = true
 	dp1_durability = 1.0
 	dp2_durability = 1.0
-	dp1_cycle_sec = _rng.randf_range(75.0, 95.0)
-	dp2_cycle_sec = _rng.randf_range(85.0, 110.0)
+	dp2_prewarn_emitted = false
+	var lm := _get_life_mult()
+	dp1_cycle_sec = _rng.randf_range(75.0, 95.0) * lm
+	dp2_cycle_sec = _rng.randf_range(85.0, 110.0) * lm
 	both_down_elapsed = 0.0
 	fatal_triggered = false
 	_emit_state(&"dp1", dp1_on, dp1_durability)
@@ -43,15 +67,27 @@ func step(delta: float) -> void:
 	if fatal_triggered or delta <= 0.0:
 		return
 	var mult: float = 0.5 if door_knock_active else 1.0
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.shift_active and gs.has_method("get_hourly_tension_mult"):
+		mult *= clampf(float(gs.get_hourly_tension_mult()), 0.55, 1.35)
+	var no_double_fault := (_get_max_events() <= 1)
 
 	if dp1_on:
-		dp1_durability = maxf(0.0, dp1_durability - (delta * mult) / dp1_cycle_sec)
+		var floor_d1 := 0.10 if (no_double_fault and (not dp2_on or door_knock_active)) else 0.0
+		dp1_durability = maxf(floor_d1, dp1_durability - (delta * mult) / maxf(dp1_cycle_sec, 1.0))
 		if dp1_durability <= 0.0:
 			dp1_on = false
 			_emit_state(&"dp1", false, 0.0)
 
 	if dp2_on:
-		dp2_durability = maxf(0.0, dp2_durability - (delta * mult) / dp2_cycle_sec)
+		var floor_d2 := 0.10 if (no_double_fault and (not dp1_on or door_knock_active)) else 0.0
+		dp2_durability = maxf(floor_d2, dp2_durability - (delta * mult) / maxf(dp2_cycle_sec, 1.0))
+		var sec_left := dp2_durability * dp2_cycle_sec
+		if not dp2_prewarn_emitted and dp2_durability > 0.0 and sec_left <= _get_prewarn_sec():
+			dp2_prewarn_emitted = true
+			var eb_pw := get_node_or_null("/root/EventBus")
+			if eb_pw != null:
+				eb_pw.dp2_prewarning.emit(sec_left)
 		if dp2_durability <= 0.0:
 			dp2_on = false
 			_emit_state(&"dp2", false, 0.0)
@@ -71,15 +107,17 @@ func step(delta: float) -> void:
 
 
 func repair_dp(dp_id: StringName) -> void:
+	var lm := _get_life_mult()
 	if dp_id == &"dp1":
 		dp1_durability = 1.0
 		dp1_on = true
-		dp1_cycle_sec = _rng.randf_range(75.0, 95.0)
+		dp1_cycle_sec = _rng.randf_range(75.0, 95.0) * lm
 		_emit_state(&"dp1", true, 1.0)
 	elif dp_id == &"dp2":
 		dp2_durability = 1.0
 		dp2_on = true
-		dp2_cycle_sec = _rng.randf_range(85.0, 110.0)
+		dp2_prewarn_emitted = false
+		dp2_cycle_sec = _rng.randf_range(85.0, 110.0) * lm
 		_emit_state(&"dp2", true, 1.0)
 	both_down_elapsed = 0.0
 
@@ -92,6 +130,7 @@ func trip_dp(dp_id: StringName) -> void:
 	elif dp_id == &"dp2":
 		dp2_durability = 0.0
 		dp2_on = false
+		dp2_prewarn_emitted = true
 		_emit_state(&"dp2", false, 0.0)
 
 

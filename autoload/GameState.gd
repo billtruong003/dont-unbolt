@@ -2,8 +2,16 @@ extends Node
 
 const SAVE_PATH := "user://toadoam_save.cfg"
 
+const DIFF_ORDER: Array[StringName] = [&"easy", &"normal", &"hard"]
+const DIFF_PROFILES := {
+	&"easy": {"wake_mult": 0.55, "dp_life_mult": 1.65, "max_events": 1, "complain_strike": 25.0, "radar_sweet_mult": 1.45, "puddle_banish_sec": 0.45, "puddle_submerge_sec": 16.0, "dp2_prewarn_sec": 14.0, "rule_count": 2, "false_relief_chance": 0.30},
+	&"normal": {"wake_mult": 1.00, "dp_life_mult": 1.00, "max_events": 2, "complain_strike": 34.0, "radar_sweet_mult": 1.00, "puddle_banish_sec": 0.75, "puddle_submerge_sec": 12.0, "dp2_prewarn_sec": 10.0, "rule_count": 2, "false_relief_chance": 0.45},
+	&"hard": {"wake_mult": 1.35, "dp_life_mult": 0.72, "max_events": 2, "complain_strike": 50.0, "radar_sweet_mult": 0.78, "puddle_banish_sec": 1.10, "puddle_submerge_sec": 8.0, "dp2_prewarn_sec": 7.0, "rule_count": 3, "false_relief_chance": 0.65},
+}
+
 var config: ShiftConfig = ShiftConfig.new()
 var shift_mode: StringName = &"standard"
+var difficulty: StringName = &"normal"
 var shift_active: bool = false
 var shift_ended_flag: bool = false
 var seed_val: int = 0
@@ -19,10 +27,18 @@ var complain: float = 0.0
 var neg_coord_hits: int = 0
 var best_endless_hours: float = 0.0
 
+var unlocked_lore: Array[StringName] = []
+var muddy_log_found: bool = false
+var real_residents_helped: int = 0
+var drowned_strikes: int = 0
+var scare_decks: Dictionary = {}
+
 var user_mouse_sens: float = 0.0022
 var user_master_vol: float = 0.85
+var user_scare_vol: float = 0.90
 var user_gamma: float = 1.0
 var user_shake_enabled: bool = true
+var user_lang: StringName = &"vi"
 var shifts_played: int = 0
 
 
@@ -34,6 +50,52 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if shift_active and not shift_ended_flag:
 		advance_time(delta)
+
+
+func set_difficulty(new_diff: StringName) -> void:
+	var d: StringName = new_diff if DIFF_PROFILES.has(new_diff) else &"normal"
+	difficulty = d
+	save_settings()
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.difficulty_changed.emit(difficulty)
+
+
+func cycle_difficulty() -> StringName:
+	var idx := DIFF_ORDER.find(difficulty)
+	var nxt := DIFF_ORDER[(idx + 1) % DIFF_ORDER.size()]
+	set_difficulty(nxt)
+	return difficulty
+
+
+func get_diff_param(key: String, fallback: Variant) -> Variant:
+	var prof: Dictionary = DIFF_PROFILES.get(difficulty, DIFF_PROFILES[&"normal"])
+	return prof.get(key, fallback)
+
+
+func get_hourly_tension_mult(h_override: float = -1.0) -> float:
+	var h: float = in_game_hours if h_override < 0.0 else h_override
+	if h < 1.0:
+		return 0.72
+	if h < 3.15:
+		return lerpf(0.85, 1.16, clampf((h - 1.0) / 2.15, 0.0, 1.0))
+	if h <= 3.42:
+		return 0.48 # 3:15 - 3:25..3:35 AM eerie silence trough for CH-0 Basement B1 broadcast
+	if h < 5.88:
+		return lerpf(1.18, 1.42, clampf((h - 3.42) / 2.46, 0.0, 1.0))
+	return 0.35
+
+
+func unlock_lore(lore_id: StringName) -> bool:
+	if lore_id.is_empty() or unlocked_lore.has(lore_id):
+		return false
+	unlocked_lore.append(lore_id)
+	if lore_id == &"LORE_MUDDY_LOG":
+		muddy_log_found = true
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null:
+		eb.lore_unlocked.emit(lore_id, unlocked_lore.size())
+	return true
 
 
 func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
@@ -48,6 +110,10 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	wake_state = &"NORMAL"
 	complain = 0.0
 	neg_coord_hits = 0
+	unlocked_lore = [&"LORE_DIARY_0"]
+	muddy_log_found = false
+	real_residents_helped = 0
+	drowned_strikes = 0
 
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -87,6 +153,7 @@ func advance_time(delta: float) -> void:
 	var base_rate_per_min: float = config.wake_decay_4am_per_min if in_game_hours >= 4.0 else config.wake_decay_per_min
 	if shift_mode == &"full_moon":
 		base_rate_per_min *= config.full_moon_decay_mult
+	base_rate_per_min *= float(get_diff_param("wake_mult", 1.0))
 	modify_wakefulness(-(base_rate_per_min / 60.0) * delta, &"decay")
 
 
@@ -136,10 +203,13 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		save_best_record()
 	var stats := {
 		"mode": shift_mode,
+		"difficulty": difficulty,
 		"hours": in_game_hours,
 		"elapsed_sec": elapsed_real_sec,
 		"complain": complain,
 		"neg_coord_hits": neg_coord_hits,
+		"muddy_log_found": muddy_log_found,
+		"lore_count": unlocked_lore.size(),
 	}
 	stats.merge(extra, true)
 	var eb := get_node_or_null("/root/EventBus")
@@ -165,8 +235,11 @@ func save_settings() -> void:
 	cfg.load(SAVE_PATH)
 	cfg.set_value("settings", "mouse_sens", user_mouse_sens)
 	cfg.set_value("settings", "master_vol", user_master_vol)
+	cfg.set_value("settings", "scare_vol", user_scare_vol)
 	cfg.set_value("settings", "gamma", user_gamma)
 	cfg.set_value("settings", "shake", user_shake_enabled)
+	cfg.set_value("settings", "lang", String(user_lang))
+	cfg.set_value("settings", "difficulty", String(difficulty))
 	cfg.set_value("progress", "shifts_played", shifts_played)
 	cfg.save(SAVE_PATH)
 
@@ -176,8 +249,13 @@ func load_settings() -> void:
 	if cfg.load(SAVE_PATH) == OK:
 		user_mouse_sens = float(cfg.get_value("settings", "mouse_sens", 0.0022))
 		user_master_vol = float(cfg.get_value("settings", "master_vol", 0.85))
+		user_scare_vol = float(cfg.get_value("settings", "scare_vol", 0.90))
 		user_gamma = float(cfg.get_value("settings", "gamma", 1.0))
 		user_shake_enabled = bool(cfg.get_value("settings", "shake", true))
+		var saved_lang := StringName(str(cfg.get_value("settings", "lang", "vi")))
+		user_lang = &"en" if saved_lang == &"en" else &"vi"
+		var saved_diff := StringName(str(cfg.get_value("settings", "difficulty", "normal")))
+		difficulty = saved_diff if DIFF_PROFILES.has(saved_diff) else &"normal"
 		shifts_played = int(cfg.get_value("progress", "shifts_played", 0))
 
 

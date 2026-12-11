@@ -103,6 +103,13 @@ func _process(delta: float) -> void:
 	step(delta)
 
 
+func _get_max_simultaneous() -> int:
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("get_diff_param"):
+		return int(gs.get_diff_param("max_events", MAX_SIMULTANEOUS_EVENTS))
+	return MAX_SIMULTANEOUS_EVENTS
+
+
 func count_active_events() -> int:
 	var n: int = 0
 	if _door != null and not _door.active_case.is_empty():
@@ -111,7 +118,7 @@ func count_active_events() -> int:
 		n += 1
 	if _dm != null and not _dm.dp2_on:
 		n += 1
-	return mini(n, MAX_SIMULTANEOUS_EVENTS)
+	return mini(n, _get_max_simultaneous())
 
 
 func step(delta: float) -> void:
@@ -163,20 +170,22 @@ func step(delta: float) -> void:
 		if _return_ambush_timer <= 0.0:
 			_return_ambush_timer = -1.0
 			pending_visitor = false
-			if _door != null and _door.active_case.is_empty() and count_active_events() < MAX_SIMULTANEOUS_EVENTS:
+			if _door != null and _door.active_case.is_empty() and count_active_events() < _get_max_simultaneous():
 				_spawn_door_knock(gs)
-				knock_cooldown = 38.0 if gs.in_game_hours < 4.0 else 28.0
+				var t_mult: float = float(gs.get_hourly_tension_mult()) if gs.has_method("get_hourly_tension_mult") else 1.0
+				knock_cooldown = (38.0 if gs.in_game_hours < 4.0 else 28.0) / maxf(t_mult, 0.45)
 		return
 
 	if _door != null and _door.active_case.is_empty() and _jumpscare_cooldown <= 0.0 and _breathing_timer <= 0.0:
 		knock_cooldown -= delta
-		if knock_cooldown <= 0.0 and count_active_events() < MAX_SIMULTANEOUS_EVENTS:
+		if knock_cooldown <= 0.0 and count_active_events() < _get_max_simultaneous():
 			if _player_in_hallway:
 				pending_visitor = true
 				knock_cooldown = 4.0
 			else:
 				_spawn_door_knock(gs)
-				knock_cooldown = 40.0 if gs.in_game_hours < 4.0 else 29.0
+				var t_mult2: float = float(gs.get_hourly_tension_mult()) if gs.has_method("get_hourly_tension_mult") else 1.0
+				knock_cooldown = (40.0 if gs.in_game_hours < 4.0 else 29.0) / maxf(t_mult2, 0.45)
 
 
 func _check_ambient_micro_scares(gs: Node) -> void:

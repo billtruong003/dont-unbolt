@@ -1,7 +1,23 @@
+@tool
 class_name NpcActor
 extends Node3D
 
 const DEFAULT_V4_NPC := "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
+const EDITOR_NPC_PATHS: Array[String] = [
+	"res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb",
+	"res://assets/models_v4/npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb",
+]
+
+@export_range(-1, 6, 1) var editor_preview_npc_index: int = -1:
+	set(value):
+		editor_preview_npc_index = value
+		if Engine.is_editor_hint():
+			_refresh_editor_npc_preview()
 
 var _rig_root: Node3D = null
 var _anim_player: AnimationPlayer = null
@@ -11,7 +27,20 @@ var _walk_timer: float = 0.0
 var _auto_hide_after_walk: bool = false
 
 
+func _refresh_editor_npc_preview() -> void:
+	if editor_preview_npc_index < 0 or editor_preview_npc_index >= EDITOR_NPC_PATHS.size():
+		hide_npc()
+		return
+	show_npc(EDITOR_NPC_PATHS[editor_preview_npc_index])
+	if _rig_root != null and DisplayServer.get_name() != "headless":
+		var sh := load("res://shaders/psx_surface.gdshader") as Shader
+		if sh != null:
+			PsxMaterialApplier.apply_recursive(_rig_root, sh)
+
+
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	if _walk_timer > 0.0 and _rig_root != null:
 		_walk_timer = maxf(0.0, _walk_timer - delta)
 		position += _walk_vel * delta

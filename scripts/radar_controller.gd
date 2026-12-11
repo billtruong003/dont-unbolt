@@ -134,7 +134,12 @@ func _trigger_negative_coord() -> void:
 func _recompute_signal() -> void:
 	var target: float = float(target_freqs.get(active_channel, 50.0))
 	var dist: float = absf(frequency - target)
-	clarity = clampf(1.0 - dist / LOCK_RADIUS, 0.0, 1.0)
+	var sweet_mult: float = 1.0
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null and gs.has_method("get_diff_param"):
+		sweet_mult = float(gs.get_diff_param("radar_sweet_mult", 1.0))
+	var eff_radius: float = maxf(6.0, LOCK_RADIUS * sweet_mult)
+	clarity = clampf(1.0 - dist / eff_radius, 0.0, 1.0)
 	in_negative_coord = false
 	var zones: Array = neg_zones.get(active_channel, [])
 	for z in zones:

@@ -34,7 +34,9 @@ func init_night(mode: StringName, seed_val: int) -> void:
 		else:
 			situational.append(r)
 
-	var count := 3 if (mode == &"full_moon" or mode == &"endless") else 2
+	var gs := get_node_or_null("/root/GameState")
+	var base_rules := int(gs.get_diff_param("rule_count", 2)) if (gs != null and gs.has_method("get_diff_param")) else 2
+	var count := 3 if (mode == &"full_moon" or mode == &"endless" or base_rules >= 3) else 2
 	# Draw at most 1 personal lock rule so >=5 of 7 residents always remain valid!
 	if not personal.is_empty() and _rng.randf() < 0.65:
 		var p_idx := _rng.randi_range(0, personal.size() - 1)
@@ -147,7 +149,8 @@ func resolve_decision(case_data: Dictionary, opened: bool, dm: DefenseManager = 
 			eb.jumpscare_requested.emit(&"mimic", true)
 	else:
 		if is_real and gs != null:
-			gs.modify_complain(34.0)
+			var strike_amt: float = float(gs.get_diff_param("complain_strike", 34.0)) if gs.has_method("get_diff_param") else 34.0
+			gs.modify_complain(strike_amt)
 
 	if eb != null and npc != null:
 		eb.door_decision_made.emit(opened, is_real, npc.npc_id)

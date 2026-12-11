@@ -1,4 +1,4 @@
-[gd_scene load_steps=38 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/hallway_lighting.gd" id="2_hlight"]
@@ -37,6 +37,8 @@
 [ext_resource type="PackedScene" path="res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb" id="53_dinam"]
 [ext_resource type="PackedScene" path="res://assets/models_v4/monsters_rigged/MON_01_TheDrowned_Rigged.glb" id="54_shadow"]
 [ext_resource type="FontFile" path="res://assets/fonts/segoeuib.ttf" id="55_vnfont"]
+[ext_resource type="Environment" path="res://environments/night_psx_env.tres" id="56_nightenv"]
+[ext_resource type="Script" path="res://scripts/editor_night_preview.gd" id="57_edprev"]
 
 [sub_resource type="GDScript" id="GDScript_root"]
 script/source = "extends Node3D
@@ -138,6 +140,18 @@ func _ready() -> void:
 		)
 	_wire_systems()
 	_setup_extra_tactile_props(sv, player)
+	_sync_localized_3d_signs(sv)
+	var eb_loc := get_node_or_null(\"/root/EventBus\")
+	if eb_loc != null:
+		eb_loc.locale_changed.connect(func(_l: StringName) -> void: _sync_localized_3d_signs(sv))
+
+func _sync_localized_3d_signs(sv: Node) -> void:
+	var loc := get_node_or_null(\"/root/Loc\")
+	if loc == null or sv == null:
+		return
+	var tsign := sv.get_node_or_null(\"Hallway/TJunctionSign\") as Label3D
+	if tsign != null:
+		tsign.text = loc.t(&\"SIGN_TJUNCTION\")
 
 func _wire_systems() -> void:
 	var sv := get_node(\"SubViewportContainer/SubViewport\")
@@ -1059,6 +1073,12 @@ shader_parameter/smoke_alpha = 0.0
 [node name="ApartmentShift" type="Node3D"]
 script = SubResource("GDScript_root")
 
+[node name="EditorWorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("56_nightenv")
+
+[node name="EditorNightPreview" type="Node3D" parent="."]
+script = ExtResource("57_edprev")
+
 [node name="SubViewportContainer" type="SubViewportContainer" parent="."]
 texture_filter = 1
 material = SubResource("ShaderMaterial_post")
@@ -1077,7 +1097,7 @@ size = Vector2i(1280, 720)
 render_target_update_mode = 4
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="SubViewportContainer/SubViewport"]
-environment = SubResource("Environment_night")
+environment = ExtResource("56_nightenv")
 
 [node name="FloorCollision" type="StaticBody3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, -6)

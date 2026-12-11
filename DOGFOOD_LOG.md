@@ -21,6 +21,12 @@ Ghi lại mọi lỗi, bất tiện hoặc điểm mạnh khi vận hành **Tọ
 10. **Skinned Mesh + NLA `AnimationPlayer` + Custom PSX Shader (`alpha_scissor`):** Toàn bộ **7 V4 Rigged NPCs (42 animations)** và **4 V4 Rigged Monsters (14 horror animations)** chạy cực mượt với `PsxMaterialApplier` (chuyển `alphaMode: BLEND` tóc sang `alpha_scissor_threshold = 0.35`, giữ nguyên `Skeleton3D` skinning & 3 Render Layers: `Layer 1` World, `Layer 2` `MirrorOnly` cho *The Drowned*, `Layer 3` `DirectEyeOnly` cho *Ma Không Bóng CH-2*).
 11. **`AudioServer` Dynamic Bus Effect (`AudioEffectLowPassFilter` + `AudioEffectReverb`):** Đổi trực tiếp `cutoff_hz` (`720 Hz ↔ 20000 Hz`) trên bus `World3D_Hallway` theo sự kiện qua cửa sắt hoạt động tức thì cả ở Live Vulkan lẫn `--headless` với 0 spike CPU và 0 pop âm thanh.
 
+### Phase P8 (Technical Artist WYSIWYG Workflow & Hand-Off Spec cho Godot Remaster Session)
+12. **3D Editor Viewport Preview khi `WorldEnvironment` nằm bên trong `SubViewport` (Đề xuất C++ cho Godot Remaster Session):**
+    - **Triệu chứng:** Các game PSX / Pixel-3D bọc cảnh 3D trong `SubViewportContainer -> SubViewport` để hạ phân giải. Nếu đặt `WorldEnvironment` bên trong `SubViewport` (mà chưa đặt `default_environment`), 3D Editor Viewport ở ngoài Root không tìm thấy `WorldEnvironment` nên tự bật **Preview Sunlight + Preview Sky ban ngày**, chiếu xuyên qua tường `cull_back` làm trắng lóa toàn bộ scene đối với Level/3D Artist.
+    - **Đề xuất cho Godot Remaster Session:** Trong `Node3DEditorViewport`: nếu root scene không có `WorldEnvironment` nhưng có `SubViewport -> WorldEnvironment` con trực tiếp, tự động fallback dùng `Environment` đó cho 3D Editor Preview (hoặc thêm nút 1-click *"Inherit SubViewport Environment"* cạnh icon Preview Sun/Sky trên thanh toolbar 3D), kèm tùy chọn `clamp_punctual_light_energy` trong glTF Importer để đèn Blender `KHR_lights_punctual` không cháy sáng gấp 50 lần trong Editor.
+    - **Giải pháp Project-side đã áp dụng ngay trong *Tọa Độ Âm*:** Tách `res://environments/night_psx_env.tres` làm `rendering/environment/defaults/default_environment`, thêm `EditorWorldEnvironment` + `@tool EditorNightPreview` (ẩn `HLight_*` thừa & áp PSX/bảng màu trang phục NPC trực tiếp trong Editor) + `tools/gltf_clean_lights_import.gd`.
+
 ---
 
 ## Top 5 Đề Xuất Cho Milestone 1 Của Bill The Dev Engine

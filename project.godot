@@ -20,6 +20,7 @@ config/icon=""
 EventBus="*res://autoload/EventBus.gd"
 ShaderDirector="*res://autoload/ShaderDirector.gd"
 GameState="*res://autoload/GameState.gd"
+Loc="*res://autoload/Loc.gd"
 AudioSynth="*res://autoload/AudioSynth.gd"
 
 [display]
@@ -109,6 +110,10 @@ channel_4={
 3d_physics/layer_2="Player"
 3d_physics/layer_3="Interactable"
 3d_physics/layer_4="DangerTrigger"
+
+[rendering]
+
+environment/defaults/default_environment="res://environments/night_psx_env.tres"
 
 [shader_globals]
 
