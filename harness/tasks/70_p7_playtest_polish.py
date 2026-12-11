@@ -79,5 +79,19 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tools/qa_quality_gate.gd", "-Live", "-TimeoutSec", "90"], name="qa_p7_final", expect="ALL_QUALITY_GATES_PASS")),
       ]),
 
-    gate_task("P7", 5, "Full regression P1..P7 + Playtest Bugs Fixed & Tactical Convex Mirror Upgrade 100% PASS — Bill choi thu va duyet!"),
+    T("T-P7-05", "Refine Mirror Glare Ring Clarity & T-Junction Mirror +45-Deg South Facing", "P7", 5, "S",
+      deps=["T-P7-04"],
+      owns=[
+          "shaders/convex_mirror.gdshader",
+          "scripts/drowned_stalker.gd",
+          "scenes/apartment_shift.tscn",
+          "tools/capture_p7_polish.gd",
+      ],
+      work="Chuyen hieu ung flash_glare tren convex_mirror.gdshader thanh vien chop phan quang sac net quanh ria guong (khong phu trang tam guong lam che mat hinh The Drowned khi dang bat den pin nhin guong) va xoay JunctionMirror +45 do nhin thang doc truc hanh lang chinh.",
+      criteria=[
+          C("Regression P7 Playtest Polish Suite PASS",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p7_playtest_polish.gd"], name="test_p7_05_suite", expect="PASS:")),
+      ]),
+
+    gate_task("P7", 6, "Full regression P1..P7 + Playtest Bugs Fixed & Tactical Convex Mirror Upgrade 100% PASS — Bill choi thu va duyet!"),
 ]
