@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://scripts/interactable.gd" id="3_inter"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_face"]
-size = Vector2(0.56, 0.56)
+size = Vector2(0.68, 0.68)
 
 [sub_resource type="ViewportTexture" id="ViewportTexture_mirror"]
 viewport_path = NodePath("MirrorViewport")
@@ -14,13 +14,16 @@ viewport_path = NodePath("MirrorViewport")
 resource_local_to_scene = true
 shader = ExtResource("1_shader")
 shader_parameter/mirror_tex = SubResource("ViewportTexture_mirror")
-shader_parameter/curve_k = 0.22
-shader_parameter/grime_strength = 0.22
+shader_parameter/curve_k = 0.18
+shader_parameter/grime_strength = 0.14
+shader_parameter/flash_glare = 0.0
+shader_parameter/danger_pulse = 0.0
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_int"]
-size = Vector3(0.7, 0.7, 0.4)
+size = Vector3(0.96, 0.96, 0.65)
 
 [node name="ConvexMirror" type="Node3D"]
+transform = Transform3D(1.24, 0, 0, 0, 1.24, 0, 0, 0, 1.24, 0, 0, 0)
 
 [node name="V4MirrorMesh" parent="." instance=ExtResource("2_mirror")]
 
@@ -30,17 +33,17 @@ mesh = SubResource("QuadMesh_face")
 surface_material_override/0 = SubResource("ShaderMaterial_mirror")
 
 [node name="MirrorViewport" type="SubViewport" parent="."]
-size = Vector2i(256, 256)
+size = Vector2i(320, 320)
 render_target_update_mode = 0
 
 [node name="MirrorCam" type="Camera3D" parent="MirrorViewport"]
-transform = Transform3D(-0.848, 0.075, -0.525, 0, 0.99, 0.141, 0.53, 0.12, -0.84, -2.35, 1.95, -9.35)
+transform = Transform3D(-0.848, 0.075, -0.525, 0, 0.99, 0.141, 0.53, 0.12, -0.84, -2.35, 1.82, -9.35)
 cull_mask = 3
-fov = 84.0
+fov = 92.0
 
 [node name="Interact" type="Area3D" parent="."]
 script = ExtResource("3_inter")
-prompt_text = "[E] Quan Sát Gương Cầu Lồi"
+prompt_text = "[F] Rọi Đèn Pin Qua Gương Đẩy Lùi  ·  [E] Quan Sát"
 
 [node name="Shape" type="CollisionShape3D" parent="Interact"]
 shape = SubResource("BoxShape3D_int")

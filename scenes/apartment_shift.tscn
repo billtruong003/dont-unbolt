@@ -76,6 +76,8 @@ var _dp1_sparks: GPUParticles3D = null
 var _dp2_glow: OmniLight3D = null
 var _dp2_smoke: GPUParticles3D = null
 var _ending_stage: Node3D = null
+var _wet_puddle: MeshInstance3D = null
+var _mirror_materials: Array[ShaderMaterial] = []
 
 func _strip_duplicate_v4_nodes(shell: Node) -> void:
 	if shell == null:
@@ -97,12 +99,7 @@ func _ready() -> void:
 		if inner_sq != null:
 			inner_sq.visible = false
 	var mirror_node := sv.get_node_or_null(\"LobbyLeft/ConvexMirror\")
-	if mirror_node != null:
-		var m_face := mirror_node.get_node_or_null(\"MirrorFace\") as MeshInstance3D
-		var m_surf := mirror_node.find_child(\"MirrorSurface\", true, false) as MeshInstance3D
-		if m_face != null and m_surf != null:
-			m_surf.set_surface_override_material(0, m_face.get_surface_override_material(0))
-			m_face.visible = false
+	_bind_convex_mirror_node(mirror_node)
 
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
 	vc.grab_focus()
@@ -307,10 +304,11 @@ func _wire_systems() -> void:
 		dr_rim.name = \"DrownedMirrorRim\"
 		dr_rim.light_cull_mask = 2
 		dr_rim.light_color = Color(0.58, 0.82, 0.92)
-		dr_rim.light_energy = 1.15
-		dr_rim.omni_range = 2.6
+		dr_rim.light_energy = 1.35
+		dr_rim.omni_range = 3.2
 		dr_rim.position = Vector3(0.0, 1.38, 0.52)
 		drowned.add_child(dr_rim)
+		_setup_tactical_mirrors_and_puddle(sv, drowned, player)
 	var note_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/NoteInteract\") as Interactable
 	if note_int != null and _note != null:
 		note_int.interacted.connect(func(_a: Node) -> void: _note.open_rules_note())
@@ -382,6 +380,18 @@ func _wire_systems() -> void:
 
 func _process(delta: float) -> void:
 	_fx_time += delta
+	if _drowned != null:
+		if _wet_puddle != null:
+			_wet_puddle.visible = _drowned.active and _drowned.in_hallway
+			if _wet_puddle.visible:
+				_wet_puddle.global_position = Vector3(_drowned.global_position.x, 0.012, _drowned.global_position.z)
+				var p_scale := 1.0 + 0.08 * sin(_fx_time * 4.5)
+				_wet_puddle.scale = Vector3(p_scale, 1.0, p_scale)
+		var danger_p := (0.65 + 0.35 * sin(_fx_time * 6.0)) if (_drowned.active and _drowned.step_pos <= 2) else 0.0
+		for sm in _mirror_materials:
+			if sm != null:
+				sm.set_shader_parameter(\"flash_glare\", _drowned.mirror_glare_flash)
+				sm.set_shader_parameter(\"danger_pulse\", danger_p)
 	if _stage != null and _radar != null:
 		var dios_n := get_node_or_null(\"SubViewportContainer/SubViewport/Dioramas\") as Node3D
 		_stage.set_negative_subliminal(_radar.get_neg_dwell_ratio(), dios_n)
@@ -470,8 +480,14 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 		)
 	var mirror_int := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/Interact\") as Interactable
 	if mirror_int != null:
+		mirror_int.set_meta(\"is_convex_mirror\", true)
 		mirror_int.interacted.connect(func(_a: Node) -> void:
-			_say(\"Tấm gương cầu lồi cũ đục ngầu... Có cảm giác thứ đi rình sau lưng mình chỉ lộ diện trong gương này.\")
+			if player.flashlight_on and _drowned != null and _drowned.active:
+				_drowned.recoil_from_mirror_flash()
+			elif _drowned != null and _drowned.active:
+				_say(\"Trong gương cầu lồi có bóng đen ướt sũng đang bám theo! Bật đèn pin [F] rọi thẳng vào gương hoặc xoay người rọi nó!\")
+			else:
+				_say(\"Gương cầu lồi góc mù: khi thấy mặt gương đóng hơi lạnh, rọi đèn pin [F] thẳng vào gương sẽ hắt chớp sáng đẩy lùi thứ bám sau lưng!\")
 		)
 	# Wall Room Light Switch (SafeRoom left of door)
 	var safe_room := sv.get_node_or_null(\"SafeRoom\") as Node3D
@@ -585,6 +601,69 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 		g_int.interacted.connect(func(_a: Node) -> void:
 			_say(\"Cửa lưới sắt lên các tầng căn hộ đã bấm ổ khóa sau 11 giờ đêm rồi. Mình chỉ trực tầng trệt với nhà xe thôi.\")
 		)
+
+func _bind_convex_mirror_node(mirror_node: Node) -> void:
+	if mirror_node == null:
+		return
+	var m_face := mirror_node.get_node_or_null(\"MirrorFace\") as MeshInstance3D
+	var m_surf := mirror_node.find_child(\"MirrorSurface\", true, false) as MeshInstance3D
+	if m_face != null:
+		var sm := m_face.get_surface_override_material(0) as ShaderMaterial
+		if sm != null and not _mirror_materials.has(sm):
+			_mirror_materials.append(sm)
+		if m_surf != null:
+			m_surf.set_surface_override_material(0, sm)
+			m_face.visible = false
+
+func _setup_tactical_mirrors_and_puddle(sv: Node, drowned: DrownedStalker, player: PlayerController) -> void:
+	# 1. Layer-1 Dark Glistening Wet Puddle beneath The Drowned's feet (visible to naked eye!)
+	_wet_puddle = MeshInstance3D.new()
+	_wet_puddle.name = \"DrownedWetPuddle\"
+	_wet_puddle.layers = 1
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.48
+	cyl.bottom_radius = 0.52
+	cyl.height = 0.008
+	var p_mat := StandardMaterial3D.new()
+	p_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	p_mat.albedo_color = Color(0.04, 0.11, 0.16, 0.86)
+	p_mat.roughness = 0.08
+	p_mat.metallic = 0.65
+	cyl.material = p_mat
+	_wet_puddle.mesh = cyl
+	_wet_puddle.visible = false
+	sv.add_child(_wet_puddle)
+
+	# 2. Second Tactical Convex Mirror at T-Junction North Wall facing down Main Hallway & Both Branches!
+	var hall := sv.get_node_or_null(\"Hallway\") as Node3D
+	var mirror_packed := load(\"res://scenes/prefabs/convex_mirror.tscn\") as PackedScene
+	if hall != null and mirror_packed != null:
+		var j_mirror := mirror_packed.instantiate() as Node3D
+		j_mirror.name = \"JunctionMirror\"
+		j_mirror.position = Vector3(1.12, 1.78, -5.82)
+		j_mirror.rotation_degrees = Vector3(6.0, -24.0, 0.0)
+		hall.add_child(j_mirror)
+		var sd := get_node_or_null(\"/root/ShaderDirector\")
+		if sd != null:
+			sd.apply_psx_to_tree(j_mirror)
+		_bind_convex_mirror_node(j_mirror)
+		var j_vp := j_mirror.get_node_or_null(\"MirrorViewport\") as SubViewport
+		var j_cam := j_mirror.get_node_or_null(\"MirrorViewport/MirrorCam\") as Camera3D
+		if j_cam != null:
+			j_cam.global_position = Vector3(1.05, 1.80, -9.65)
+			j_cam.look_at(Vector3(-0.35, 1.15, -5.2), Vector3.UP)
+			j_cam.fov = 98.0
+		if j_vp != null:
+			drowned.register_mirror_viewport(j_vp)
+		var j_int := j_mirror.get_node_or_null(\"Interact\") as Interactable
+		if j_int != null:
+			j_int.set_meta(\"is_convex_mirror\", true)
+			j_int.interacted.connect(func(_a: Node) -> void:
+				if player.flashlight_on and drowned.active:
+					drowned.recoil_from_mirror_flash()
+				else:
+					_say(\"Gương cầu lồi ngã ba: soi trọn hành lang sau lưng trước khi rẽ xuống Nhà Xe hoặc Cầu Thang. Rọi đèn pin [F] vào gương để hắt chớp sáng đẩy lùi bóng đen!\")
+			)
 
 func _try_interact_thermos() -> void:
 	if _tc == null:
@@ -1082,7 +1161,7 @@ transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -1.78, 0, -0.2)
 transform = Transform3D(0.819, 0, -0.574, 0, 1, 0, 0.574, 0, 0.819, 1.58, 0, -1.54)
 
 [node name="ConvexMirror" parent="SubViewportContainer/SubViewport/LobbyLeft" instance=ExtResource("35_mirror")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.46, 2.26, -1.46)
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 1.46, 2.04, -1.46)
 
 [node name="LobbyLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/LobbyLeft"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)

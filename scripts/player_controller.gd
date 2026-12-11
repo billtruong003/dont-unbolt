@@ -51,6 +51,7 @@ var _drowned_ref: DrownedStalker = null
 var _step_timer: float = 0.0
 var _look_frame_delta: Vector2 = Vector2.ZERO
 var _knockback_vel: Vector3 = Vector3.ZERO
+var _sputter_clock: float = 0.0
 
 
 func bind_drowned(drowned: DrownedStalker) -> void:
@@ -137,7 +138,7 @@ func _ensure_nodes() -> void:
 			flashlight_ray = RayCast3D.new()
 			flashlight_ray.name = "FlashlightRay"
 			flashlight_ray.target_position = Vector3(0.0, 0.0, -9.2)
-			flashlight_ray.collision_mask = 8
+			flashlight_ray.collision_mask = 12
 			flashlight_ray.collide_with_areas = true
 			camera_rig.camera.add_child(flashlight_ray)
 	camera_rig.setup_anchors(seat_anchor, walk_head, peephole_anchor, crt_anchor)
@@ -298,13 +299,24 @@ func _physics_process(delta: float) -> void:
 
 	if _drowned_ref != null:
 		var hit_drowned := false
+		var hit_mirror := false
 		if flashlight_on and flashlight_ray != null:
 			flashlight_ray.force_raycast_update()
 			if flashlight_ray.is_colliding():
 				var col := flashlight_ray.get_collider()
-				if col != null and col.get_parent() == _drowned_ref:
-					hit_drowned = true
+				if col != null:
+					if col.get_parent() == _drowned_ref:
+						hit_drowned = true
+					elif col.has_meta("is_convex_mirror"):
+						hit_mirror = true
 		_drowned_ref.accumulate_flashlight(delta, hit_drowned)
+		_drowned_ref.accumulate_mirror_flash(delta, hit_mirror)
+		if flashlight_spot != null and flashlight_on:
+			if _drowned_ref.grace_warning_active:
+				_sputter_clock += delta * 24.0
+				flashlight_spot.light_energy = 0.25 if int(_sputter_clock) % 2 == 0 else 3.1
+			else:
+				flashlight_spot.light_energy = 2.75
 
 	_process_interaction(delta)
 	if camera_rig != null:
