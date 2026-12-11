@@ -236,6 +236,10 @@ func _input(event: InputEvent) -> void:
 		elif mode == &"PEEPHOLE":
 			set_mode(&"WALKING")
 			get_viewport().set_input_as_handled()
+	elif mode == &"SEATED" and (event.is_action_pressed("move_forward") or event.is_action_pressed("move_back")):
+		# Players instinctively press W/S to get up from the desk chair — stand up smoothly!
+		set_mode(&"WALKING")
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("flashlight") and mode in [&"WALKING", &"SEATED"]:
 		toggle_flashlight()
 		get_viewport().set_input_as_handled()

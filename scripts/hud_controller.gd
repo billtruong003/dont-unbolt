@@ -29,6 +29,8 @@ var _last_obj_text: String = ""
 var _warned_drowsy: bool = false
 var _warned_critical: bool = false
 var _warned_fear: bool = false
+var _has_stood_once: bool = false
+var _stand_hint_lbl: Label = null
 var _player_ref: PlayerController = null
 
 
@@ -61,6 +63,17 @@ func _ready() -> void:
 	wristwatch = WristwatchOverlay.new()
 	wristwatch.name = "WristwatchOverlay"
 	add_child(wristwatch)
+
+	_stand_hint_lbl = Label.new()
+	_stand_hint_lbl.name = "StandUpHintLabel"
+	_stand_hint_lbl.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_stand_hint_lbl.offset_left = -240.0
+	_stand_hint_lbl.offset_right = 240.0
+	_stand_hint_lbl.offset_top = -205.0
+	_stand_hint_lbl.offset_bottom = -175.0
+	_stand_hint_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	SketchUi.style_retro_label(_stand_hint_lbl, 15, Color(0.98, 0.86, 0.44, 0.96), 4)
+	add_child(_stand_hint_lbl)
 
 	if _reticle_canvas != null:
 		_reticle_canvas.draw.connect(_draw_reticle)
@@ -150,6 +163,7 @@ func _process(delta: float) -> void:
 	if _ui_tick >= 0.2:
 		_ui_tick = 0.0
 		_refresh_vhs_objective()
+		_refresh_stand_hint()
 		if wristwatch != null and _drowned != null:
 			var anom: bool = (_drowned.active and _drowned.step_pos <= 2) or _drowned.puddle_trap_active
 			wristwatch.anomaly_nearby = anom
@@ -270,8 +284,22 @@ func _refresh_vhs_objective() -> void:
 		_vhs_objective.text = line
 
 
+func _refresh_stand_hint() -> void:
+	if _stand_hint_lbl == null:
+		return
+	var urgent_outside: bool = (_door != null and not _door.active_case.is_empty()) or (_dm != null and (not _dm.dp1_on or not _dm.dp2_on))
+	var show_it: bool = (_player_mode == &"SEATED") and not cold_open_active and not _inspect_open and (not _has_stood_once or urgent_outside)
+	_stand_hint_lbl.visible = show_it
+	if show_it:
+		_stand_hint_lbl.text = _tr("[SPACE hoặc W]  Đứng dậy rời khỏi bàn", "[SPACE or W]  Stand up from desk")
+		_stand_hint_lbl.modulate.a = 0.72 + 0.28 * absf(sin(Time.get_ticks_msec() * 0.004))
+
+
 func _on_mode_changed(m: StringName) -> void:
 	_player_mode = m
+	if m == &"WALKING":
+		_has_stood_once = true
+	_refresh_stand_hint()
 	if _reticle_canvas != null:
 		_reticle_canvas.queue_redraw()
 	if _micro_hint == null:
