@@ -212,8 +212,8 @@ func accumulate_mirror_flash(delta: float, is_hitting_mirror: bool) -> void:
 		mirror_burn_timer = 0.0
 		return
 	if is_hitting_mirror:
-		mirror_glare_flash = minf(1.0, mirror_glare_flash + delta * 3.5)
 		mirror_burn_timer += delta
+		mirror_glare_flash = maxf(mirror_glare_flash, 0.25 * clampf(mirror_burn_timer / MIRROR_FLASH_TRIGGER_SEC, 0.0, 1.0))
 		if mirror_burn_timer >= MIRROR_FLASH_TRIGGER_SEC:
 			recoil_from_mirror_flash()
 	else:

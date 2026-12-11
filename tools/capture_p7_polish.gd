@@ -54,16 +54,16 @@ func _initialize() -> void:
 	sw_int.on_interact_start(player)
 	lamp_int.on_interact_start(player)
 
-	# 03: Walking down Main Hallway: T-Junction ConvexMirror dead-ahead + Layer-1 DrownedWetPuddle on tiles!
+	# 03: Walking down Main Hallway: T-Junction ConvexMirror dead-ahead reflecting Drowned + Layer-1 WetPuddle!
 	door.set_door_open(false)
 	hud.voice_box.visible = false
 	player.set_flashlight(true)
-	player.global_position = Vector3(0.15, 0.0, -6.45)
-	player.yaw = deg_to_rad(-14.0)
-	player.pitch = deg_to_rad(-3.0)
+	player.global_position = Vector3(0.20, 0.0, -6.35)
+	player.yaw = deg_to_rad(-8.0)
+	player.pitch = deg_to_rad(-9.0)
 	drowned.set_in_hallway(true)
-	drowned.global_position = Vector3(-0.25, 0.0, -7.85)
-	drowned._face_target(Vector3(1.05, 0.0, -9.65))
+	drowned.global_position = Vector3(0.15, 0.0, -7.85)
+	drowned._face_target(Vector3(0.55, 0.0, -9.28))
 	drowned.step_pos = 2
 	if player.camera_rig != null:
 		player.camera_rig.snap_to_target()
@@ -72,10 +72,12 @@ func _initialize() -> void:
 	await _wait_frames(8)
 	_save("res://qa_artifacts/raw_frames/p7_polish/03_tjunction_mirror_and_puddle.png")
 
-	# 04: Standing at WaterCooler: Eye-Line ConvexMirror right above WaterCooler with cold cyan danger_pulse rim!
-	drowned.global_position = Vector3(-1.55, 0.0, -8.10)
-	drowned._face_target(Vector3(-2.35, 0.0, -9.35))
+	# 04: Standing at WaterCooler: Eye-Line ConvexMirror right above WaterCooler showing Drowned clearly + cyan danger rim!
+	drowned.global_position = Vector3(-1.45, 0.0, -8.05)
+	drowned._face_target(Vector3(-2.12, 0.0, -9.02))
 	drowned.step_pos = 1
+	drowned.mirror_glare_flash = 0.0
+	player.set_flashlight(false)
 	player.set_carrying_thermos(true)
 	player.global_position = Vector3(-3.08, 0.0, -8.78)
 	player.yaw = deg_to_rad(-40.0)
@@ -87,7 +89,8 @@ func _initialize() -> void:
 	await _wait_frames(8)
 	_save("res://qa_artifacts/raw_frames/p7_polish/04_watercooler_eyeline_mirror.png")
 
-	# 05: Active Mirror Flashlight Bounce Repel (golden flash_glare bloom + Drowned pushed back!)
+	# 05: Active Mirror Flashlight Bounce Repel (diagonal golden specular flare + Drowned pushed back!)
+	player.set_flashlight(true)
 	drowned.recoil_from_mirror_flash()
 	scene._process(0.02)
 	for _i in range(24):

@@ -98,9 +98,6 @@ func _ready() -> void:
 		var inner_sq := v4_crt_sq.find_child(\"ScreenQuad\", true, false) as Node3D
 		if inner_sq != null:
 			inner_sq.visible = false
-	var mirror_node := sv.get_node_or_null(\"LobbyLeft/ConvexMirror\")
-	_bind_convex_mirror_node(mirror_node)
-
 	var vc := get_node(\"SubViewportContainer\") as SubViewportContainer
 	vc.grab_focus()
 	var drowsy := get_node(\"FxOverlay/DrowsyOverlay\") as ColorRect
@@ -109,6 +106,13 @@ func _ready() -> void:
 	if sd != null:
 		sd.register_stage(vc, drowsy, blood)
 		sd.apply_psx_to_tree(sv)
+	var mirror_node := sv.get_node_or_null(\"LobbyLeft/ConvexMirror\")
+	_bind_convex_mirror_node(mirror_node)
+	var lobby_mcam := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/MirrorViewport/MirrorCam\") as Camera3D
+	if lobby_mcam != null:
+		lobby_mcam.global_position = Vector3(-2.12, 1.78, -9.02)
+		lobby_mcam.look_at(Vector3(-1.35, 1.08, -7.95), Vector3.UP)
+		lobby_mcam.fov = 96.0
 
 	var player := sv.get_node(\"Player\") as PlayerController
 	var seat := sv.get_node(\"SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
@@ -640,8 +644,8 @@ func _setup_tactical_mirrors_and_puddle(sv: Node, drowned: DrownedStalker, playe
 	if hall != null and mirror_packed != null:
 		var j_mirror := mirror_packed.instantiate() as Node3D
 		j_mirror.name = \"JunctionMirror\"
-		j_mirror.position = Vector3(1.12, 1.78, -5.82)
-		j_mirror.rotation_degrees = Vector3(6.0, -24.0, 0.0)
+		j_mirror.position = Vector3(0.65, 1.84, -5.82)
+		j_mirror.rotation_degrees = Vector3(4.0, 45.0, 0.0)
 		hall.add_child(j_mirror)
 		var sd := get_node_or_null(\"/root/ShaderDirector\")
 		if sd != null:
@@ -650,9 +654,9 @@ func _setup_tactical_mirrors_and_puddle(sv: Node, drowned: DrownedStalker, playe
 		var j_vp := j_mirror.get_node_or_null(\"MirrorViewport\") as SubViewport
 		var j_cam := j_mirror.get_node_or_null(\"MirrorViewport/MirrorCam\") as Camera3D
 		if j_cam != null:
-			j_cam.global_position = Vector3(1.05, 1.80, -9.65)
-			j_cam.look_at(Vector3(-0.35, 1.15, -5.2), Vector3.UP)
-			j_cam.fov = 98.0
+			j_cam.global_position = Vector3(0.55, 1.74, -9.28)
+			j_cam.look_at(Vector3(0.0, 1.08, -5.2), Vector3.UP)
+			j_cam.fov = 96.0
 		if j_vp != null:
 			drowned.register_mirror_viewport(j_vp)
 		var j_int := j_mirror.get_node_or_null(\"Interact\") as Interactable
