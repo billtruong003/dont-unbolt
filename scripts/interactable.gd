@@ -11,10 +11,34 @@ signal interact_canceled()
 @export var enabled: bool = true
 @export var decay_on_cancel: bool = false
 @export var decay_rate: float = 0.30
+@export var highlight_target: NodePath = NodePath("")
+
+const SIBLING_VISUAL_MAP := {
+	"NoteInteract": "NotePaper",
+	"TeaInteract": "CoffeeMug",
+	"ThermosInteract": "Kettle",
+	"CigInteract": "CigPack",
+	"PhoneInteract": "RotaryPhone",
+	"FlashlightInteract": "FlashlightProp",
+	"LogbookInteract": "LogbookProp",
+	"FanInteract": "DeskFan",
+	"AlarmInteract": "AlarmPanel",
+	"LampInteract": "DeskLamp",
+	"ChairInteract": "OfficeChair",
+	"CoffeeInteract": "BonusCoffeeCup",
+	"ElevatorInteract": "Elevator",
+	"MailboxesInteract": "Mailboxes",
+}
+
+const EXCLUDED_MESH_NAMES := ["ScreenQuad", "MirrorSurface", "GlintDot", "SwitchLocatorLed", "BloodStain"]
+static var _shared_outline_mat: ShaderMaterial = null
 
 var banked_ratio: float = 0.0
+var is_hovered: bool = false
 var _being_held: bool = false
 var _precheck: Callable = Callable()
+var _visual_meshes: Array[MeshInstance3D] = []
+var _meshes_resolved: bool = false
 
 
 func _ready() -> void:
@@ -36,6 +60,54 @@ func set_hold_precheck(fn: Callable) -> void:
 
 func can_interact(_ctx: Dictionary = {}) -> bool:
 	return enabled
+
+
+func set_hovered(hovered: bool) -> void:
+	if is_hovered == hovered:
+		return
+	is_hovered = hovered
+	if not _meshes_resolved:
+		_visual_meshes = _resolve_visual_meshes()
+		_meshes_resolved = true
+	var mat := _get_outline_material() if hovered else null
+	for mi in _visual_meshes:
+		if is_instance_valid(mi):
+			mi.material_overlay = mat
+
+
+static func _get_outline_material() -> ShaderMaterial:
+	if _shared_outline_mat == null:
+		var sh := load("res://shaders/hover_outline.gdshader") as Shader
+		if sh != null:
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			_shared_outline_mat = sm
+	return _shared_outline_mat
+
+
+func _resolve_visual_meshes() -> Array[MeshInstance3D]:
+	var root_target: Node = null
+	if not highlight_target.is_empty():
+		root_target = get_node_or_null(highlight_target)
+	var parent_n := get_parent()
+	if root_target == null and parent_n != null:
+		if SIBLING_VISUAL_MAP.has(name):
+			root_target = parent_n.get_node_or_null(String(SIBLING_VISUAL_MAP[name]))
+		elif not (parent_n.name in ["SecurityDesk", "SafeRoom", "LobbyLeft", "GarageDP1", "StairwellDP2", "SubViewport"]):
+			root_target = parent_n
+	var out: Array[MeshInstance3D] = []
+	if root_target == null:
+		return out
+	var stk: Array[Node] = [root_target]
+	while not stk.is_empty():
+		var cur: Node = stk.pop_back()
+		if cur is MeshInstance3D:
+			var mi := cur as MeshInstance3D
+			if not (mi.name in EXCLUDED_MESH_NAMES) and mi.mesh != null:
+				out.append(mi)
+		for ch in cur.get_children():
+			stk.append(ch)
+	return out
 
 
 func on_interact_start(actor: Node) -> void:

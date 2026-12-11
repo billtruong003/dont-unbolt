@@ -2784,19 +2784,24 @@
      "at": "2026-12-11T20:05:14",
      "event": "post",
      "overall": "red"
+    },
+    {
+     "at": "2026-12-11T20:06:03",
+     "event": "post",
+     "overall": "green"
     }
    ],
    "last_check": {
-    "at": "2026-12-11T20:05:14",
-    "dir": "harness/logs/T-P9-06/1",
+    "at": "2026-12-11T20:06:03",
+    "dir": "harness/logs/T-P9-06/2",
     "errors": [],
-    "overall": "red",
+    "overall": "green",
     "pending": [],
-    "tree_sha": "9446a4c70d53342b564cd84e21873b5f721a274c"
+    "tree_sha": "9c3a4a7afabda7c08f1a2be3f525120bea095f64"
    },
-   "posts": 1,
+   "posts": 2,
    "started_at": "2026-12-11T20:03:34",
-   "status": "red"
+   "status": "green"
   },
   "T-P9-GATE": {
    "attempts": 0,

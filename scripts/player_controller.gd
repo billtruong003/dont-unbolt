@@ -338,15 +338,23 @@ func _physics_process(delta: float) -> void:
 
 func _process_interaction(delta: float) -> void:
 	if mode == &"INSPECT":
+		if _active_interactable != null and is_instance_valid(_active_interactable):
+			_active_interactable.set_hovered(false)
+			_active_interactable = null
 		interact_prompt_changed.emit("", 0.0)
 		return
 	var hit := _raycast_interactable()
 	if hit != _active_interactable:
+		if _active_interactable != null and is_instance_valid(_active_interactable):
+			_active_interactable.set_hovered(false)
 		_cancel_hold()
 		_active_interactable = hit
 	if _active_interactable == null or not _active_interactable.can_interact({"mode": mode}):
+		if _active_interactable != null and is_instance_valid(_active_interactable):
+			_active_interactable.set_hovered(false)
 		interact_prompt_changed.emit("", 0.0)
 		return
+	_active_interactable.set_hovered(true)
 
 	var base_ratio: float = _active_interactable.get("banked_ratio") if "banked_ratio" in _active_interactable else 0.0
 	if Input.is_action_just_pressed("interact"):
