@@ -179,5 +179,14 @@ TASKS = [
             cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p4_e2e_autoplay.gd", "-Live", "-TimeoutSec", "90"], name="e2e_p6_final", expect="E2E_ALL_PASS")),
       ]),
 
-    gate_task("P6", 9, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
+    T("T-P6-09", "Full P1-P6 Regression Parity: Sleeper Wakefulness Restore 35.0", "P6", 9, "S",
+      deps=["T-P6-08"],
+      owns=["autoload/GameState.gd"],
+      work="Dong bo gia tri hoi phuc Tinh Tao sau su kien ngu gat Sleeper ve 35.0 trong GameState.gd de dat 0 hoi quy tuyet doi tren toan bo audit P1..P6.",
+      criteria=[
+          C("Regression test P2 GameState PASS 100%",
+            cmd(["powershell", "-NoProfile", "-File", "tools/btd_check.ps1", "-Mode", "test", "-TestScript", "res://tests/test_p2_gamestate.gd"], name="test_p6_p2_gs", expect="PASS:")),
+      ]),
+
+    gate_task("P6", 10, "Full regression P1..P6 + V4 3D Package & Chilla's Art v3.0 Complete Overhaul 100% PASS — Bill choi thu va duyet!"),
 ]

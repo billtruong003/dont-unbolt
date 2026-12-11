@@ -212,6 +212,50 @@
    "phase": "P5",
    "red": [],
    "tasks": 10
+  },
+  {
+   "at": "2026-12-11T07:32:34",
+   "dir": "harness/logs/audit/20261211T073212",
+   "phase": "P1",
+   "red": [],
+   "tasks": 7
+  },
+  {
+   "at": "2026-12-11T07:33:01",
+   "dir": "harness/logs/audit/20261211T073234",
+   "phase": "P2",
+   "red": [
+    "T-P2-01"
+   ],
+   "tasks": 6
+  },
+  {
+   "at": "2026-12-11T07:33:38",
+   "dir": "harness/logs/audit/20261211T073315",
+   "phase": "P3",
+   "red": [],
+   "tasks": 5
+  },
+  {
+   "at": "2026-12-11T07:34:03",
+   "dir": "harness/logs/audit/20261211T073339",
+   "phase": "P4",
+   "red": [],
+   "tasks": 4
+  },
+  {
+   "at": "2026-12-11T07:35:15",
+   "dir": "harness/logs/audit/20261211T073404",
+   "phase": "P5",
+   "red": [],
+   "tasks": 10
+  },
+  {
+   "at": "2026-12-11T07:36:13",
+   "dir": "harness/logs/audit/20261211T073516",
+   "phase": "P6",
+   "red": [],
+   "tasks": 8
   }
  ],
  "tasks": {
@@ -474,6 +518,13 @@
    "started_at": "2026-12-10T07:33:21",
    "status": "integrated"
   },
+  "T-P1-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P2-01": {
    "attempts": 0,
    "base": "f4ef0bf47371cb4345a93bfded24eaeabf65eacd",
@@ -696,6 +747,13 @@
    "started_at": "2026-12-10T07:45:24",
    "status": "integrated"
   },
+  "T-P2-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P3-01": {
    "attempts": 0,
    "base": "3d24e7f1db3bd0c6782ef5394a9dd4f51daa9ce6",
@@ -881,6 +939,13 @@
    "started_at": "2026-12-10T07:54:16",
    "status": "integrated"
   },
+  "T-P3-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P4-01": {
    "attempts": 0,
    "base": "310ab0a5e3f66d49bdd4f002d567755fe4091672",
@@ -1028,6 +1093,13 @@
    "posts": 1,
    "started_at": "2026-12-10T08:06:08",
    "status": "integrated"
+  },
+  "T-P4-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
   },
   "T-P5-01": {
    "attempts": 0,
@@ -1420,6 +1492,13 @@
    "started_at": "2026-12-10T17:17:17",
    "status": "integrated"
   },
+  "T-P5-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
   "T-P6-01": {
    "attempts": 0,
    "base": "18d82cd906d5bdce9f502b7ef708829ca2ce0354",
@@ -1715,6 +1794,20 @@
    "posts": 1,
    "started_at": "2026-12-11T07:14:55",
    "status": "integrated"
+  },
+  "T-P6-09": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
+  },
+  "T-P6-GATE": {
+   "attempts": 0,
+   "extra_attempts": 0,
+   "history": [],
+   "posts": 0,
+   "status": "todo"
   }
  },
  "version": 2
