@@ -35,6 +35,8 @@ var scare_decks: Dictionary = {}
 var inspect_time_scale: float = 1.0
 var ftue_safety_lock: bool = false
 var shown_hints: Dictionary = {}
+var collected_evidence: Array[StringName] = []
+var run_evidence: Array[StringName] = []
 
 var user_mouse_sens: float = 0.0022
 var user_master_vol: float = 0.85
@@ -120,6 +122,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	inspect_time_scale = 1.0
 	ftue_safety_lock = false
 	shown_hints.clear()
+	run_evidence.clear()
 
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
@@ -134,6 +137,24 @@ func get_seconds_per_hour() -> float:
 	var fast: bool = sd != null and sd.fast_test_mode
 	var total_sec: float = config.fast_test_duration_sec if fast else config.shift_duration_sec
 	return total_sec / float(config.total_hours)
+
+
+func collect_evidence(ev_id: StringName) -> bool:
+	if ev_id.is_empty():
+		return false
+	var is_new_run := not run_evidence.has(ev_id)
+	if is_new_run:
+		run_evidence.append(ev_id)
+	var is_new_perm := not collected_evidence.has(ev_id)
+	if is_new_perm:
+		collected_evidence.append(ev_id)
+		save_settings()
+	if ev_id == &"EV_12" or (run_evidence.size() >= 2 and real_residents_helped >= 2):
+		unlock_lore(&"LORE_MUDDY_LOG")
+	var eb := get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("evidence_collected"):
+		eb.evidence_collected.emit(ev_id, collected_evidence.size(), run_evidence.size())
+	return is_new_run or is_new_perm
 
 
 func set_document_inspect_dilation(is_open: bool, doc_kind: StringName = &"rules") -> void:
@@ -277,6 +298,10 @@ func save_settings() -> void:
 	cfg.set_value("settings", "lang", String(user_lang))
 	cfg.set_value("settings", "difficulty", String(difficulty))
 	cfg.set_value("progress", "shifts_played", shifts_played)
+	var ev_strs: PackedStringArray = []
+	for eid in collected_evidence:
+		ev_strs.append(String(eid))
+	cfg.set_value("collection", "evidence_ids", Array(ev_strs))
 	cfg.save(SAVE_PATH)
 
 
@@ -293,6 +318,13 @@ func load_settings() -> void:
 		var saved_diff := StringName(str(cfg.get_value("settings", "difficulty", "normal")))
 		difficulty = saved_diff if DIFF_PROFILES.has(saved_diff) else &"normal"
 		shifts_played = int(cfg.get_value("progress", "shifts_played", 0))
+		collected_evidence.clear()
+		var saved_evs: Variant = cfg.get_value("collection", "evidence_ids", [])
+		if saved_evs is Array:
+			for item in saved_evs:
+				var sn := StringName(str(item))
+				if not sn.is_empty() and not collected_evidence.has(sn):
+					collected_evidence.append(sn)
 
 
 func save_best_record() -> void:

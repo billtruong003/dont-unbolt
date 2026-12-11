@@ -13,6 +13,7 @@ extends Control
 
 var settings_open: bool = false
 var _manual_overlay: NoteOverlay = null
+var _archive_overlay: EvidenceArchiveOverlay = null
 var _elapsed: float = 0.0
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
@@ -41,7 +42,7 @@ func _ready() -> void:
 	SketchUi.style_retro_label(_diff_desc, 13, Color(0.74, 0.84, 0.78, 0.88), 3)
 	SketchUi.style_retro_label(_cam_clock, 14, Color(0.92, 0.89, 0.78, 0.92), 4)
 
-	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnSettings, %BtnLang, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
+	var all_btns: Array[Button] = [%BtnStandard, %BtnDifficulty, %BtnEndless, %BtnManual, %BtnArchive, %BtnSettings, %BtnLang, %BtnQuit, %BtnShake, %BtnSetLang, %BtnBackCover]
 	for b in all_btns:
 		SketchUi.style_text_button(b, 18)
 		b.mouse_entered.connect(func() -> void:
@@ -68,6 +69,7 @@ func _ready() -> void:
 	)
 	%BtnEndless.pressed.connect(func() -> void: _launch(&"endless", false))
 	%BtnManual.pressed.connect(func() -> void: open_manual())
+	%BtnArchive.pressed.connect(func() -> void: open_archive())
 	%BtnSettings.pressed.connect(func() -> void: open_settings(true))
 	%BtnLang.pressed.connect(_toggle_locale)
 	%BtnSetLang.pressed.connect(_toggle_locale)
@@ -89,6 +91,14 @@ func _ready() -> void:
 	if audio != null and audio.has_method("start_menu_ambient"):
 		audio.start_menu_ambient()
 	_refresh_texts()
+
+
+func open_archive() -> void:
+	if _archive_overlay == null:
+		_archive_overlay = EvidenceArchiveOverlay.new()
+		_archive_overlay.name = "EvidenceArchiveOverlay"
+		add_child(_archive_overlay)
+	_archive_overlay.open_archive()
 
 
 func open_manual() -> void:
@@ -227,6 +237,8 @@ func _refresh_texts() -> void:
 	_diff_desc.text = "  ↳ " + _t(desc_key)
 	%BtnEndless.text = _t(&"MENU_ENDLESS")
 	%BtnManual.text = _t(&"MENU_MANUAL")
+	var ev_cnt: int = gs.collected_evidence.size() if (gs != null and "collected_evidence" in gs) else 0
+	%BtnArchive.text = "%s  [ %d / %d ]" % [_t(&"MENU_ARCHIVE"), ev_cnt, EvidenceCatalog.TOTAL_COUNT]
 	%BtnSettings.text = _t(&"MENU_SETTINGS")
 	%BtnLang.text = _t(&"MENU_LANGUAGE")
 	%BtnQuit.text = _t(&"MENU_QUIT")

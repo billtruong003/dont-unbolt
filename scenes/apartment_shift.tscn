@@ -402,6 +402,12 @@ func _wire_systems() -> void:
 	if ed != null:
 		ed.bind_refs(ftue, _radar, _door, social, _dm)
 		ed.bind_scare_refs(sv, player, drowned, _desk, crt_rig, _lobby_light)
+	var ev_mgr := EvidenceManager.new()
+	ev_mgr.name = \"EvidenceManager\"
+	get_node(\"Systems\").add_child(ev_mgr)
+	ev_mgr.bind_refs(sv, _note, player)
+	if gs != null:
+		ev_mgr.spawn_for_shift(gs.seed_val, 5)
 	if _hud != null:
 		_hud.bind_systems(_dm, ftue, _door, _radar, _drowned, _tc)
 	_on_dp_visuals_changed(&\"dp1\", _dm == null or _dm.dp1_on, 1.0)

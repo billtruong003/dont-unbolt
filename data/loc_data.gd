@@ -26,6 +26,10 @@ const STRINGS := {
 		&"vi": "SỔ TAY TRỰC ĐÊM (HƯỚNG DẪN)",
 		&"en": "SHIFT MANUAL (HOW TO PLAY)",
 	},
+	&"MENU_ARCHIVE": {
+		&"vi": "HỒ SƠ VẬT CHỨNG",
+		&"en": "EVIDENCE ARCHIVE",
+	},
 	&"MENU_SETTINGS": {
 		&"vi": "CÀI ĐẶT BĂNG TỪ",
 		&"en": "TAPE SETTINGS",

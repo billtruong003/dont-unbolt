@@ -228,6 +228,32 @@ func open_manual_page(standalone_menu: bool = false) -> void:
 	_set_open(true)
 
 
+func open_evidence_item(ev: Dictionary) -> void:
+	current_doc_kind = &"evidence"
+	var loc := get_node_or_null("/root/Loc")
+	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
+	var gs := get_node_or_null("/root/GameState")
+	var tot: int = gs.collected_evidence.size() if (gs != null and "collected_evidence" in gs) else 1
+	if _title_lbl != null:
+		_title_lbl.text = _tr("THU THẬP VẬT CHỨNG HIỆN TRƯỜNG [%s]" % str(ev.get("id", "")), "FIELD EVIDENCE COLLECTED [%s]" % str(ev.get("id", "")))
+	if _flip_btn != null:
+		_flip_btn.visible = true
+		_flip_btn.text = _tr("[Q] Xem Sổ Nhật Ký Hầm B1", "[Q] View Basement B1 Diary")
+	if _close_btn != null:
+		_close_btn.text = _tr("[E / Chuột Phải] Cất Vào Hồ Sơ", "[E / R-Click] File Into Archive")
+	_clear_box()
+	var title_txt := str(ev.get("title_en" if is_en else "title_vi", ""))
+	var story_txt := str(ev.get("story_en" if is_en else "story_vi", ""))
+	_rules_box.add_child(_make_ink_label("• " + title_txt, 15, Color(0.68, 0.08, 0.08)))
+	_rules_box.add_child(_make_ink_label(story_txt, 13, Color(0.12, 0.14, 0.20)))
+	_rules_box.add_child(_make_ink_label(
+		_tr("Đã lưu vĩnh viễn vào Tủ Hồ Sơ Vật Chứng Lô C [%d / %d] (xem lại ở Main Menu)." % [tot, EvidenceCatalog.TOTAL_COUNT],
+			"Permanently filed into Block C Evidence Archive [%d / %d] (review anytime from Main Menu)." % [tot, EvidenceCatalog.TOTAL_COUNT]),
+		12, Color(0.18, 0.30, 0.20)
+	))
+	_set_open(true)
+
+
 func toggle_note() -> void:
 	if visible:
 		close_doc()
