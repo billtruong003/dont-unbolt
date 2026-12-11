@@ -67,10 +67,23 @@ const CLIP_DEFAULT_DB := {
 	&"blip_anomaly": -15.0,
 }
 
+const HORROR_BANK_KEYS: Array[StringName] = [
+	&"ambient_pipes", &"ambient_occult", &"ambient_wind", &"tension_drone",
+	&"scare_sub_01", &"scare_sub_02",
+	&"scare_shriek_01", &"scare_shriek_02", &"scare_shriek_03",
+	&"scare_crunch_01", &"scare_crunch_02",
+	&"drowned_hiss", &"puddle_bubble", &"puddle_splash", &"ghost_whisper",
+]
+
 var clips: Dictionary = {}
+var horror_bank: Dictionary = {}
+var real_wav_loaded_count: int = 0
+var last_pitch_played: float = 1.0
+var last_scare_mix: Dictionary = {}
 var world_audio_root: Node = null
 var _rng := RandomNumberGenerator.new()
 var _ambient_player: AudioStreamPlayer = null
+var _horror_amb_player: AudioStreamPlayer = null
 var _in_hallway: bool = false
 var _phone_ringing: bool = false
 var _phone_timer: float = 0.0
@@ -82,9 +95,15 @@ var _last_tea_cups: int = 1
 func _ready() -> void:
 	_rng.seed = 20261210
 	_ensure_hallway_bus()
+	_ensure_jumpscare_bus()
 	set_hallway_occlusion(false)
 	_build_all_clips()
 	_connect_events()
+	var gs := get_node_or_null("/root/GameState")
+	if gs != null:
+		set_master_volume(float(gs.user_master_vol))
+		if "user_scare_vol" in gs:
+			set_scare_volume(float(gs.user_scare_vol))
 
 
 func _process(delta: float) -> void:
@@ -93,6 +112,37 @@ func _process(delta: float) -> void:
 		if _phone_timer <= 0.0:
 			_phone_timer = 3.4
 			play_sfx(&"phone_ring")
+
+
+func _ensure_jumpscare_bus() -> void:
+	var idx := AudioServer.get_bus_index(&"Jumpscare")
+	if idx == -1:
+		AudioServer.add_bus()
+		idx = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(idx, "Jumpscare")
+		AudioServer.set_bus_send(idx, &"Master")
+		AudioServer.set_bus_volume_db(idx, 0.0)
+
+
+func set_scare_volume(linear: float) -> void:
+	_ensure_jumpscare_bus()
+	var idx := AudioServer.get_bus_index(&"Jumpscare")
+	if idx >= 0:
+		AudioServer.set_bus_volume_db(idx, linear_to_db(clampf(linear, 0.001, 1.25)))
+
+
+func get_scare_bus_db() -> float:
+	_ensure_jumpscare_bus()
+	var idx := AudioServer.get_bus_index(&"Jumpscare")
+	return AudioServer.get_bus_volume_db(idx) if idx >= 0 else 0.0
+
+
+func _get_stream(clip_id: StringName) -> AudioStream:
+	if clips.has(clip_id):
+		return clips[clip_id] as AudioStream
+	if horror_bank.has(clip_id):
+		return horror_bank[clip_id] as AudioStream
+	return null
 
 
 func _ensure_hallway_bus() -> void:
@@ -172,6 +222,26 @@ func start_shift_ambient() -> void:
 		_ambient_player.volume_db = CLIP_DEFAULT_DB[&"crt_hum"]
 		if not _ambient_player.playing:
 			_ambient_player.play()
+	if _horror_amb_player == null:
+		_horror_amb_player = AudioStreamPlayer.new()
+		_horror_amb_player.bus = &"Ambient"
+		add_child(_horror_amb_player)
+	_set_horror_ambient_bed(&"ambient_wind", -18.5)
+
+
+func _set_horror_ambient_bed(bed_id: StringName, vol_db: float) -> void:
+	if DisplayServer.get_name() == "headless" or _horror_amb_player == null:
+		return
+	var bed := horror_bank.get(bed_id) as AudioStreamWAV
+	if bed == null:
+		return
+	bed.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	bed.loop_begin = 0
+	bed.loop_end = maxi(1, int(bed.data.size() / 2) - 32)
+	if _horror_amb_player.stream != bed or not _horror_amb_player.playing:
+		_horror_amb_player.stream = bed
+		_horror_amb_player.volume_db = vol_db
+		_horror_amb_player.play()
 
 
 func stop_shift_ambient() -> void:
@@ -179,6 +249,8 @@ func stop_shift_ambient() -> void:
 	set_ambient_duck(false)
 	if _ambient_player != null and _ambient_player.playing:
 		_ambient_player.stop()
+	if _horror_amb_player != null and _horror_amb_player.playing:
+		_horror_amb_player.stop()
 
 
 func _connect_events() -> void:
@@ -233,10 +305,13 @@ func _connect_events() -> void:
 		if not is_on and dp_id == &"dp1":
 			play_sfx_3d(&"breaker_clunk", Vector3(-3.75, 1.30, -13.65), 3.0)
 		elif not is_on and dp_id == &"dp2":
-			play_sfx_3d(&"wooden_moktak", Vector3(5.20, 1.05, -7.85), 3.0)
+			play_sfx_3d(&"puddle_bubble", Vector3(5.20, 0.35, -7.85), 2.5)
+			_set_horror_ambient_bed(&"ambient_occult", -15.5)
+		elif is_on and dp_id == &"dp2":
+			_set_horror_ambient_bed(&"ambient_pipes" if _in_hallway else &"ambient_wind", -18.0)
 	)
-	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx(&"neg_coord_screech"))
-	eb.jumpscare_requested.connect(func(_e: StringName, _f: bool) -> void: play_sfx(&"jumpscare_burst"))
+	eb.negative_coord_triggered.connect(func(_ch: int) -> void: play_sfx_varied(&"neg_coord_screech", 0.0, 0.88, 1.12))
+	eb.jumpscare_requested.connect(func(ent: StringName, _f: bool) -> void: play_layered_jumpscare(ent))
 	eb.shift_ended.connect(func(eid: StringName, _s: Dictionary) -> void:
 		stop_shift_ambient()
 		if eid == &"dawn_6am":
@@ -245,27 +320,84 @@ func _connect_events() -> void:
 
 
 func play_sfx(clip_id: StringName, vol_db: float = 0.0) -> void:
+	play_sfx_varied(clip_id, vol_db, 1.0, 1.0)
+
+
+func play_sfx_varied(clip_id: StringName, vol_db: float = 0.0, pitch_min: float = 0.88, pitch_max: float = 1.12) -> float:
+	var chosen_pitch: float = 1.0 if absf(pitch_max - pitch_min) < 0.001 else _rng.randf_range(pitch_min, pitch_max)
+	last_pitch_played = chosen_pitch
 	if DisplayServer.get_name() == "headless":
-		return
-	var stream: AudioStream = clips.get(clip_id, null)
+		return chosen_pitch
+	var stream: AudioStream = _get_stream(clip_id)
 	if stream == null:
-		return
+		return chosen_pitch
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.bus = CLIP_BUS.get(clip_id, &"SFX")
-	p.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -8.0)) + vol_db
+	p.pitch_scale = chosen_pitch
+	p.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -10.0)) + vol_db
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+	return chosen_pitch
+
+
+func play_layered_jumpscare(style: StringName = &"mimic") -> Dictionary:
+	var subs: Array[StringName] = [&"scare_sub_01", &"scare_sub_02"]
+	var crunches: Array[StringName] = [&"scare_crunch_01", &"scare_crunch_02"]
+	var shrieks: Array[StringName] = [&"scare_shriek_01", &"scare_shriek_02", &"scare_shriek_03"]
+	var sub_id: StringName = subs[_rng.randi_range(0, subs.size() - 1)]
+	var crunch_id: StringName = crunches[_rng.randi_range(0, crunches.size() - 1)]
+	var shriek_id: StringName = shrieks[_rng.randi_range(0, shrieks.size() - 1)]
+	var sub_pitch := _rng.randf_range(0.86, 1.06)
+	var crunch_pitch := _rng.randf_range(0.85, 1.18)
+	var shriek_pitch := _rng.randf_range(0.80, 1.22)
+	var d1_ms := _rng.randi_range(10, 26)
+	var d2_ms := _rng.randi_range(24, 48)
+	last_scare_mix = {
+		"style": style,
+		"sub": sub_id,
+		"crunch": crunch_id,
+		"shriek": shriek_id,
+		"sub_pitch": sub_pitch,
+		"crunch_pitch": crunch_pitch,
+		"shriek_pitch": shriek_pitch,
+		"crunch_delay_ms": d1_ms,
+		"shriek_delay_ms": d2_ms,
+	}
+	if DisplayServer.get_name() == "headless":
+		return last_scare_mix
+	_spawn_bus_layer(sub_id, &"Jumpscare", -3.5, sub_pitch, 0.0)
+	_spawn_bus_layer(crunch_id, &"Jumpscare", -4.5, crunch_pitch, float(d1_ms) * 0.001)
+	_spawn_bus_layer(shriek_id, &"Jumpscare", -3.0, shriek_pitch, float(d2_ms) * 0.001)
+	return last_scare_mix
+
+
+func _spawn_bus_layer(cid: StringName, bus_name: StringName, db: float, pitch: float, delay_sec: float) -> void:
+	var stream := _get_stream(cid)
+	if stream == null or not is_inside_tree():
+		return
+	if delay_sec > 0.002:
+		await get_tree().create_timer(delay_sec).timeout
+		if not is_inside_tree():
+			return
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.bus = bus_name
+	p.volume_db = db
+	p.pitch_scale = pitch
 	add_child(p)
 	p.finished.connect(p.queue_free)
 	p.play()
 
 
-func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0) -> void:
+func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0, pitch_jitter: float = 0.06) -> void:
 	if DisplayServer.get_name() == "headless":
 		return
 	if world_audio_root == null or not is_instance_valid(world_audio_root) or not world_audio_root.is_inside_tree():
-		play_sfx(clip_id, vol_db)
+		play_sfx_varied(clip_id, vol_db, 1.0 - pitch_jitter, 1.0 + pitch_jitter)
 		return
-	var stream: AudioStream = clips.get(clip_id, null)
+	var stream: AudioStream = _get_stream(clip_id)
 	if stream == null:
 		return
 	var p3 := AudioStreamPlayer3D.new()
@@ -273,7 +405,8 @@ func play_sfx_3d(clip_id: StringName, world_pos: Vector3, vol_db: float = 0.0) -
 	p3.bus = HALLWAY_BUS
 	p3.unit_size = 4.0
 	p3.max_distance = 19.0
-	p3.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -8.0)) + vol_db
+	p3.pitch_scale = _rng.randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.001 else 1.0
+	p3.volume_db = float(CLIP_DEFAULT_DB.get(clip_id, -10.0)) + vol_db
 	world_audio_root.add_child(p3)
 	p3.global_position = world_pos
 	p3.finished.connect(p3.queue_free)
@@ -302,12 +435,57 @@ func export_all_wavs(res_dir: String) -> int:
 
 
 func _build_all_clips() -> void:
+	real_wav_loaded_count = 0
 	for cid in CLIP_BUS.keys():
-		var ogg_path := "res://assets/audio/%s.ogg" % str(cid)
-		if ResourceLoader.exists(ogg_path):
-			clips[cid] = load(ogg_path)
+		var wav_path := "res://assets/audio/%s.wav" % str(cid)
+		var loaded := _load_wav_from_disk(wav_path)
+		if loaded != null:
+			clips[cid] = loaded
+			real_wav_loaded_count += 1
 		else:
 			clips[cid] = _synth_clip(cid)
+	horror_bank.clear()
+	for hid in HORROR_BANK_KEYS:
+		var h_path := "res://assets/audio/%s.wav" % str(hid)
+		var h_wav := _load_wav_from_disk(h_path)
+		if h_wav != null:
+			horror_bank[hid] = h_wav
+			real_wav_loaded_count += 1
+
+
+func _load_wav_from_disk(res_path: String) -> AudioStreamWAV:
+	if not FileAccess.file_exists(res_path):
+		return null
+	var raw := FileAccess.get_file_as_bytes(res_path)
+	if raw.size() <= 44:
+		return null
+	if raw.slice(0, 4).get_string_from_ascii() != "RIFF":
+		return null
+	var pos: int = 12
+	var sr: int = SAMPLE_RATE
+	var chans: int = 1
+	var pcm := PackedByteArray()
+	while pos + 8 <= raw.size():
+		var chunk_id := raw.slice(pos, pos + 4).get_string_from_ascii()
+		var chunk_sz := raw.decode_u32(pos + 4)
+		pos += 8
+		if pos + chunk_sz > raw.size():
+			break
+		if chunk_id == "fmt " and chunk_sz >= 16:
+			chans = raw.decode_u16(pos + 2)
+			sr = raw.decode_u32(pos + 4)
+		elif chunk_id == "data":
+			pcm = raw.slice(pos, pos + chunk_sz)
+			break
+		pos += chunk_sz + (chunk_sz % 2)
+	if pcm.is_empty():
+		return null
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = sr
+	wav.stereo = (chans > 1)
+	wav.data = pcm
+	return wav
 
 
 func _synth_clip(cid: StringName) -> AudioStreamWAV:

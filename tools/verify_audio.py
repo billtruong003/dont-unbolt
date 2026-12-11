@@ -81,7 +81,10 @@ def main() -> int:
     for r in results:
         status = "OK" if r["ok"] else "FAIL"
         print(f"[{status}] {r['name']}: dur={r['dur']:.2f}s rms={r['rms_db']:.1f}dBFS peak={r['peak']:.3f} dc={r['dc']:.4f} clip={r['clipped_pct']:.2f}%")
-    out_img = os.path.join(os.path.dirname(os.path.abspath(sys.argv[1])), "audio_waveforms.png")
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    qa_dir = os.path.join(repo_root, "qa_artifacts")
+    os.makedirs(qa_dir, exist_ok=True)
+    out_img = os.path.join(qa_dir, "audio_waveforms.png")
     draw_waveforms(results, out_img)
     if all_ok and len(results) >= 14:
         print(f"AUDIO_ALL_PASS ({len(results)} clips)")
