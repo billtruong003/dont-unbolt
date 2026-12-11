@@ -28,6 +28,7 @@ var report_text: String = ""
 var _btn_page: Button = null
 var _page_badge: Label = null
 var _unlock_banner: Label = null
+var _credit_label: Label = null
 var _ending_stats: Dictionary = {}
 
 var _reveal_seq: int = 0
@@ -90,17 +91,16 @@ func _ready() -> void:
 	_btn_page.pressed.connect(func() -> void: flip_next_page())
 	_paper.add_child(_btn_page)
 
-	var credit_lbl := Label.new()
-	credit_lbl.name = "StudioCreditFooter"
-	credit_lbl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	credit_lbl.offset_left = -380.0
-	credit_lbl.offset_right = -24.0
-	credit_lbl.offset_top = -30.0
-	credit_lbl.offset_bottom = -8.0
-	credit_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	SketchUi.style_retro_label(credit_lbl, 11, Color(0.84, 0.80, 0.72, 0.72), 3)
-	credit_lbl.text = _t(&"GAME_TITLE") + "  ·  © Bill Studio (billthedevstudio)"
-	add_child(credit_lbl)
+	_credit_label = Label.new()
+	_credit_label.name = "StudioCreditFooter"
+	_credit_label.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_credit_label.offset_left = -380.0
+	_credit_label.offset_right = -24.0
+	_credit_label.offset_top = -30.0
+	_credit_label.offset_bottom = -8.0
+	_credit_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	SketchUi.style_retro_label(_credit_label, 11, Color(0.84, 0.80, 0.72, 0.72), 3)
+	add_child(_credit_label)
 
 	_btn_retry.pressed.connect(func() -> void:
 		get_tree().paused = false
@@ -123,15 +123,22 @@ func _ready() -> void:
 			stamp_slammed = false
 		)
 		eb.shift_ended.connect(func(eid: StringName, stats: Dictionary) -> void:
-			show_ending.call_deferred(eid, stats, false)
+			show_ending(eid, stats, false)
+		)
+		eb.door_decision_made.connect(func(opened: bool, was_real: bool, _npc_id: StringName) -> void:
+			if visible and last_ending_id == &"madman" and not opened and was_real:
+				_refresh_report(last_ending_id, _ending_stats)
+				if current_page == 3:
+					set_page(3, true)
 		)
 		if eb.has_signal("locale_changed"):
 			eb.locale_changed.connect(func(_l: StringName) -> void:
-				_refresh_button_labels()
-				if visible:
-					_refresh_report(last_ending_id, _ending_stats)
-					if current_page == 3:
-						set_page(3, true)
+				if not visible:
+					_refresh_button_labels()
+					return
+				var previous_page: int = current_page
+				show_ending(last_ending_id, _ending_stats)
+				set_page(previous_page, true)
 			)
 
 
@@ -166,6 +173,8 @@ func _apply_retro_paper_fonts() -> void:
 
 
 func _refresh_button_labels() -> void:
+	if _credit_label != null:
+		_credit_label.text = _t(&"GAME_TITLE") + "  ·  © Bill Studio (billthedevstudio)"
 	if _btn_retry != null:
 		_btn_retry.text = "> " + _t(&"ENDING_RETRY")
 	if _btn_menu != null:
