@@ -2,7 +2,7 @@
 
 --- 1. V4 WORLD AABB & GROUNDING ---
 V4GroundShell                  min=(-6.09, -0.12, -14.09) max=(6.09, 3.92, 2.09) size=(12.18, 4.04, 16.18)
-SafeRoom/SecurityDesk          min=(-1.06, 0.00, -0.99) max=(1.91, 1.19, 0.56) size=(2.97, 1.19, 1.55)
+SafeRoom/SecurityDesk          min=(-1.06, 0.00, -0.99) max=(1.91, 1.20, 0.56) size=(2.97, 1.20, 1.55)
 SafeRoom/CrtRig                min=(-0.27, 0.76, -0.99) max=(0.23, 1.30, -0.36) size=(0.50, 0.54, 0.63)
 SafeRoom/IronDoor              min=(-0.66, 0.00, -2.14) max=(0.66, 2.32, -1.86) size=(1.32, 2.32, 0.28)
 LobbyLeft/Couch                min=(-5.81, 0.00, -6.87) max=(-4.09, 0.85, -6.13) size=(1.72, 0.85, 0.74)
@@ -18,10 +18,9 @@ StairwellDP2/DefenseIncense    min=(5.09, 0.00, -8.51) max=(5.84, 1.67, -7.18) s
 Dioramas/V4CctvShell           min=(-12.09, -10.12, -4.09) max=(12.09, -6.88, 0.09) size=(24.18, 3.24, 4.18)
 
 --- 2. TEXTURE RESOLUTION / V4 PIXEL ATLAS DISTRIBUTION ---
-  STD_256x256            : 8 meshes
+  PSX_256x256            : 25 meshes
   STD_UNTEXTURED         : 15 meshes
   PSX_1024x1024          : 154 meshes
   PSX_32x32              : 5 meshes
-  PSX_256x256            : 17 meshes
   SHADER_CUSTOM          : 3 meshes
   NO_MAT                 : 2 meshes

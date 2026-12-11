@@ -116,9 +116,9 @@ func _initialize() -> void:
 	var m_rim := OmniLight3D.new()
 	m_rim.layers = 2
 	m_rim.light_cull_mask = 2
-	m_rim.light_color = Color(0.72, 0.92, 0.96)
-	m_rim.light_energy = 2.8
-	m_rim.omni_range = 4.5
+	m_rim.light_color = Color(0.58, 0.84, 0.92)
+	m_rim.light_energy = 1.05
+	m_rim.omni_range = 4.0
 	m_rim.position = Vector3(-1.95, 1.55, -8.65)
 	sv.add_child(m_rim)
 	mirror_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS

@@ -112,17 +112,6 @@ func _ready() -> void:
 	if sd != null:
 		sd.register_stage(vc, drowsy, blood)
 		sd.apply_psx_to_tree(sv)
-		var dr_node := sv.get_node_or_null(\"DrownedEntity\")
-		if dr_node != null:
-			var dr_stk: Array[Node] = [dr_node]
-			while not dr_stk.is_empty():
-				var cur_n: Node = dr_stk.pop_back()
-				if cur_n is MeshInstance3D:
-					var mi_d := cur_n as MeshInstance3D
-					for si in range(mi_d.mesh.get_surface_count() if mi_d.mesh != null else 0):
-						mi_d.set_surface_override_material(si, null)
-				for ch_n in cur_n.get_children():
-					dr_stk.append(ch_n)
 
 	var player := sv.get_node(\"Player\") as PlayerController
 	var seat := sv.get_node(\"SafeRoom/SecurityDesk/SeatAnchor\") as Node3D
@@ -302,8 +291,8 @@ func _wire_systems() -> void:
 		var dr_rim := OmniLight3D.new()
 		dr_rim.name = \"DrownedMirrorRim\"
 		dr_rim.light_cull_mask = 2
-		dr_rim.light_color = Color(0.68, 0.90, 0.96)
-		dr_rim.light_energy = 2.1
+		dr_rim.light_color = Color(0.58, 0.82, 0.92)
+		dr_rim.light_energy = 1.15
 		dr_rim.omni_range = 2.6
 		dr_rim.position = Vector3(0.0, 1.38, 0.52)
 		drowned.add_child(dr_rim)
@@ -941,11 +930,11 @@ light_energy = 1.75
 omni_range = 6.5
 
 [node name="DoorKnockLight" type="OmniLight3D" parent="SubViewportContainer/SubViewport/SafeRoom"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.34, -1.78)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.24, -1.48)
 visible = false
 light_color = Color(1, 0.48, 0.16, 1)
-light_energy = 1.8
-omni_range = 3.2
+light_energy = 1.15
+omni_range = 1.45
 
 [node name="Hallway" type="Node3D" parent="SubViewportContainer/SubViewport"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -4.0)
@@ -972,8 +961,8 @@ script = ExtResource("2_hlight")
 [node name="TubeLight1" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway/HallwayLighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, 0)
 light_color = Color(0.74, 0.9, 0.86, 1)
-light_energy = 1.55
-omni_range = 7.5
+light_energy = 1.75
+omni_range = 7.8
 
 [node name="TubeLight2" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Hallway/HallwayLighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.62, -4.0)
@@ -1061,14 +1050,14 @@ mesh = SubResource("SphereMesh_ember")
 [node name="Light1" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, -7.65, -1.65)
 light_color = Color(1, 0.88, 0.65, 1)
-light_energy = 2.35
+light_energy = 2.75
 omni_range = 9.5
 
 [node name="Light1Fill" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.0, -8.4, -3.3)
 light_color = Color(0.65, 0.76, 0.9, 1)
-light_energy = 0.95
-omni_range = 8.0
+light_energy = 1.55
+omni_range = 8.5
 
 [node name="Light3" type="OmniLight3D" parent="SubViewportContainer/SubViewport/Dioramas"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, -7.65, -1.75)

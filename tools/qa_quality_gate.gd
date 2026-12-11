@@ -148,12 +148,14 @@ func _check_cctv(radar: RadarController, crt_vp: SubViewport, door: DoorControll
 
 func _check_npcs(player: PlayerController, door: DoorController, social: SocialDeduction, peep_ov: Control) -> bool:
 	var ok := true
+	var npc_actor := door.get_node_or_null("NpcSpot/NpcActor") as NpcActor
+	if npc_actor != null:
+		npc_actor.hide_npc()
 	door.set_door_open(false)
 	player.set_mode(&"PEEPHOLE")
 	peep_ov.visible = false
 	await _wait_frames(18)
 	var empty_img := root.get_texture().get_image()
-	var npc_actor := door.get_node_or_null("NpcSpot/NpcActor") as NpcActor
 
 	for idx in range(social.npcs.size()):
 		var npc: NpcProfile = social.npcs[idx]
@@ -162,9 +164,10 @@ func _check_npcs(player: PlayerController, door: DoorController, social: SocialD
 		var box := _world_aabb(npc_actor) if npc_actor != null else AABB()
 		var shot := root.get_texture().get_image()
 		var vis_diff := _image_diff(empty_img, shot)
+		var white_ratio := _center_white_blowout_ratio(shot)
 		var facing_ok := npc_actor != null and npc_actor.has_method("is_facing_door") and bool(npc_actor.call("is_facing_door"))
-		print("NPC[%s]: height=%.2f min_y=%.2f vis_diff=%.4f facing_door=%s" % [
-			String(npc.npc_id), box.size.y, box.position.y, vis_diff, str(facing_ok)
+		print("NPC[%s]: height=%.2f min_y=%.2f vis_diff=%.4f white_blowout=%.4f facing_door=%s" % [
+			String(npc.npc_id), box.size.y, box.position.y, vis_diff, white_ratio, str(facing_ok)
 		])
 		if box.size.y < 1.35 or box.size.y > 2.15 or absf(box.position.y) > 0.12:
 			print("FAIL[NPC]: %s bad scale/grounding h=%.2f y=%.2f" % [String(npc.npc_id), box.size.y, box.position.y])
@@ -172,11 +175,32 @@ func _check_npcs(player: PlayerController, door: DoorController, social: SocialD
 		if vis_diff < 0.025:
 			print("FAIL[NPC]: %s barely visible in peephole (diff=%.4f)" % [String(npc.npc_id), vis_diff])
 			ok = false
+		if white_ratio > 0.08:
+			print("FAIL[NPC]: %s white blowout / untinted bw_c detected (white_ratio=%.4f > 0.08)" % [String(npc.npc_id), white_ratio])
+			ok = false
 		if not facing_ok:
 			print("FAIL[NPC]: %s not confirmed facing door" % String(npc.npc_id))
 			ok = false
 		door.reject_active_case()
 	return ok
+
+
+func _center_white_blowout_ratio(img: Image) -> float:
+	var w := img.get_width()
+	var h := img.get_height()
+	var x0 := int(float(w) * 0.36)
+	var x1 := int(float(w) * 0.64)
+	var y0 := int(float(h) * 0.20)
+	var y1 := int(float(h) * 0.88)
+	var total := 0
+	var blown := 0
+	for y in range(y0, y1, 3):
+		for x in range(x0, x1, 3):
+			var c := img.get_pixel(x, y)
+			if c.r > 0.86 and c.g > 0.86 and c.b > 0.86:
+				blown += 1
+			total += 1
+	return float(blown) / maxf(1.0, float(total))
 
 
 func _image_brightness_stats(img: Image) -> Dictionary:

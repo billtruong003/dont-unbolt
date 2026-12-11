@@ -5,6 +5,7 @@ func _initialize() -> void:
 	var dir := DirAccess.open("res://")
 	if dir != null:
 		dir.make_dir_recursive("qa_artifacts/raw_frames/p6_v4_audit")
+		dir.make_dir_recursive("qa_artifacts/raw_frames/v4_characters")
 
 	var gs := root.get_node("GameState")
 	gs.start_shift(&"standard", 777)
@@ -49,9 +50,9 @@ func _initialize() -> void:
 	drowned._face_target(Vector3(-2.35, 0.0, -9.35))
 	var m_rim := OmniLight3D.new()
 	m_rim.light_cull_mask = 2
-	m_rim.light_color = Color(0.72, 0.92, 0.96)
-	m_rim.light_energy = 2.8
-	m_rim.omni_range = 4.5
+	m_rim.light_color = Color(0.58, 0.84, 0.92)
+	m_rim.light_energy = 1.05
+	m_rim.omni_range = 4.0
 	m_rim.position = Vector3(-1.95, 1.55, -8.65)
 	sv.add_child(m_rim)
 	mirror_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -125,6 +126,20 @@ func _initialize() -> void:
 		peep_ov.visible = true
 		await _wait_frames(10)
 		_save("res://qa_artifacts/raw_frames/p6_v4_audit/%02d_v4_npc_%s.png" % [10 + k, String(npc.npc_id)])
+
+	# Capture ALL 7 V4 Rigged NPCs + MON_04 Twisted Mimic for complete character palette verification!
+	for all_i in range(social.npcs.size()):
+		var npc_full: NpcProfile = social.npcs[all_i]
+		door.present_case({"npc": npc_full, "is_real": true, "evidence_ok": true, "doppelganger": false, "rule_violated": false})
+		peep_ov.visible = true
+		await _wait_frames(10)
+		_save("res://qa_artifacts/raw_frames/v4_characters/%02d_%s.png" % [all_i + 1, String(npc_full.npc_id)])
+
+	var npc_actor := sv.get_node("SafeRoom/IronDoor/NpcSpot/NpcActor") as NpcActor
+	npc_actor.show_npc("res://assets/models_v4/monsters_rigged/MON_04_MimicTwisted_Rigged.glb", &"01_Idle_Uncanny", 1)
+	peep_ov.visible = true
+	await _wait_frames(10)
+	_save("res://qa_artifacts/raw_frames/v4_characters/08_mon04_mimic_twisted.png")
 
 	print("AUDIT_CAPTURE_ALL_DONE")
 	gs.shift_active = false

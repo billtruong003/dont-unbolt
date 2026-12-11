@@ -390,6 +390,9 @@ func _spawn_rigged(entity_id: StringName, anim_name: StringName, light_col: Colo
 		return null
 	var inst := packed.instantiate() as Node3D
 	_stage_pivot.add_child(inst)
+	var sd := get_node_or_null("/root/ShaderDirector")
+	if sd != null:
+		sd.apply_psx_to_tree(inst)
 	_force_layer_one(inst)
 	_play_stage_anim(anim_name)
 	return inst

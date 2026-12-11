@@ -69,10 +69,10 @@ void light() {
 	float wrapped = clamp((dot(NORMAL, LIGHT) + 0.16) / 1.16, 0.0, 1.0);
 	float stepped = floor(wrapped * 8.0 + 0.5) / 8.0;
 	float shade = mix(wrapped, stepped, light_quantize);
-	// Softly compress extreme close-range flashlight blowout
-	float atten = ATTENUATION / (1.0 + 0.25 * ATTENUATION);
-	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * shade * atten * 0.92;
+	// Smoothly compress close-range multi-light hotspot gain to prevent ACES white blowout on faces/clothes
+	float atten = ATTENUATION / (1.0 + 0.82 * ATTENUATION);
+	DIFFUSE_LIGHT += ALBEDO * LIGHT_COLOR * shade * atten * 0.88;
 	vec3 h_vec = normalize(LIGHT + VIEW);
-	float spec = pow(max(dot(NORMAL, h_vec), 0.0), 18.0) * raw_ndotl * 0.08;
+	float spec = pow(max(dot(NORMAL, h_vec), 0.0), 20.0) * raw_ndotl * 0.04;
 	SPECULAR_LIGHT += LIGHT_COLOR * spec * atten;
 }
