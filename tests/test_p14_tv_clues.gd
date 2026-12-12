@@ -22,7 +22,7 @@ func _initialize() -> void:
 		var npc: NpcProfile = residents[3] if channel <= 2 else (residents[1] if channel == 3 else residents[0])
 		var data := {"npc": npc, "is_real": true, "verification_stage": ShiftConfig.VerificationStage.CRT}
 		var fake: Dictionary = data.duplicate()
-		fake.merge({"is_real": false, "mimic_type": &"ch2_phantom", "fast_knock": true}, true)
+		fake.merge({"is_real": false, "mimic_type": &"ch2_phantom" if channel == 2 else &"wrong_evidence", "fast_knock": true}, true)
 		t.assert_eq(door.get_visitor_appearance(data), door.get_visitor_appearance(fake), "Peephole visuals match on channel %d" % channel)
 		door.present_case(data)
 		radar.set_channel(channel)

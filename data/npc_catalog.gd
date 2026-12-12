@@ -9,9 +9,20 @@ static func get_cctv_clue(channel: int, case_data: Dictionary) -> StringName:
 	var profile := case_data.get("npc") as NpcProfile
 	if profile == null or (channel != 2 and channel != profile.cam_channel):
 		return &""
-	var has_mismatch: bool = not bool(case_data.get("is_real", false))
-	var clues: Array[StringName] = CCTV_ODD if has_mismatch else CCTV_CLEAR
+	var clues: Array[StringName] = CCTV_ODD if _feed_shows_anomaly(channel, profile, case_data) else CCTV_CLEAR
 	return clues[clampi(channel, 1, 4) - 1]
+
+
+static func _feed_shows_anomaly(channel: int, profile: NpcProfile, case_data: Dictionary) -> bool:
+	if bool(case_data.get("is_real", false)):
+		return false
+	match StringName(case_data.get("mimic_type", &"")):
+		&"ch2_phantom":
+			return channel == 2
+		&"wrong_evidence":
+			return channel == profile.cam_channel
+		_:
+			return false
 
 
 static func get_all_npcs() -> Array[NpcProfile]:
