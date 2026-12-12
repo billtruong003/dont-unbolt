@@ -50,7 +50,7 @@ func _run() -> void:
 		_assert(es.page1_text.length() > 40 and es.page2_text.length() > 40, "Both Page 1 & Page 2 populated for %s" % String(expected_code))
 		if expected_code == &"1C":
 			_assert(not es.page1_text.contains("cứu sống cư dân"), "Ending 1C wording fixed (no 'cứu sống cư dân')")
-			_assert(es.page1_text.contains("nhận lời khai cư dân thật"), "Ending 1C uses accurate wording")
+			_assert(es.page1_text.contains("Lời khai cư dân") and es.page1_text.contains("chữ ký"), "Ending 1C includes resident testimony and the signed order")
 		es.flip_next_page()
 		_assert(es.current_page == 2 and es.stamp_slammed, "Flipping to Page 2 slams Red Stamp for %s" % String(expected_code))
 		_assert(gs.unlocked_endings.has(expected_code), "GameState recorded ending %s" % String(expected_code))

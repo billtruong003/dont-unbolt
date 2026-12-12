@@ -13,6 +13,7 @@ var _cached_rules: Array[NightRule] = []
 var _last_complain: float = 0.0
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
+var _scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -31,6 +32,15 @@ func _ready() -> void:
 			b.flat = true
 	if _paper != null:
 		_paper.draw.connect(_draw_torn_notebook_page)
+	var pages: Node = _rules_box.get_parent()
+	var page_index: int = _rules_box.get_index()
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	pages.add_child(_scroll)
+	pages.move_child(_scroll, page_index)
+	_rules_box.reparent(_scroll)
+	_rules_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_close_btn.pressed.connect(close_doc)
 	_flip_btn.pressed.connect(_flip_page)
 
@@ -89,7 +99,9 @@ func set_rules(rules: Array[NightRule]) -> void:
 
 func _clear_box() -> void:
 	for c in _rules_box.get_children():
+		_rules_box.remove_child(c)
 		c.queue_free()
+	_scroll.scroll_vertical = 0
 
 
 func _make_ink_label(txt: String, sz: int, col: Color) -> Label:
@@ -108,9 +120,10 @@ func _rebuild_rules_view() -> void:
 	if _title_lbl != null:
 		_title_lbl.text = _tr("GHI CHÚ CA TRỰC ĐÊM — LÔ C (13/11/1998)", "NIGHT WATCH RULES — BLOCK C (NOV 13, 1998)")
 	if _flip_btn != null:
-		_flip_btn.text = _tr("[Q] Lật Sổ Biên Bản & Nhật Ký Hầm B1", "[Q] Flip to Logbook & Basement B1 Diary")
+		_flip_btn.visible = true
+		_flip_btn.text = _tr("[Q] Mở sổ trực", "[Q] Open logbook")
 	if _close_btn != null:
-		_close_btn.text = _tr("[E / Chuột Phải] Hạ Giấy Xuống", "[E / R-Click] Put Note Down")
+		_close_btn.text = _tr("[E / Chuột phải] Hạ giấy xuống", "[E / R-click] Put note down")
 	_clear_box()
 	var loc := get_node_or_null("/root/Loc")
 	for idx in range(_cached_rules.size()):
@@ -143,14 +156,14 @@ func open_discipline_sheet(complain_val: float) -> void:
 	var step_amt: float = float(gs.get_diff_param("complain_strike", 34.0)) if (gs != null and gs.has_method("get_diff_param")) else 34.0
 	var max_strikes := ShiftConfig.strikes_to_fire(step_amt)
 	var strikes := clampi(int(floorf(complain_val / maxf(step_amt, 1.0))), 0, max_strikes)
-	var clean := complain_val < 1.0
 	var loc_n := get_node_or_null("/root/Loc")
 	if _title_lbl != null:
-		_title_lbl.text = _tr("SỔ BIÊN BẢN & NHẬT KÝ HẦM B1", "DISCIPLINE LOG & BASEMENT B1 DIARY")
+		_title_lbl.text = _tr("SỔ TRỰC LÔ C", "BLOCK C SHIFT LOGBOOK")
 	if _flip_btn != null:
-		_flip_btn.text = _tr("[Q] Xem Cẩm Nang Trực Đêm (4 Bước)", "[Q] Flip to Shift Manual (How to Play)")
+		_flip_btn.visible = true
+		_flip_btn.text = _tr("[Q] Mở cẩm nang", "[Q] Open shift manual")
 	if _close_btn != null:
-		_close_btn.text = _tr("[E / Chuột Phải] Đóng Sổ Trực", "[E / R-Click] Close Logbook")
+		_close_btn.text = _tr("[E / Chuột phải] Đóng sổ trực", "[E / R-click] Close logbook")
 	_clear_box()
 
 	var level := clampi(int(roundf(complain_val)), 0, 100)
@@ -161,7 +174,7 @@ func open_discipline_sheet(complain_val: float) -> void:
 	_rules_box.add_child(_make_ink_label(meter, 12, Color(0.72, 0.07, 0.07) if level > 0 else Color(0.15, 0.27, 0.19)))
 
 	var div_lbl := _make_ink_label(
-		_tr("── GHI CHÉP & MANH MỐI VỤ NGẬP HẦM B1 (13/11/1997) ──", "── BASEMENT B1 FLOOD DIARY & CLUES (NOV 13, 1997) ──"),
+		_tr("GHI CHÉP VỀ VỤ NGẬP HẦM B1 · 13/11/1997", "B1 FLOOD NOTES · NOV 13, 1997"),
 		12,
 		Color(0.36, 0.22, 0.16)
 	)
@@ -179,16 +192,14 @@ func open_discipline_sheet(complain_val: float) -> void:
 	var heard: Array[Dictionary] = VisualVoiceBox.testimony_log
 	if heard.is_empty():
 		_rules_box.add_child(_make_ink_label(str(loc.t(&"LOGBOOK_TESTIMONY_EMPTY")) if loc != null else "", 12, Color(0.35, 0.35, 0.38)))
-	for i in range(maxi(0, heard.size() - 6), heard.size()):
-		var entry_text: String = "%s: %s" % [str(heard[i]["speaker"]), str(heard[i]["text"])]
-		if entry_text.length() > 110:
-			entry_text = entry_text.substr(0, 107) + "..."
+	for entry: Dictionary in heard:
+		var entry_text: String = "%s · %s" % [str(entry["speaker"]), str(entry["text"])]
 		_rules_box.add_child(_make_ink_label(entry_text, 12, Color(0.15, 0.16, 0.22)))
 
 	_set_open(true)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		var msg := _tr("Sổ trực đang sạch (%d mảnh bí mật hầm B1 đã ghi nhận)." % lore_list.size(), "Logbook is clean (%d Basement B1 clues recorded)." % lore_list.size()) if clean else _tr("Đã bị gạch %d/%d dấu đỏ cảnh cáo rồi!" % [strikes, max_strikes], "Marked with %d/%d red warning strikes!" % [strikes, max_strikes])
+		var msg := _tr("Chưa có ai ghi phản ánh.", "No complaints logged yet.") if level == 0 else _tr("Sổ ghi %d/%d lần cảnh cáo." % [strikes, max_strikes], "The log shows %d/%d warnings." % [strikes, max_strikes])
 		eb.voice_requested.emit(_tr("Bảo Vệ", "Guard"), msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 
 
@@ -251,12 +262,12 @@ func open_evidence_item(ev: Dictionary) -> void:
 		_close_btn.text = _tr("[E / Chuột Phải] Cất Vào Hồ Sơ", "[E / R-Click] File Into Archive")
 	_clear_box()
 	var title_txt := str(ev.get("title_en" if is_en else "title_vi", ""))
-	var story_txt := str(ev.get("story_en" if is_en else "story_vi", ""))
+	var story_txt := EvidenceCatalog.format_layers(ev, is_en)
 	_rules_box.add_child(_make_ink_label("• " + title_txt, 15, Color(0.68, 0.08, 0.08)))
 	_rules_box.add_child(_make_ink_label(story_txt, 13, Color(0.12, 0.14, 0.20)))
 	_rules_box.add_child(_make_ink_label(
-		_tr("Đã lưu vĩnh viễn vào Tủ Hồ Sơ Vật Chứng Lô C [%d / %d] (xem lại ở Main Menu)." % [tot, EvidenceCatalog.TOTAL_COUNT],
-			"Permanently filed into Block C Evidence Archive [%d / %d] (review anytime from Main Menu)." % [tot, EvidenceCatalog.TOTAL_COUNT]),
+		_tr("Đã lưu vào hồ sơ vật chứng Lô C [%d / %d]. Mở hồ sơ từ menu chính để xem lại." % [tot, EvidenceCatalog.TOTAL_COUNT],
+			"Filed in the Block C evidence archive [%d / %d]. You can reopen it from the main menu." % [tot, EvidenceCatalog.TOTAL_COUNT]),
 		12, Color(0.18, 0.30, 0.20)
 	))
 	_set_open(true)
