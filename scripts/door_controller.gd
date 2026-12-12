@@ -91,6 +91,11 @@ func _pin_visitor_claim_at_peephole() -> void:
 	if npc == null:
 		return
 	active_case["peephole_checked"] = true
+	if _face_light != null:
+		_face_light.visible = true
+	if _npc_actor != null and (not _npc_actor.visible or _npc_actor.get_child_count() == 0):
+		var visual: Dictionary = get_visitor_appearance(active_case)
+		_npc_actor.show_npc(npc.model_path, visual["animation"], visual["layer"])
 	var loc := get_node_or_null("/root/Loc")
 	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
 	var dlg := str(active_case.get("dialogue_override", _fallback_dialogue(npc, is_en)))

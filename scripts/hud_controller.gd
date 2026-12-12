@@ -203,7 +203,7 @@ func _input(event: InputEvent) -> void:
 		if w3d != null and not cold_open_active:
 			w3d.set_peek_held(pressed)
 			if wristwatch != null:
-				wristwatch.set_peek_held(pressed)
+				wristwatch.set_peek_held(false)
 				wristwatch.visible = false
 		elif wristwatch != null and not cold_open_active:
 			wristwatch.set_peek_held(pressed)

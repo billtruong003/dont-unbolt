@@ -9,8 +9,8 @@ uniform float color_depth : hint_range(4.0, 256.0) = 36.0;
 uniform float dither_strength : hint_range(0.0, 2.0) = 0.30;
 uniform float grain_strength : hint_range(0.0, 0.25) = 0.014;
 uniform float vignette_strength : hint_range(0.0, 1.0) = 0.34;
-uniform float bloom_strength : hint_range(0.0, 1.0) = 0.22;
-uniform float halation_strength : hint_range(0.0, 1.0) = 0.28;
+uniform float bloom_strength : hint_range(0.0, 1.0) = 0.08;
+uniform float halation_strength : hint_range(0.0, 1.0) = 0.0;
 uniform float scanline_strength : hint_range(0.0, 0.25) = 0.055;
 uniform float pixel_grid_scale : hint_range(1.0, 4.0) = 2.0;
 uniform float gamma_val : hint_range(0.7, 1.5) = 1.0;
@@ -46,8 +46,8 @@ void fragment() {
 		vec3 graded = vec3(r, col.g, b);
 
 		if (bloom_strength > 0.001) {
-			vec2 off = px_step * 2.5;
-			vec2 wide_off = px_step * 6.0;
+			vec2 off = px_step * 1.5;
+			vec2 wide_off = px_step * 3.0;
 			vec3 glow = extract_bright(graded) * 0.28;
 			glow += extract_bright(texture(TEXTURE, UV + vec2(off.x, 0.0)).rgb) * 0.18;
 			glow += extract_bright(texture(TEXTURE, UV - vec2(off.x, 0.0)).rgb) * 0.18;

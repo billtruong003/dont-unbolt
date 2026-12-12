@@ -44,18 +44,7 @@ void vertex() {
 }
 
 vec4 sample_density(vec2 uv, vec2 uv_derivatives) {
-	if (texels_per_meter <= 0.0) {
-		return texture(albedo_tex, uv);
-	}
-	vec2 world_derivatives = max(vec2(length(dFdx(v_world_position)), length(dFdy(v_world_position))), vec2(0.0001));
-	vec2 native_density = uv_derivatives / world_derivatives;
-	float density_lod = log2(max(1.0, max(native_density.x, native_density.y) / texels_per_meter));
-	float distance_lod = log2(max(1.0, max(uv_derivatives.x, uv_derivatives.y)));
-	vec4 filtered = textureLod(albedo_tex, uv, max(density_lod, distance_lod));
-	if (alpha_scissor_threshold > 0.0) {
-		filtered.a = texture(albedo_tex, uv).a;
-	}
-	return filtered;
+	return texture(albedo_tex, uv);
 }
 
 void fragment() {
