@@ -435,6 +435,7 @@ func end_shift(ending_id: StringName, extra: Dictionary = {}) -> void:
 		"fear": fear,
 		"neg_coord_hits": neg_coord_hits,
 		"muddy_log_found": muddy_log_found,
+		"has_basement_report": run_evidence.has(&"EV_12"),
 		"lore_count": unlocked_lore.size(),
 		"door_report": _door_report,
 		"missed_residents": missed_residents,

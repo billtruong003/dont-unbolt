@@ -274,6 +274,7 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 	_refresh_report(ending_id, stats)
 	var neg_hits := int(stats.get("neg_coord_hits", 0))
 	var has_muddy_log := bool(stats.get("muddy_log_found", false))
+	var has_report := bool(stats.get("has_basement_report", false))
 	secret_stinger_active = (ending_id == &"dawn_6am" and neg_hits >= 2)
 	true_ending_active = (ending_id == &"dawn_6am" and has_muddy_log and not secret_stinger_active)
 	insanity_ending_active = (ending_id == &"insane")
@@ -293,13 +294,13 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		&"dawn_6am":
 			_bg.color = Color(0.14, 0.10, 0.04, 0.14)
 			if true_ending_active:
-				_osd.text = _t(&"ENDING_1C_OSD")
-				_org.text = _t(&"ENDING_1C_ORG")
-				_title.text = _t(&"ENDING_1C_TITLE")
-				_caption.text = _t(&"ENDING_1C_CAPTION")
-				_stamp.text = _t(&"ENDING_1C_STAMP")
-				page1_text = _t(&"ENDING_1C_STORY")
-				page2_text = _t(&"ENDING_1C_AFTERMATH")
+				_osd.text = _t(_c1(&"ENDING_1C_OSD", has_report))
+				_org.text = _t(_c1(&"ENDING_1C_ORG", has_report))
+				_title.text = _t(_c1(&"ENDING_1C_TITLE", has_report))
+				_caption.text = _t(_c1(&"ENDING_1C_CAPTION", has_report))
+				_stamp.text = _t(_c1(&"ENDING_1C_STAMP", has_report))
+				page1_text = _t(_c1(&"ENDING_1C_STORY", has_report))
+				page2_text = _t(_c1(&"ENDING_1C_AFTERMATH", has_report))
 			elif secret_stinger_active:
 				_osd.text = _t(&"ENDING_1B_OSD")
 				_org.text = _t(&"ENDING_1B_ORG")
@@ -372,6 +373,10 @@ func show_ending(ending_id: StringName, stats: Dictionary, immediate_card: bool 
 		var tw := create_tween()
 		tw.tween_property(_paper, "modulate:a", 1.0, 0.45)
 		set_page(1, false)
+
+
+func _c1(key: StringName, full_account: bool) -> StringName:
+	return key if full_account else StringName(String(key) + "_PARTIAL")
 
 
 func _t(key: StringName) -> String:

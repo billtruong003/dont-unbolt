@@ -30,7 +30,7 @@ func _run() -> void:
 	var cases: Array[Dictionary] = [
 		{"id": &"dawn_6am", "stats": {"complain": 10.0, "neg_coord_hits": 0, "muddy_log_found": false}, "code": &"1A"},
 		{"id": &"dawn_6am", "stats": {"complain": 15.0, "neg_coord_hits": 3, "muddy_log_found": false}, "code": &"1B"},
-		{"id": &"dawn_6am", "stats": {"complain": 5.0, "neg_coord_hits": 0, "muddy_log_found": true}, "code": &"1C"},
+		{"id": &"dawn_6am", "stats": {"complain": 5.0, "neg_coord_hits": 0, "muddy_log_found": true, "has_basement_report": true}, "code": &"1C"},
 		{"id": &"madman", "stats": {"complain": 100.0}, "code": &"2"},
 		{"id": &"caught", "stats": {"entity": &"mimic"}, "code": &"3"},
 		{"id": &"insane", "stats": {"fear": 100.0}, "code": &"4"},
