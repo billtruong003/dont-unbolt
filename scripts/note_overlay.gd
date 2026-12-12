@@ -208,9 +208,10 @@ func open_manual_page(standalone_menu: bool = false) -> void:
 			Color(0.11, 0.14, 0.22),
 		],
 		[
-			"2. SƠ ĐỒ 4 KÊNH & BẢN ĐỒ CHỮ T: CH-1 Cổng Chính (xe/áo mưa) · CH-2 Hành Lang (soi bóng ma sau lưng khách) · CH-3 Sảnh Trái (Bình Nước & Nhà Xe) · CH-4 Cầu Thang Phải (Miếu Thờ).",
-			"2. 4 CAMERAS & T-HALLWAY: CH-1 Front Gate (bikes/raincoats) · CH-2 Corridor (phantom shadows) · CH-3 West Lobby (Water Cooler & Garage) · CH-4 East Stairs (Shrine).",
+			"",
+			"",
 			Color(0.14, 0.22, 0.18),
+			&"MANUAL_CAMERA_MAP",
 		],
 		[
 			"3. HỘP 2 ĐÈN BÁO & VŨNG NƯỚC ĐEN: Đèn Trái đỏ (Tủ Điện DP1) -> cầm Đèn Pin [F] rẽ TRÁI xuống Nhà Xe kéo cầu dao. Đèn Phải vàng/đỏ (Bát Hương DP2) -> rẽ PHẢI qua Cầu Thang thắp nhang. Nếu thấy vũng nước đen trồi tay: rọi thẳng Đèn Pin [F] vào nước để ép lặn xuống!",
@@ -223,8 +224,12 @@ func open_manual_page(standalone_menu: bool = false) -> void:
 			Color(0.16, 0.16, 0.24),
 		],
 	]
+	var loc_m := get_node_or_null("/root/Loc")
 	for s in sections:
-		_rules_box.add_child(_make_ink_label(_tr(str(s[0]), str(s[1])), 12, s[2] as Color))
+		var text: String = _tr(str(s[0]), str(s[1]))
+		if s.size() > 3 and loc_m != null:
+			text = str(loc_m.t(s[3] as StringName))
+		_rules_box.add_child(_make_ink_label(text, 12, s[2] as Color))
 	_set_open(true)
 
 
