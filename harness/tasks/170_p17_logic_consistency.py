@@ -146,6 +146,8 @@ TASKS = [
           "scripts/note_overlay.gd",
           "data/shift_config.gd",
           "data/loc_data.gd",
+          "data/loc_story_data.gd",
+          "autoload/GameState.gd",
           "tests/test_p13_door_consequences.gd",
       ],
       work="Moi cu dan co dong cam on khop phan thuong that (nhang/cau chi/ca phe/ly tra). Mo ta do kho va so lan khieu nai trong menu/so truc duoc sinh tu config (ngung sa thai that, he so doc so tay 0.2x/0.5x, su co kep) va co test doi chieu; hien thi muc khieu nai nhu thanh do thay vi 'lan'.",
