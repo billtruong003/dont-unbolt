@@ -415,6 +415,14 @@ const STRINGS := {
 		&"vi": "CH-4 [MIẾU CẦU THANG]",
 		&"en": "CH-4 [STAIR SHRINE]",
 	},
+	&"LOGBOOK_TESTIMONY": {
+		&"vi": "── LỜI KHAI GẦN ĐÂY ──",
+		&"en": "── RECENT TESTIMONY ──",
+	},
+	&"LOGBOOK_TESTIMONY_EMPTY": {
+		&"vi": "Chưa ai khai gì trong ca này.",
+		&"en": "Nobody has said anything yet this shift.",
+	},
 	&"MANUAL_CAMERA_MAP": {
 		&"vi": "2. BỐN KÊNH CAMERA: CH-1 Nhà xe (xe, đồ giao) · CH-2 Hành lang (bóng sau lưng khách) · CH-3 Sân phơi (bình nước, giá phơi) · CH-4 Miếu cầu thang (nhang, bàn thờ).",
 		&"en": "2. FOUR CAMERAS: CH-1 Garage (bikes, deliveries) · CH-2 Hallway (the shadow behind a visitor) · CH-3 Drying yard (flask, rack) · CH-4 Stair shrine (incense, altar).",

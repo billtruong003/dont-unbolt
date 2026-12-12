@@ -184,6 +184,16 @@ func open_discipline_sheet(complain_val: float) -> void:
 		var l_col := Color(0.62, 0.08, 0.08) if lid == &"LORE_MUDDY_LOG" else Color(0.15, 0.16, 0.22)
 		_rules_box.add_child(_make_ink_label(l_str, 12, l_col))
 
+	_rules_box.add_child(_make_ink_label(str(loc.t(&"LOGBOOK_TESTIMONY")) if loc != null else "", 12, Color(0.36, 0.22, 0.16)))
+	var heard: Array[Dictionary] = VisualVoiceBox.testimony_log
+	if heard.is_empty():
+		_rules_box.add_child(_make_ink_label(str(loc.t(&"LOGBOOK_TESTIMONY_EMPTY")) if loc != null else "", 12, Color(0.35, 0.35, 0.38)))
+	for i in range(maxi(0, heard.size() - 6), heard.size()):
+		var entry_text: String = "%s: %s" % [str(heard[i]["speaker"]), str(heard[i]["text"])]
+		if entry_text.length() > 110:
+			entry_text = entry_text.substr(0, 107) + "..."
+		_rules_box.add_child(_make_ink_label(entry_text, 12, Color(0.15, 0.16, 0.22)))
+
 	_set_open(true)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:

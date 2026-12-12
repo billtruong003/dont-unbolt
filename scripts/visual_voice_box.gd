@@ -5,6 +5,9 @@ const P0_CRITICAL: int = 0
 const P1_STORY: int = 1
 const P2_THOUGHT: int = 2
 const CHAR_INTERVAL: float = 0.029
+const TESTIMONY_LOG_MAX: int = 12
+
+static var testimony_log: Array[Dictionary] = []
 
 var current_speaker: String = ""
 var current_full_text: String = ""
@@ -35,6 +38,9 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 6)
 	_build_ui()
 	visible = false
+	var eb_s := get_node_or_null("/root/EventBus")
+	if eb_s != null and eb_s.has_signal("shift_started"):
+		eb_s.shift_started.connect(func(_m: StringName, _seed: int) -> void: testimony_log.clear())
 
 
 func _build_ui() -> void:
@@ -126,15 +132,51 @@ func enqueue_voice(speaker: String, text: String, priority: int = P2_THOUGHT, bl
 		"blip": resolved_blip,
 		"hold": maxf(4.2, hold_sec * 1.45),
 	}
+	if priority == P0_CRITICAL and _is_testimony(speaker):
+		_record_testimony(speaker, text)
 
 	if not _voice_panel.visible or current_priority == 99 or priority < current_priority or (priority == P0_CRITICAL):
 		if priority == P0_CRITICAL:
-			_queue.clear()
+			_keep_only_testimony_in_queue()
+			_requeue_interrupted_testimony(text)
 		_start_item(item)
 	elif priority <= P1_STORY:
 		_queue.append(item)
 	else:
 		_start_item(item)
+
+
+func _is_testimony(speaker: String) -> bool:
+	var s := speaker.strip_edges().to_lower()
+	return not (s.is_empty() or s == "bảo vệ" or s == "guard")
+
+
+func _record_testimony(speaker: String, text: String) -> void:
+	testimony_log.append({"speaker": speaker, "text": text})
+	while testimony_log.size() > TESTIMONY_LOG_MAX:
+		testimony_log.pop_front()
+
+
+func _keep_only_testimony_in_queue() -> void:
+	var kept: Array[Dictionary] = []
+	for queued: Dictionary in _queue:
+		if _is_testimony(str(queued["speaker"])):
+			kept.append(queued)
+	_queue = kept
+
+
+func _requeue_interrupted_testimony(incoming_text: String) -> void:
+	if not _voice_panel.visible or current_priority != P0_CRITICAL:
+		return
+	if not _is_testimony(current_speaker) or current_full_text == incoming_text:
+		return
+	_queue.push_front({
+		"speaker": current_speaker,
+		"text": current_full_text,
+		"priority": P0_CRITICAL,
+		"blip": _current_blip,
+		"hold": maxf(_hold_timer, 4.2),
+	})
 
 
 func advance_or_skip() -> bool:
