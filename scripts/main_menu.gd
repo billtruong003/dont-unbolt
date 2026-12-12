@@ -12,7 +12,7 @@ extends Control
 @onready var _menu_light: OmniLight3D = get_node_or_null("MenuStage/SubViewport/MenuHallLight")
 @onready var _menu_cam: Camera3D = get_node_or_null("MenuStage/SubViewport/MenuCam")
 
-const STUDIO_NAME := "Bill Studio"
+const STUDIO_NAME := "Bill The Dev Studio"
 const STUDIO_URL := "https://billthedevstudio.com"
 const STUDIO_HANDLE := "billthedevstudio"
 
@@ -153,6 +153,7 @@ func open_credits(open_flag: bool) -> void:
 			_credits_overlay.visible = false
 		return
 	if _credits_overlay != null:
+		remove_child(_credits_overlay)
 		_credits_overlay.queue_free()
 	_build_credits_overlay()
 	_credits_overlay.visible = true
@@ -280,11 +281,28 @@ func _build_credits_overlay() -> void:
 	vb.add_child(h)
 
 	var body := Label.new()
+	body.name = "CreditsBody"
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	body.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	SketchUi.style_retro_label(body, 14, Color(0.92, 0.89, 0.80, 0.96), 2)
-	body.text = _t(&"MENU_CREDITS_BODY") % [STUDIO_HANDLE, STUDIO_URL, STUDIO_HANDLE]
+	body.text = _t(&"MENU_CREDITS_BODY") % [STUDIO_NAME, STUDIO_NAME]
 	vb.add_child(body)
+
+	var attribution := ScrollContainer.new()
+	attribution.name = "Attribution"
+	attribution.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	attribution.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	attribution.hide()
+	vb.add_child(attribution)
+	var license_text := Label.new()
+	license_text.name = "LicenseText"
+	license_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	license_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	SketchUi.style_retro_label(license_text, 12, Color(0.92, 0.89, 0.80, 0.96), 2)
+	license_text.text = _t(&"MENU_ATTRIBUTION_BODY") + Engine.get_license_text()
+	attribution.add_child(license_text)
 
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -292,6 +310,7 @@ func _build_credits_overlay() -> void:
 	vb.add_child(row)
 
 	var link_btn := Button.new()
+	link_btn.name = "StudioLink"
 	link_btn.text = _t(&"MENU_STUDIO_SITE")
 	SketchUi.style_text_button(link_btn, 15)
 	link_btn.pressed.connect(func() -> void:
@@ -299,6 +318,19 @@ func _build_credits_overlay() -> void:
 			OS.shell_open(STUDIO_URL)
 	)
 	row.add_child(link_btn)
+
+	var attribution_btn := Button.new()
+	attribution_btn.name = "AttributionButton"
+	attribution_btn.text = _t(&"MENU_ATTRIBUTION")
+	SketchUi.style_text_button(attribution_btn, 15)
+	attribution_btn.pressed.connect(func() -> void:
+		var show_attribution := not attribution.visible
+		attribution.visible = show_attribution
+		body.visible = not show_attribution
+		link_btn.visible = not show_attribution
+		attribution_btn.text = _t(&"MENU_ATTRIBUTION_BACK" if show_attribution else &"MENU_ATTRIBUTION")
+	)
+	row.add_child(attribution_btn)
 
 	var close_btn := Button.new()
 	close_btn.text = _t(&"MENU_CLOSE")

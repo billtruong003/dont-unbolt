@@ -33,9 +33,9 @@ func _run() -> void:
 	await process_frame
 	var title_txt: String = (mm.get_node("%TitleLabel") as Label).text
 	_assert(title_txt == "ĐỪNG MỞ CỬA CHO CHÚNG", "MainMenu displays new VI title: " + title_txt)
-	_assert(mm.STUDIO_NAME == "Bill Studio" and mm.STUDIO_HANDLE == "billthedevstudio", "Bill Studio branding constants set")
+	_assert(mm.STUDIO_NAME == "Bill The Dev Studio" and mm.STUDIO_URL == "https://billthedevstudio.com", "Current studio branding constants set")
 	mm.open_credits(true)
-	_assert(mm.credits_open and mm.get_node_or_null("CreditsOverlay") != null, "Credits overlay opens with Bill Studio")
+	_assert(mm.credits_open and mm.get_node_or_null("CreditsOverlay") != null, "Credits overlay opens with current branding")
 	mm.open_credits(false)
 	_assert(not mm.credits_open, "Credits overlay closes cleanly")
 
