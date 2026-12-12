@@ -50,6 +50,8 @@ var drowned_strikes: int = 0
 var scare_decks: Dictionary = {}
 var inspect_time_scale: float = 1.0
 var ftue_safety_lock: bool = false
+var ftue_clock_hold: bool = false
+const FTUE_HOLD_HOURS: float = 0.995
 var shown_hints: Dictionary = {}
 var collected_evidence: Array[StringName] = []
 var run_evidence: Array[StringName] = []
@@ -197,6 +199,7 @@ func start_shift(mode: StringName = &"standard", p_seed: int = 0) -> void:
 	drowned_strikes = 0
 	inspect_time_scale = 1.0
 	ftue_safety_lock = false
+	ftue_clock_hold = false
 	shown_hints.clear()
 	run_evidence.clear()
 
@@ -295,12 +298,17 @@ func advance_time(delta: float) -> void:
 			end_shift(&"dawn_6am")
 			return
 		var seconds_per_hour: float = get_seconds_per_hour()
-		var seconds_to_boundary: float = (float(hour + 1) - in_game_hours) * seconds_per_hour
+		var hold_active: bool = ftue_clock_hold and shift_mode == &"standard" and hour < 1
+		var target_hours: float = FTUE_HOLD_HOURS if hold_active else float(hour + 1)
+		var seconds_to_boundary: float = maxf(0.0, (target_hours - in_game_hours) * seconds_per_hour)
 		var consumed: float = minf(remaining, seconds_to_boundary)
 		var reached_hour: bool = remaining + 0.000001 >= seconds_to_boundary
-		in_game_hours = float(hour + 1) if reached_hour else in_game_hours + consumed / seconds_per_hour
+		in_game_hours = target_hours if reached_hour else in_game_hours + consumed / seconds_per_hour
 		elapsed_real_sec += consumed
 		remaining -= consumed
+		if hold_active and reached_hour:
+			remaining = 0.0
+			break
 		var decay_rate: float = config.wake_decay_4am_per_min if hour >= 4 else config.wake_decay_per_min
 		wake_loss += decay_rate * consumed / 60.0
 		if int(in_game_hours) != current_hour:

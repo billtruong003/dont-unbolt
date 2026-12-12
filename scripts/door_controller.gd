@@ -81,6 +81,11 @@ func get_knock_timeout_sec() -> float:
 	return KNOCK_TIMEOUT_SEC
 
 
+func _fallback_dialogue(npc: NpcProfile, is_en: bool) -> String:
+	var pool: PackedStringArray = npc.get_dialogues_localized(is_en)
+	return pool[0] if pool.size() > 0 else npc.dialogue
+
+
 func _pin_visitor_claim_at_peephole() -> void:
 	var npc := active_case.get("npc") as NpcProfile
 	if npc == null:
@@ -88,7 +93,7 @@ func _pin_visitor_claim_at_peephole() -> void:
 	active_case["peephole_checked"] = true
 	var loc := get_node_or_null("/root/Loc")
 	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
-	var dlg := str(active_case.get("dialogue_override", npc.dialogue))
+	var dlg := str(active_case.get("dialogue_override", _fallback_dialogue(npc, is_en)))
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.voice_requested.emit(npc.get_name_localized(is_en), dlg, VisualVoiceBox.P0_CRITICAL, &"", 18.0)
@@ -134,9 +139,9 @@ func present_case(case_data: Dictionary) -> void:
 		var visual: Dictionary = get_visitor_appearance(case_data)
 		if _npc_actor != null:
 			_npc_actor.show_npc(npc.model_path, visual["animation"], visual["layer"])
-		var dlg := str(case_data.get("dialogue_override", npc.dialogue))
 		var loc := get_node_or_null("/root/Loc")
 		var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
+		var dlg := str(case_data.get("dialogue_override", _fallback_dialogue(npc, is_en)))
 		var sp_name := npc.get_name_localized(is_en)
 		var eb := get_node_or_null("/root/EventBus")
 		if eb != null:

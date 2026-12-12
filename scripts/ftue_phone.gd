@@ -47,6 +47,7 @@ func start_ftue() -> void:
 	var gs_s := get_node_or_null("/root/GameState")
 	if gs_s != null and "ftue_safety_lock" in gs_s:
 		gs_s.ftue_safety_lock = true
+		gs_s.ftue_clock_hold = true
 	if _door != null:
 		_door.ftue_protect_visitor = true
 	var eb := get_node_or_null("/root/EventBus")
@@ -95,6 +96,7 @@ func skip_ftue(tc: TeaCigaretteController = null, desk: DiegeticDesk = null) -> 
 	if gs != null:
 		if "ftue_safety_lock" in gs:
 			gs.ftue_safety_lock = false
+			gs.ftue_clock_hold = false
 		if float(gs.in_game_hours) < 0.92:
 			gs.in_game_hours = 0.92
 	step = Step.DEAD_LINE
@@ -154,6 +156,7 @@ func finish_ftue() -> void:
 	var gs_f := get_node_or_null("/root/GameState")
 	if gs_f != null and "ftue_safety_lock" in gs_f:
 		gs_f.ftue_safety_lock = false
+		gs_f.ftue_clock_hold = false
 	step = Step.DEAD_LINE
 	completed = true
 	var eb := get_node_or_null("/root/EventBus")
