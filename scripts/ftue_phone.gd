@@ -12,6 +12,17 @@ var _social: SocialDeduction = null
 var _dm: DefenseManager = null
 var _ring_elapsed: float = 0.0
 var _verify: VerifyPhone = null
+var _last_binding_hint: String = ""
+var _hint_has_skip: bool = false
+
+
+func _ready() -> void:
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if devices != null:
+		devices.device_changed.connect(func(_using_pad: bool) -> void: _refresh_binding_hint())
+	var bus := get_node_or_null("/root/EventBus")
+	if bus != null:
+		bus.locale_changed.connect(func(_language: StringName) -> void: _refresh_binding_hint())
 
 
 func bind_refs(radar: RadarController, door: DoorController, social: SocialDeduction, dm: DefenseManager) -> void:
@@ -53,9 +64,10 @@ func start_ftue() -> void:
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(true)
+		_last_binding_hint = _t(&"FTUE_RING")
 		eb.subtitle_requested.emit(
 			_t(&"PHONE_DESK"),
-			_t(&"FTUE_RING"),
+			_last_binding_hint,
 			5.5
 		)
 
@@ -65,14 +77,14 @@ func answer_phone() -> void:
 		return
 	step = Step.STEP_TUNE_CH1
 	var gs := get_node_or_null("/root/GameState")
-	var has_played := gs != null and int(gs.shifts_played) >= 1
-	var skip: String = _t(&"FTUE_SKIP") if has_played else ""
+	_hint_has_skip = gs != null and int(gs.shifts_played) >= 1
+	_last_binding_hint = _handover_hint()
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.phone_ring_changed.emit(false)
 		eb.subtitle_requested.emit(
 			_t(&"FTUE_TUAN"),
-			_t(&"FTUE_HANDOVER") + skip,
+			_last_binding_hint,
 			7.5
 		)
 	if _radar != null and _radar.active_channel == 1 and _radar.clarity >= 0.85:
@@ -169,6 +181,31 @@ func finish_ftue() -> void:
 		)
 
 
+func _handover_hint() -> String:
+	return _t(&"FTUE_HANDOVER") + (_t(&"FTUE_SKIP") if _hint_has_skip else "")
+
+
+func _refresh_binding_hint() -> void:
+	if step not in [Step.RINGING, Step.STEP_TUNE_CH1]:
+		return
+	if _last_binding_hint.is_empty():
+		return
+	var old_text := _last_binding_hint
+	_last_binding_hint = _t(&"FTUE_RING") if step == Step.RINGING else _handover_hint()
+	var hud := get_node_or_null("../../FxOverlay/HUD") as HudController
+	if hud == null or hud.voice_box == null:
+		return
+	var box := hud.voice_box
+	if box.current_full_text == old_text:
+		box.current_full_text = _last_binding_hint
+		box._text_label.text = "[center]%s[/center]" % box._format_bbcode(box.current_speaker, _last_binding_hint)
+		box._text_label.visible_characters = box._visible_chars if box.is_typing else -1
+	for entry: Dictionary in box._queue:
+		if entry["text"] == old_text:
+			entry["text"] = _last_binding_hint
+
+
 func _t(key: StringName) -> String:
 	var loc := get_node_or_null("/root/Loc")
-	return str(loc.t(key)) if loc != null else String(key)
+	var text: String = str(loc.t(key)) if loc != null else String(key)
+	return KeycapPromptUi.resolve_bindings(text, self)

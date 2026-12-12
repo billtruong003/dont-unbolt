@@ -1,6 +1,8 @@
 class_name NoteOverlay
 extends Control
 
+const FLIP_ACTION: StringName = &"notebook_flip"
+
 var current_doc_kind: StringName = &"rules"
 
 @onready var _paper: Control = %Paper
@@ -14,6 +16,8 @@ var _last_complain: float = 0.0
 var _boil_tick: float = 0.0
 var _boil_frame: int = 0
 var _scroll: ScrollContainer
+var _standalone_manual: bool = false
+var _manual_rows: Dictionary[StringName, Label] = {}
 
 
 func _ready() -> void:
@@ -43,6 +47,18 @@ func _ready() -> void:
 	_rules_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_close_btn.pressed.connect(close_doc)
 	_flip_btn.pressed.connect(_flip_page)
+	if not InputMap.has_action(FLIP_ACTION):
+		InputMap.add_action(FLIP_ACTION)
+		var key := InputEventKey.new()
+		key.physical_keycode = KEY_Q
+		InputMap.action_add_event(FLIP_ACTION, key)
+		var pad := InputEventJoypadButton.new()
+		pad.device = -1
+		pad.button_index = JOY_BUTTON_RIGHT_SHOULDER
+		InputMap.action_add_event(FLIP_ACTION, pad)
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if devices != null:
+		devices.device_changed.connect(func(_using_gamepad: bool) -> void: _refresh_input_labels())
 
 
 func _tr(vi_s: String, en_s: String) -> String:
@@ -64,26 +80,19 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if not visible:
 		return
-	if PlayerController.is_back_input(event):
+	var close_interact: bool = (event is InputEventKey or event is InputEventJoypadButton) and event.is_action_pressed(&"interact", false, true)
+	if PlayerController.is_back_input(event) or close_interact or (current_doc_kind == &"manual" and event.is_action_pressed(&"manual_open")):
 		close_doc()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo:
-		var kc := (event as InputEventKey).physical_keycode
-		if kc == KEY_E:
-			close_doc()
-			get_viewport().set_input_as_handled()
-		elif kc == KEY_H and current_doc_kind == &"manual":
-			close_doc()
-			get_viewport().set_input_as_handled()
-		elif kc == KEY_Q:
-			_flip_page()
-			get_viewport().set_input_as_handled()
+	elif _flip_btn.visible and event.is_action_pressed(FLIP_ACTION):
+		_flip_page()
+		get_viewport().set_input_as_handled()
 
 
 func _flip_page() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	_last_complain = float(gs.complain) if gs != null else _last_complain
-	if current_doc_kind == &"rules":
+	if current_doc_kind in [&"rules", &"evidence"]:
 		open_discipline_sheet(_last_complain)
 	elif current_doc_kind == &"logbook":
 		open_manual_page()
@@ -98,6 +107,7 @@ func set_rules(rules: Array[NightRule]) -> void:
 
 
 func _clear_box() -> void:
+	_manual_rows.clear()
 	for c in _rules_box.get_children():
 		_rules_box.remove_child(c)
 		c.queue_free()
@@ -116,15 +126,50 @@ func _make_ink_label(txt: String, sz: int, col: Color) -> Label:
 	return lbl
 
 
+func _refresh_input_labels() -> void:
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	var pad: bool = devices != null and devices.is_gamepad
+	_flip_btn.visible = not (current_doc_kind == &"manual" and _standalone_manual)
+	var flip_label: String
+	var close_label: String
+	match current_doc_kind:
+		&"logbook":
+			flip_label = _tr("Mở cẩm nang", "Open shift manual")
+			close_label = _tr("Đóng sổ trực", "Close logbook")
+		&"manual":
+			flip_label = _tr("Xem lại tờ nội quy", "Back to night rules")
+			close_label = _tr("Đóng cẩm nang", "Close manual")
+		&"evidence":
+			flip_label = _tr("Xem nhật ký hầm B1", "View Basement B1 diary")
+			close_label = _tr("Cất vào hồ sơ", "File into archive")
+		_:
+			flip_label = _tr("Mở sổ trực", "Open logbook")
+			close_label = _tr("Hạ giấy xuống", "Put note down")
+	var close_actions := "[{ui_cancel} / {interact}] " if pad else _tr("[{interact} / Chuột phải] ", "[{interact} / R-click] ")
+	if current_doc_kind == &"manual":
+		if _standalone_manual:
+			close_actions = "[{ui_cancel}] " if pad else _tr("[{ui_cancel} / Chuột phải] ", "[{ui_cancel} / R-click] ")
+		else:
+			close_actions = "[{manual_open} / {ui_cancel}] " if pad else _tr("[{manual_open} / {interact} / Chuột phải] ", "[{manual_open} / {interact} / R-click] ")
+	_flip_btn.text = KeycapPromptUi.resolve_bindings("[{notebook_flip}] " + flip_label, self)
+	_close_btn.text = KeycapPromptUi.resolve_bindings(close_actions + close_label, self)
+
+	var loc := get_node_or_null("/root/Loc")
+	var gs := get_node_or_null("/root/GameState")
+	var difficulty: StringName = gs.difficulty if gs != null else &"normal"
+	var read_pct := int(roundf(float(ShiftConfig.NOTE_READING_TIME_SCALE.get(difficulty, 0.20)) * 100.0))
+	for key: StringName in _manual_rows:
+		var text: String = str(loc.t(key)) if loc != null else String(key)
+		if key == &"MANUAL_READING":
+			text = text % read_pct
+		_manual_rows[key].text = KeycapPromptUi.resolve_bindings(text, self)
+
+
 func _rebuild_rules_view() -> void:
 	if _title_lbl != null:
 		_title_lbl.text = _tr("GHI CHÚ CA TRỰC ĐÊM — LÔ C (13/11/1998)", "NIGHT WATCH RULES — BLOCK C (NOV 13, 1998)")
-	if _flip_btn != null:
-		_flip_btn.visible = true
-		_flip_btn.text = _tr("[Q] Mở sổ trực", "[Q] Open logbook")
-	if _close_btn != null:
-		_close_btn.text = _tr("[E / Chuột phải] Hạ giấy xuống", "[E / R-click] Put note down")
 	_clear_box()
+	_refresh_input_labels()
 	var loc := get_node_or_null("/root/Loc")
 	for idx in range(_cached_rules.size()):
 		var r := _cached_rules[idx]
@@ -159,12 +204,8 @@ func open_discipline_sheet(complain_val: float) -> void:
 	var loc_n := get_node_or_null("/root/Loc")
 	if _title_lbl != null:
 		_title_lbl.text = _tr("SỔ TRỰC LÔ C", "BLOCK C SHIFT LOGBOOK")
-	if _flip_btn != null:
-		_flip_btn.visible = true
-		_flip_btn.text = _tr("[Q] Mở cẩm nang", "[Q] Open shift manual")
-	if _close_btn != null:
-		_close_btn.text = _tr("[E / Chuột phải] Đóng sổ trực", "[E / R-click] Close logbook")
 	_clear_box()
+	_refresh_input_labels()
 
 	var level := clampi(int(roundf(complain_val)), 0, 100)
 	var explain_txt: String = str(loc_n.t(&"LOGBOOK_COMPLAINT_LEVEL")) % [level, max_strikes] if loc_n != null else ""
@@ -205,45 +246,20 @@ func open_discipline_sheet(complain_val: float) -> void:
 
 func open_manual_page(standalone_menu: bool = false) -> void:
 	current_doc_kind = &"manual"
-	if _title_lbl != null:
-		_title_lbl.text = _tr("CẨM NANG BÀN GIAO CA ĐÊM — LÔ C (4 BƯỚC SỐNG SÓT)", "BLOCK C NIGHT SHIFT MANUAL — 4 SURVIVAL STEPS")
-	if _flip_btn != null:
-		_flip_btn.visible = not standalone_menu
-		_flip_btn.text = _tr("[Q] Xem Lại Tờ Quy Tắc Đêm", "[Q] Flip to Night Rules")
-	if _close_btn != null:
-		_close_btn.text = _tr("[ESC / Chuột Phải] Đóng Cẩm Nang", "[ESC / R-Click] Close Manual") if standalone_menu else _tr("[H / E / Chuột Phải] Hạ Giấy Xuống", "[H / E / R-Click] Put Manual Down")
+	_standalone_manual = standalone_menu
+	_title_lbl.text = _tr("CẨM NANG BÀN GIAO CA ĐÊM — LÔ C", "BLOCK C NIGHT SHIFT MANUAL")
 	_clear_box()
-	var gs_m := get_node_or_null("/root/GameState")
-	var read_pct := int(roundf(float(ShiftConfig.NOTE_READING_TIME_SCALE.get(gs_m.difficulty if gs_m != null else &"normal", 0.20)) * 100.0))
-	var sections: Array[Array] = [
-		[
-			"1. XÉT DUYỆT GÕ CỬA (NHANH & CHUẨN): Có tiếng gõ -> Bấm [E] vào CRT ([1..4] chuyển kênh, Lăn chuột/A-D vặn nét, né sóng đỏ < 1.5s) + coi Giấy Quy Tắc -> Ra Lỗ Cửa bấm [E] Mở Chốt (dân thật) hoặc [R] Từ Chối (giả dạng).",
-			"1. DOOR VERIFICATION: On knock -> Aim at CRT [E] ([1..4] switch cam, Scroll/A-D tune clear, pass red static < 1.5s) + check Night Rules -> Inspect Peephole -> [E] Unbolt (real) or [R] Turn Away (mimic).",
-			Color(0.11, 0.14, 0.22),
-		],
-		[
-			"",
-			"",
-			Color(0.14, 0.22, 0.18),
-			&"MANUAL_CAMERA_MAP",
-		],
-		[
-			"3. HỘP 2 ĐÈN BÁO & VŨNG NƯỚC ĐEN: Đèn Trái đỏ (Tủ Điện DP1) -> cầm Đèn Pin [F] rẽ TRÁI xuống Nhà Xe kéo cầu dao. Đèn Phải vàng/đỏ (Bát Hương DP2) -> rẽ PHẢI qua Cầu Thang thắp nhang. Nếu thấy vũng nước đen trồi tay: rọi thẳng Đèn Pin [F] vào nước để ép lặn xuống!",
-			"3. 2 ALARM LEDS & BLACK PUDDLE: Left Red LED (Breaker DP1) -> take Flashlight [F], turn LEFT to Garage. Right Amber/Red LED (Incense DP2) -> turn RIGHT to Stairs. If black puddle arms rise: shine Flashlight [F] directly on the puddle to submerge them!",
-			Color(0.64, 0.08, 0.08),
-		],
-		[
-			"4. CHỐNG NGỦ GỤC & ĐỌC CHI TIẾT: Mắt sụp mí -> Uống Trà Đá / hút Thuốc Lá trên bàn (hết trà thì xách Phích Rạng Đông ra Bình Nước sảnh trái giữ [E]). Đang mở Cẩm Nang [H] thời gian DỪNG HẲN; đọc Giấy/Nhật Ký thời gian CHẬM còn %d%% — cứ thong thả đọc kỹ!" % read_pct,
-			"4. STAYING AWAKE & READING: Heavy eyelids -> Drink Iced Tea or smoke on desk (empty? carry Thermos to West Lobby Water Cooler, hold [E]). Reading this Manual [H] PAUSES time; reading Notes/Diary slows time to %d%%!" % read_pct,
-			Color(0.16, 0.16, 0.24),
-		],
-	]
-	var loc_m := get_node_or_null("/root/Loc")
-	for s in sections:
-		var text: String = _tr(str(s[0]), str(s[1]))
-		if s.size() > 3 and loc_m != null:
-			text = str(loc_m.t(s[3] as StringName))
-		_rules_box.add_child(_make_ink_label(text, 12, s[2] as Color))
+	var sections := {
+		&"MANUAL_VERIFY": Color(0.11, 0.14, 0.22),
+		&"MANUAL_CAMERA_MAP": Color(0.14, 0.22, 0.18),
+		&"MANUAL_DEFENSE": Color(0.64, 0.08, 0.08),
+		&"MANUAL_READING": Color(0.16, 0.16, 0.24),
+	}
+	for key: StringName in sections:
+		var row := _make_ink_label("", 12, sections[key])
+		_manual_rows[key] = row
+		_rules_box.add_child(row)
+	_refresh_input_labels()
 	_set_open(true)
 
 
@@ -255,12 +271,8 @@ func open_evidence_item(ev: Dictionary) -> void:
 	var tot: int = gs.collected_evidence.size() if (gs != null and "collected_evidence" in gs) else 1
 	if _title_lbl != null:
 		_title_lbl.text = _tr("THU THẬP VẬT CHỨNG HIỆN TRƯỜNG [%s]" % str(ev.get("id", "")), "FIELD EVIDENCE COLLECTED [%s]" % str(ev.get("id", "")))
-	if _flip_btn != null:
-		_flip_btn.visible = true
-		_flip_btn.text = _tr("[Q] Xem Sổ Nhật Ký Hầm B1", "[Q] View Basement B1 Diary")
-	if _close_btn != null:
-		_close_btn.text = _tr("[E / Chuột Phải] Cất Vào Hồ Sơ", "[E / R-Click] File Into Archive")
 	_clear_box()
+	_refresh_input_labels()
 	var title_txt := str(ev.get("title_en" if is_en else "title_vi", ""))
 	var story_txt := EvidenceCatalog.format_layers(ev, is_en)
 	_rules_box.add_child(_make_ink_label("• " + title_txt, 15, Color(0.68, 0.08, 0.08)))

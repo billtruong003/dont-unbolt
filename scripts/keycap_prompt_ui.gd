@@ -5,6 +5,12 @@ const KeyboardActions := {
 	"E": &"interact", "R": &"reject_visitor", "F": &"flashlight", "TAB": &"watch_view",
 	"ESC": &"ui_cancel", "H": &"manual_open", "SPACE": &"stand_toggle",
 }
+const INPUT_FALLBACKS := {
+	&"interact": "E", &"reject_visitor": "R", &"flashlight": "F", &"manual_open": "H",
+	&"ui_cancel": "Esc", &"notebook_flip": "Q", &"tune_left": "A", &"tune_right": "D",
+}
+static var _input_fields := RegEx.create_from_string(r"\{([a-z_]+)\}")
+
 const Xbox := {
 	JOY_BUTTON_A: "A", JOY_BUTTON_B: "B", JOY_BUTTON_X: "X", JOY_BUTTON_Y: "Y",
 	JOY_BUTTON_LEFT_STICK: "LS", JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
@@ -64,16 +70,50 @@ func _rebuild() -> void:
 
 func label_for(action: StringName, fallback: String) -> String:
 	var devices := get_node_or_null("/root/InputDeviceManager")
-	var use_pad: bool = devices != null and devices.is_gamepad
-	var pad_name: String = Input.get_joy_name(devices.gamepad_id).to_lower() if use_pad and devices.gamepad_id >= 0 else ""
+	var using_pad: bool = devices != null and devices.is_gamepad
+	return _binding_label(action, fallback, using_pad, int(devices.gamepad_id) if using_pad else -1)
+
+
+static func resolve_bindings(text: String, context: Node) -> String:
+	var devices := context.get_node_or_null("/root/InputDeviceManager")
+	var using_pad: bool = devices != null and devices.is_gamepad
+	var joy_id: int = devices.gamepad_id if using_pad else -1
+	var result: String = text
+	for field: RegExMatch in _input_fields.search_all(text):
+		var action := StringName(field.get_string(1))
+		if action == &"camera_channels":
+			var keys: PackedStringArray = []
+			for channel: int in range(1, 5):
+				keys.append(_binding_label(StringName("channel_%d" % channel), str(channel), false, -1))
+			var channels: String = "/".join(keys)
+			if keys == PackedStringArray(["1", "2", "3", "4"]):
+				channels = "1–4"
+			if using_pad:
+				channels = _binding_label(&"channel_next", "RB", true, joy_id)
+			result = result.replace(field.get_string(), channels)
+		elif INPUT_FALLBACKS.has(action) or InputMap.has_action(action):
+			result = result.replace(field.get_string(), _binding_label(action, str(INPUT_FALLBACKS.get(action, action)), using_pad, joy_id))
+	return result
+
+
+static func _binding_label(action: StringName, fallback: String, using_pad: bool, joy_id: int) -> String:
+	if not using_pad:
+		if action == &"tune_left":
+			action = &"move_left"
+		elif action == &"tune_right":
+			action = &"move_right"
+	if not InputMap.has_action(action):
+		return fallback
+	var pad_name: String = Input.get_joy_name(joy_id).to_lower() if using_pad and joy_id >= 0 else ""
 	var family: Dictionary = PlayStation if "dual" in pad_name or "playstation" in pad_name else Xbox
 	for binding: InputEvent in InputMap.action_get_events(action):
-		if use_pad and binding is InputEventJoypadButton:
+		if using_pad and binding is InputEventJoypadButton:
 			return str(family.get((binding as InputEventJoypadButton).button_index, fallback))
-		if not use_pad and binding is InputEventKey:
-			var physical: Key = (binding as InputEventKey).physical_keycode
-			if physical != 0:
-				return OS.get_keycode_string(physical).to_upper()
+		if not using_pad and binding is InputEventKey:
+			var key := binding as InputEventKey
+			var code: Key = key.physical_keycode if key.physical_keycode != KEY_NONE else key.keycode
+			if code != KEY_NONE:
+				return OS.get_keycode_string(code).to_upper()
 	return fallback
 
 

@@ -113,6 +113,9 @@ func _ready() -> void:
 		get_tree().paused = false
 		get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
 	)
+	var devices := get_node_or_null("/root/InputDeviceManager")
+	if devices != null:
+		devices.device_changed.connect(_refresh_death_hint)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
 		eb.shift_started.connect(func(_m: StringName, _s: int) -> void:
@@ -162,6 +165,8 @@ func _apply_retro_paper_fonts() -> void:
 	var empty := StyleBoxEmpty.new()
 	for btn: Button in [_btn_retry, _btn_menu]:
 		if btn != null:
+			# Shape the localized button text only after installing the paper font.
+			btn.text = ""
 			btn.flat = true
 			for st: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 				btn.add_theme_stylebox_override(st, empty)
@@ -174,7 +179,7 @@ func _apply_retro_paper_fonts() -> void:
 
 func _refresh_button_labels() -> void:
 	if _credit_label != null:
-		_credit_label.text = _t(&"GAME_TITLE") + "  ·  © Bill Studio (billthedevstudio)"
+		_credit_label.text = _t(&"GAME_TITLE") + "  ·  © " + MainMenu.STUDIO_NAME
 	if _btn_retry != null:
 		_btn_retry.text = "> " + _t(&"ENDING_RETRY")
 	if _btn_menu != null:
@@ -414,11 +419,22 @@ func _get_entity_report(eid: StringName) -> String:
 		&"shrine_keeper":
 			return _t(&"ENDING_ENTITY_SHRINE")
 		&"drowned":
-			return _t(&"ENDING_ENTITY_DROWNED")
+			return KeycapPromptUi.resolve_bindings(_t(&"ENDING_ENTITY_DROWNED"), self)
 		&"glitch":
 			return _t(&"ENDING_ENTITY_GLITCH")
 		_:
 			return _t(&"ENDING_ENTITY_MIMIC")
+
+
+func _refresh_death_hint(_using_gamepad: bool) -> void:
+	if not visible or last_ending_id != &"caught":
+		return
+	var entity: StringName = _ending_stats.get("entity", &"mimic")
+	page1_text = _t(&"ENDING_3_STORY") + _get_entity_report(entity)
+	if current_page == 1:
+		_full_body_text = page1_text
+		_body.text = page1_text
+		_body.visible_characters = _typed_chars if _typing_active else -1
 
 
 func _draw_vhs_overlay() -> void:
