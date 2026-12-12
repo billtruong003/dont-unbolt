@@ -2801,6 +2801,8 @@
   "T-P17-07": {
    "attempts": 0,
    "base": "51d9ab6ebe68d56753abf9637c09eb8a92a1c073",
+   "commit": "999fee8c57912b3742c4b1dad557402179b7d00a",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2813,8 +2815,14 @@
      "at": "2026-12-12T07:21:54",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-12T07:21:56",
+     "commit": "999fee8c57912b3742c4b1dad557402179b7d00a",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-12T07:21:56",
    "last_check": {
     "at": "2026-12-12T07:21:54",
     "dir": "harness/logs/T-P17-07/1",
@@ -2825,7 +2833,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-12T07:17:14",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P2-01": {
    "attempts": 0,
