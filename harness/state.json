@@ -2912,6 +2912,8 @@
   "T-P18-02": {
    "attempts": 0,
    "base": "2fe13d94d1dddce1496aab80ccf847eae78e63a2",
+   "commit": "592ad2f51a0ed19aa4c2b45c7f5eec6100a57f37",
+   "debt": [],
    "extra_attempts": 0,
    "green_before": [],
    "history": [
@@ -2924,8 +2926,14 @@
      "at": "2026-12-12T08:00:21",
      "event": "post",
      "overall": "green"
+    },
+    {
+     "at": "2026-12-12T08:00:23",
+     "commit": "592ad2f51a0ed19aa4c2b45c7f5eec6100a57f37",
+     "event": "integrate"
     }
    ],
+   "integrated_at": "2026-12-12T08:00:23",
    "last_check": {
     "at": "2026-12-12T08:00:21",
     "dir": "harness/logs/T-P18-02/1",
@@ -2936,7 +2944,7 @@
    },
    "posts": 1,
    "started_at": "2026-12-12T07:58:06",
-   "status": "green"
+   "status": "integrated"
   },
   "T-P2-01": {
    "attempts": 0,
