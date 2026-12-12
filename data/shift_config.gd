@@ -6,6 +6,25 @@ const STANDARD_DURATION_SEC: float = 1440.0
 
 enum VerificationStage { HANDOVER, CRT, PHONE, SUBTLE, CLIMAX }
 
+const FIRE_AT_COMPLAINT: float = 100.0
+const NOTE_READING_TIME_SCALE := {&"easy": 0.20, &"normal": 0.20, &"hard": 0.50}
+
+
+static func strikes_to_fire(complain_strike: float) -> int:
+	return ceili(FIRE_AT_COMPLAINT / maxf(complain_strike, 1.0))
+
+
+static func format_difficulty(profile: Dictionary, fmt: String) -> String:
+	if profile.is_empty():
+		return ""
+	return fmt % [
+		str(snappedf(float(profile["wake_mult"]), 0.01)),
+		int(profile["rule_count"]),
+		str(snappedf(float(profile["dp_life_mult"]), 0.01)),
+		int(profile["max_events"]),
+		strikes_to_fire(float(profile["complain_strike"])),
+	]
+
 
 static func verification_stage_at(hour: float) -> VerificationStage:
 	return clampi(floori(hour), VerificationStage.HANDOVER, VerificationStage.CLIMAX) as VerificationStage

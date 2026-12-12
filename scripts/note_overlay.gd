@@ -141,8 +141,10 @@ func open_discipline_sheet(complain_val: float) -> void:
 	_last_complain = complain_val
 	var gs := get_node_or_null("/root/GameState")
 	var step_amt: float = float(gs.get_diff_param("complain_strike", 34.0)) if (gs != null and gs.has_method("get_diff_param")) else 34.0
-	var max_strikes := maxi(2, int(roundf(100.0 / maxf(step_amt, 1.0))))
-	var strikes := clampi(int(roundf(complain_val / maxf(step_amt, 1.0))), 0, max_strikes)
+	var max_strikes := ShiftConfig.strikes_to_fire(step_amt)
+	var strikes := clampi(int(floorf(complain_val / maxf(step_amt, 1.0))), 0, max_strikes)
+	var clean := complain_val < 1.0
+	var loc_n := get_node_or_null("/root/Loc")
 	if _title_lbl != null:
 		_title_lbl.text = _tr("SỔ BIÊN BẢN & NHẬT KÝ HẦM B1", "DISCIPLINE LOG & BASEMENT B1 DIARY")
 	if _flip_btn != null:
@@ -151,23 +153,12 @@ func open_discipline_sheet(complain_val: float) -> void:
 		_close_btn.text = _tr("[E / Chuột Phải] Đóng Sổ Trực", "[E / R-Click] Close Logbook")
 	_clear_box()
 
-	var explain_txt := _tr(
-		"KỶ LUẬT CA TRỰC: Chưa bị cư dân khiếu nại (0/%d lỗi — Nhốt nhầm cư dân thật ngoài cửa đủ %d lần sẽ bị sa thải):" % [max_strikes, max_strikes],
-		"SHIFT DISCIPLINE: 0/%d resident complaints (Locking real residents out %d times = Fired immediately):" % [max_strikes, max_strikes]
-	) if strikes == 0 else _tr(
-		"KỶ LUẬT CA TRỰC: Đã bị cư dân khiếu nại %d/%d lần! (Đủ %d lỗi = Bị sa thải ngay trong đêm):" % [strikes, max_strikes, max_strikes],
-		"SHIFT DISCIPLINE: %d/%d resident complaints logged! (Reaching %d strikes = Fired immediately):" % [strikes, max_strikes, max_strikes]
-	)
-	_rules_box.add_child(_make_ink_label(explain_txt, 12, Color(0.68, 0.07, 0.07) if strikes > 0 else Color(0.16, 0.24, 0.18)))
-
-	var marks: PackedStringArray = []
-	for i in range(max_strikes):
-		if i < strikes:
-			marks.append(_tr("Lần %d: [✕ BỊ KHIẾU NẠI]" % (i + 1), "Strike %d: [✕ REPORTED]" % (i + 1)))
-		else:
-			marks.append(_tr("Lần %d: [ Chưa bị ]" % (i + 1), "Strike %d: [ None ]" % (i + 1)))
-	var row_lbl := _make_ink_label("  ".join(marks), 12, Color(0.72, 0.07, 0.07) if strikes > 0 else Color(0.15, 0.27, 0.19))
-	_rules_box.add_child(row_lbl)
+	var level := clampi(int(roundf(complain_val)), 0, 100)
+	var explain_txt: String = str(loc_n.t(&"LOGBOOK_COMPLAINT_LEVEL")) % [level, max_strikes] if loc_n != null else ""
+	_rules_box.add_child(_make_ink_label(explain_txt, 12, Color(0.68, 0.07, 0.07) if level > 0 else Color(0.16, 0.24, 0.18)))
+	var filled := clampi(int(roundf(float(level) / 5.0)), 0, 20)
+	var meter := "[%s%s]  %d/100" % ["#".repeat(filled), "-".repeat(20 - filled), level]
+	_rules_box.add_child(_make_ink_label(meter, 12, Color(0.72, 0.07, 0.07) if level > 0 else Color(0.15, 0.27, 0.19)))
 
 	var div_lbl := _make_ink_label(
 		_tr("── GHI CHÉP & MANH MỐI VỤ NGẬP HẦM B1 (13/11/1997) ──", "── BASEMENT B1 FLOOD DIARY & CLUES (NOV 13, 1997) ──"),
@@ -197,7 +188,7 @@ func open_discipline_sheet(complain_val: float) -> void:
 	_set_open(true)
 	var eb := get_node_or_null("/root/EventBus")
 	if eb != null:
-		var msg := _tr("Sổ trực đang sạch (%d mảnh bí mật hầm B1 đã ghi nhận)." % lore_list.size(), "Logbook is clean (%d Basement B1 clues recorded)." % lore_list.size()) if strikes == 0 else _tr("Đã bị gạch %d/%d dấu đỏ cảnh cáo rồi!" % [strikes, max_strikes], "Marked with %d/%d red warning strikes!" % [strikes, max_strikes])
+		var msg := _tr("Sổ trực đang sạch (%d mảnh bí mật hầm B1 đã ghi nhận)." % lore_list.size(), "Logbook is clean (%d Basement B1 clues recorded)." % lore_list.size()) if clean else _tr("Đã bị gạch %d/%d dấu đỏ cảnh cáo rồi!" % [strikes, max_strikes], "Marked with %d/%d red warning strikes!" % [strikes, max_strikes])
 		eb.voice_requested.emit(_tr("Bảo Vệ", "Guard"), msg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 
 
@@ -211,6 +202,8 @@ func open_manual_page(standalone_menu: bool = false) -> void:
 	if _close_btn != null:
 		_close_btn.text = _tr("[ESC / Chuột Phải] Đóng Cẩm Nang", "[ESC / R-Click] Close Manual") if standalone_menu else _tr("[H / E / Chuột Phải] Hạ Giấy Xuống", "[H / E / R-Click] Put Manual Down")
 	_clear_box()
+	var gs_m := get_node_or_null("/root/GameState")
+	var read_pct := int(roundf(float(ShiftConfig.NOTE_READING_TIME_SCALE.get(gs_m.difficulty if gs_m != null else &"normal", 0.20)) * 100.0))
 	var sections: Array[Array] = [
 		[
 			"1. XÉT DUYỆT GÕ CỬA (NHANH & CHUẨN): Có tiếng gõ -> Bấm [E] vào CRT ([1..4] chuyển kênh, Lăn chuột/A-D vặn nét, né sóng đỏ < 1.5s) + coi Giấy Quy Tắc -> Ra Lỗ Cửa bấm [E] Mở Chốt (dân thật) hoặc [R] Từ Chối (giả dạng).",
@@ -229,8 +222,8 @@ func open_manual_page(standalone_menu: bool = false) -> void:
 			Color(0.64, 0.08, 0.08),
 		],
 		[
-			"4. CHỐNG NGỦ GỤC & ĐỌC CHI TIẾT: Mắt sụp mí -> Uống Trà Đá / hút Thuốc Lá trên bàn (hết trà thì xách Phích Rạng Đông ra Bình Nước sảnh trái giữ [E]). Đang mở Cẩm Nang [H] thời gian DỪNG HẲN; đọc Giấy/Nhật Ký thời gian CHẬM 0.2x — cứ thong thả đọc kỹ!",
-			"4. STAYING AWAKE & READING: Heavy eyelids -> Drink Iced Tea or smoke on desk (empty? carry Thermos to West Lobby Water Cooler, hold [E]). Reading this Manual [H] PAUSES time; reading Notes/Diary slows time to 0.2x!",
+			"4. CHỐNG NGỦ GỤC & ĐỌC CHI TIẾT: Mắt sụp mí -> Uống Trà Đá / hút Thuốc Lá trên bàn (hết trà thì xách Phích Rạng Đông ra Bình Nước sảnh trái giữ [E]). Đang mở Cẩm Nang [H] thời gian DỪNG HẲN; đọc Giấy/Nhật Ký thời gian CHẬM còn %d%% — cứ thong thả đọc kỹ!" % read_pct,
+			"4. STAYING AWAKE & READING: Heavy eyelids -> Drink Iced Tea or smoke on desk (empty? carry Thermos to West Lobby Water Cooler, hold [E]). Reading this Manual [H] PAUSES time; reading Notes/Diary slows time to %d%%!" % read_pct,
 			Color(0.16, 0.16, 0.24),
 		],
 	]

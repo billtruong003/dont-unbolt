@@ -264,7 +264,7 @@ func set_document_inspect_dilation(is_open: bool, doc_kind: StringName = &"rules
 	elif doc_kind == &"manual":
 		inspect_time_scale = 0.0
 	else:
-		inspect_time_scale = 0.50 if difficulty == &"hard" else 0.20
+		inspect_time_scale = float(ShiftConfig.NOTE_READING_TIME_SCALE.get(difficulty, 0.20))
 
 
 func get_effective_time_scale() -> float:

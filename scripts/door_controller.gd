@@ -435,8 +435,8 @@ func _play_real_visitor_greeting_and_leave(seq: int, npc: NpcProfile) -> void:
 		if LocStoryData.POST_OPEN_VOICE.has(npc.npc_id):
 			var lore_arr: Array = LocStoryData.POST_OPEN_VOICE[npc.npc_id]
 			if lore_arr.size() >= 3:
-				line_txt = str(lore_arr[2] if is_en else lore_arr[1])
-		eb.voice_requested.emit(npc.get_name_localized(is_en), line_txt, VisualVoiceBox.P0_CRITICAL, &"", 5.2)
+				line_txt += "\n" + str(lore_arr[2] if is_en else lore_arr[1])
+		eb.voice_requested.emit(npc.get_name_localized(is_en), line_txt, VisualVoiceBox.P0_CRITICAL, &"", 8.0)
 	await get_tree().create_timer(1.35).timeout
 	if _case_seq_id != seq:
 		return

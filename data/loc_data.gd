@@ -203,18 +203,6 @@ const STRINGS := {
 		&"vi": "KHÓ (CA ĐÊM RẰM)",
 		&"en": "HARD (BLOOD MOON)",
 	},
-	&"DIFF_DESC_EASY": {
-		&"vi": "Ít buồn ngủ hơn · Không hỏng điện và tắt nhang cùng lúc · Chịu được tối đa 4 lần bị khiếu nại.",
-		&"en": "Slower fatigue · Never double-faults · Up to 4 resident complaints allowed.",
-	},
-	&"DIFF_DESC_NORMAL": {
-		&"vi": "Nhịp độ cân bằng · 2 quy tắc đêm · Từ 2:30 sáng có thể gặp sự cố kép · Tối đa 3 lần bị khiếu nại.",
-		&"en": "Balanced pacing · 2 night rules · Dual faults after 2:30 AM · Up to 3 complaints allowed.",
-	},
-	&"DIFF_DESC_HARD": {
-		&"vi": "3 quy tắc đêm · Có cuộc gọi giả mạo · Nhang tắt nhanh · Chỉ chịu được 2 lần khiếu nại · Sóng nhiễu mạnh.",
-		&"en": "3 night rules · Deceptive phone traps · Fast incense burnout · Only 2 complaints allowed · Heavy static.",
-	},
 	&"SET_MASTER_VOL": {
 		&"vi": "ÂM LƯỢNG TỔNG",
 		&"en": "MASTER VOLUME",
@@ -422,6 +410,14 @@ const STRINGS := {
 	&"LOGBOOK_TESTIMONY_EMPTY": {
 		&"vi": "Chưa ai khai gì trong ca này.",
 		&"en": "Nobody has said anything yet this shift.",
+	},
+	&"DIFF_DESC_FMT": {
+		&"vi": "Buồn ngủ ×%s · %d quy tắc đêm · Nhang và cầu dao bền ×%s · Tối đa %d sự cố cùng lúc · Bị sa thải sau %d lần khiếu nại",
+		&"en": "Fatigue ×%s · %d night rules · Incense & breaker life ×%s · Up to %d incidents at once · Fired after %d complaints",
+	},
+	&"LOGBOOK_COMPLAINT_LEVEL": {
+		&"vi": "MỨC KHIẾU NẠI: %d/100 — chạm 100 là bị sa thải (khoảng %d lần từ chối nhầm cư dân thật).",
+		&"en": "COMPLAINT LEVEL: %d/100 — hitting 100 gets you fired (about %d wrongful rejections).",
 	},
 	&"MANUAL_CAMERA_MAP": {
 		&"vi": "2. BỐN KÊNH CAMERA: CH-1 Nhà xe (xe, đồ giao) · CH-2 Hành lang (bóng sau lưng khách) · CH-3 Sân phơi (bình nước, giá phơi) · CH-4 Miếu cầu thang (nhang, bàn thờ).",

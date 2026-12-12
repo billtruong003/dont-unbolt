@@ -728,11 +728,11 @@ func _refresh_texts() -> void:
 
 	var diff: StringName = gs.difficulty if gs != null else &"normal"
 	var diff_key: StringName = &"DIFF_EASY" if diff == &"easy" else (&"DIFF_HARD" if diff == &"hard" else &"DIFF_NORMAL")
-	var desc_key: StringName = &"DIFF_DESC_EASY" if diff == &"easy" else (&"DIFF_DESC_HARD" if diff == &"hard" else &"DIFF_DESC_NORMAL")
 
 	%BtnStandard.text = _t(&"MENU_PLAY") + "  (00:00 - 06:00)"
 	%BtnDifficulty.text = "%s: [ %s ]" % [_t(&"MENU_DIFFICULTY"), _t(diff_key)]
-	_diff_desc.text = "  ↳ " + _t(desc_key)
+	var diff_profile: Dictionary = gs.DIFF_PROFILES.get(diff, {}) if gs != null else {}
+	_diff_desc.text = "  ↳ " + ShiftConfig.format_difficulty(diff_profile, _t(&"DIFF_DESC_FMT"))
 	%BtnEndless.text = _t(&"MENU_ENDLESS")
 	%BtnManual.text = _t(&"MENU_MANUAL")
 	var ev_cnt: int = gs.collected_evidence.size() if (gs != null and "collected_evidence" in gs) else 0
