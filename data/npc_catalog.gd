@@ -9,7 +9,10 @@ static func get_cctv_clue(channel: int, case_data: Dictionary) -> StringName:
 	var profile := case_data.get("npc") as NpcProfile
 	if profile == null or (channel != 2 and channel != profile.cam_channel):
 		return &""
-	var clues: Array[StringName] = CCTV_ODD if _feed_shows_anomaly(channel, profile, case_data) else CCTV_CLEAR
+	var odd: bool = _feed_shows_anomaly(channel, profile, case_data)
+	if channel == 3 and profile.npc_id == &"chi_lan":
+		return &"CCTV_3_LIGHT_ODD" if odd else &"CCTV_3_LIGHT_CLEAR"
+	var clues: Array[StringName] = CCTV_ODD if odd else CCTV_CLEAR
 	return clues[clampi(channel, 1, 4) - 1]
 
 
@@ -41,9 +44,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n1.dialogue = n1.dialogue_variants[0]
 	n1.dialogue_variants_en = PackedStringArray([
-		"Guard, it's Auntie Nam from 102. I just passed the stairwell and saw the draft blew out the incense. Let me borrow your lighter for a minute.",
-		"Still awake in there? It's Auntie Nam from 102. The stairwell altar went dark—could I borrow some matches to relight the incense?",
-		"Excuse me, could you spare a few incense sticks and a lighter? The altar under the stairs is completely out.",
+		"Still up, dear? It's Auntie Nam from 102. The incense at the shrine went out when I passed. Could I borrow your lighter?",
+		"Are you awake in there? Auntie Nam from 102. There's not a spark left in the incense under the stairs. Could I borrow a box of matches?",
+		"Could you spare a few sticks of incense and a lighter, dear? I just passed the stairs. The altar's dark, and there's such a cold draft.",
 	])
 	n1.real_evidence_text = "CH-4: Bát hương đang tối/tắt, không có ai ở miếu; CH-2 thấy bóng lưng Dì Năm."
 	n1.fake_evidence_text = "CH-4: Nhang vẫn đang cháy sáng rực!"
@@ -64,9 +67,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n2.dialogue = n2.dialogue_variants[0]
 	n2.dialogue_variants_en = PackedStringArray([
-		"Hey, could I borrow the laundry deck key for a minute? I dropped my blue water bottle out there after my workout.",
-		"Mind letting me in for a second? My blue water bottle rolled under the third-floor drying rack and I forgot to grab it.",
-		"Still up? I need the key to the laundry deck—left my blue bottle out by the racks earlier.",
+		"Hey, can I borrow the key to the drying yard? I dropped my blue water bottle out there after my workout. Only just remembered.",
+		"Mind letting me in? My blue bottle rolled right under the drying rack on the third floor. I'll be up and back in a minute.",
+		"Still awake? Could I borrow the drying yard key? I left my blue bottle out there this afternoon.",
 	])
 	n2.real_evidence_text = "CH-3: Bình nước xanh nằm rõ dưới sàn cạnh giàn phơi; CH-2 có bóng lưng."
 	n2.fake_evidence_text = "CH-3: Sàn sân phơi trống trơn, không có bình nước nào!"
@@ -87,9 +90,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n3.dialogue = n3.dialogue_variants[0]
 	n3.dialogue_variants_en = PackedStringArray([
-		"Hey, it's Lan from 404. The light on the third-floor laundry deck kept flickering and just went out—I can't see to grab my clothes. Do you have a spare bulb?",
-		"Please open up, it's Lan from 404. The laundry deck light has been flickering nonstop and I'm worried it's shorting out.",
-		"Anyone in the booth? The third-floor laundry light keeps blinking on and off—I came down to let you know.",
+		"It's Lan from 404. The light in the third-floor drying yard flickered and went out. My clothes are still up there. Any chance you have a spare bulb?",
+		"Could you open up a crack? It's Lan from 404. The light on the drying yard keeps flickering. I'm worried the wiring might short. There's still wet laundry up there.",
+		"Are you in there? The light in the third-floor drying yard keeps going on and off. I came down to tell you. I don't want to stand up there alone.",
 	])
 	n3.real_evidence_text = "CH-3: Đèn sân phơi đang chớp tắt liên tục thật; CH-2 có bóng lưng áo đỏ."
 	n3.fake_evidence_text = "CH-3: Đèn sân phơi vẫn sáng trưng êm ru không hề chớp!"
@@ -110,9 +113,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n4.dialogue = n4.dialogue_variants[0]
 	n4.dialogue_variants_en = PackedStringArray([
-		"Hey, it's Hau. I've got a bowl of porridge for room 204. Mind if I leave my Dream by the garage gate for a minute? I'll be right back down.",
-		"Evening, it's Hau with a late rice box for the third floor. I left my bike right outside the garage gate—could you let me in real quick?",
-		"Hey, could you open the door for Hau? Got a late supper drop upstairs. I'll only leave my motorbike by the gate for a couple minutes.",
+		"Hey, it's Hau. Rice porridge for room 204, still hot. My Dream's by the garage gate. I'll be right back down.",
+		"Could you let me in? Broken rice for the third floor. My Dream's right by the garage gate. I'll move it as soon as I'm done.",
+		"Hey, Hau here. Late food order upstairs. My bike's outside the garage gate. I'll only be a minute.",
 	])
 	n4.real_evidence_text = "CH-1: Xe Dream dựng ở cổng có hộp đồ ăn trắng trên yên."
 	n4.fake_evidence_text = "CH-1: Cổng sắt nhà xe trống không, không có chiếc xe máy nào!"
@@ -133,9 +136,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n5.dialogue = n5.dialogue_variants[0]
 	n5.dialogue_variants_en = PackedStringArray([
-		"Kid, it's Uncle Tu—just finished my last fare. Left my Dream by the garage gate, mind letting me plug my battery in until morning?",
-		"Open up for Uncle Tu, will you? It's freezing out in this rain. Parked my bike by the gate, just came in for a cup of warm water.",
-		"Still awake in there? Uncle Tu from the alley corner. Left my motorbike by the garage gate—mind if I step out of the wind for a minute?",
+		"Hey, it's Uncle Tu. Last fare's done. My Dream's outside the garage gate. Could I leave the battery on charge till morning?",
+		"Let me in a minute, would you? This rain's getting down my collar. My bike's by the garage gate. A little warm water would go down well.",
+		"Still awake, son? It's Uncle Tu from the alley. I've left my bike by the garage gate. Can I get out of the wind a minute?",
 	])
 	n5.real_evidence_text = "CH-1: Chiếc xe Dream của Chú Tư đang đậu ngay cổng sắt."
 	n5.fake_evidence_text = "CH-1: Ngoài cổng sắt trống trơn không thấy xe Dream của Chú Tư!"
@@ -156,9 +159,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n6.dialogue = n6.dialogue_variants[0]
 	n6.dialogue_variants_en = PackedStringArray([
-		"Excuse me, it's Minh from 308. I left my blue water bottle out on the laundry deck this afternoon—could I borrow the key for a second?",
-		"Sorry to bother you, I'm up studying and realized I left my water bottle under the drying rack. Could you lend me the key?",
-		"Sir, could I borrow the laundry deck key? I forgot my clothes and my water bottle out there earlier tonight.",
+		"Excuse me, I'm Minh from 308. I left my blue water bottle in the drying yard this afternoon. May I borrow the key for a minute?",
+		"Sorry to bother you. I was up studying and remembered my water bottle's still under the rack. May I borrow the key?",
+		"Excuse me, sir. I left my laundry and my water bottle out in the drying yard earlier. Could I borrow the key, please?",
 	])
 	n6.real_evidence_text = "CH-3: Có bình nước nằm dưới sàn cạnh giàn phơi đồ, trần nhà bình thường."
 	n6.fake_evidence_text = "CH-3: Sàn sân phơi sạch trơn không hề có bình nước nào!"
@@ -179,9 +182,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	])
 	n7.dialogue = n7.dialogue_variants[0]
 	n7.dialogue_variants_en = PackedStringArray([
-		"Hey, it's Nam from the second floor, just got back from the lab. Passed the stairwell on the way up and saw the incense had gone out.",
-		"Mind if I borrow a screwdriver for a minute? Also, just letting you know the incense at the stairwell altar is out.",
-		"Still awake? The draft in the stairwell blew out the incense at the altar—I can help relight it if you're busy.",
+		"Hi, Nam from the second floor. I just got back from working on my project. The incense was out when I passed the stairs. Is there always a draft there?",
+		"Could I borrow a screwdriver for a minute? Oh, and I noticed the altar incense had all gone out when I passed the stairs.",
+		"Still awake? The incense at the altar under the stairs has gone out. I could relight it if you're busy.",
 	])
 	n7.real_evidence_text = "CH-4: Bát hương miếu thờ đang tắt lửa đúng như lời báo, không có bóng lạ."
 	n7.fake_evidence_text = "CH-4: Lửa nhang trên bàn thờ vẫn đang đỏ rực!"

@@ -26,8 +26,8 @@ const ITEMS: Array[Dictionary] = [
 		"description_en": "A cloudy green bangle with two broken ends.",
 		"inscription_vi": "Không thấy chữ đọc được.",
 		"inscription_en": "No legible lettering.",
-		"thought_vi": "Chị Lan có nhắc tới Thủy. Không biết chị có nhận ra chiếc vòng này không.",
-		"thought_en": "Lan mentioned Thuy. I wonder if she'd recognize this.",
+		"thought_vi": "Không biết cái vòng này của ai. Có người nhận ra nó không?",
+		"thought_en": "Whose was this? Would anyone recognize it?",
 		"hint_vi": "Gợi ý: Tìm quanh khu Cầu Thang hoặc Hành Lang.",
 		"hint_en": "Hint: Search near the Stairwell or Hallway.",
 	},
@@ -82,8 +82,8 @@ const ITEMS: Array[Dictionary] = [
 		"description_en": "A creased invoice with the quantity picked out in red and a paid stamp.",
 		"inscription_vi": "HÓA ĐƠN BÁN LẺ · VLXD HÙNG PHÁT — Q.5 · 11/11/1997 · 40 BAO XI MĂNG · Nơi giao: HẦM B1 CHUNG CƯ · ĐÃ THANH TOÁN",
 		"inscription_en": "RETAIL INVOICE · HUNG PHAT SUPPLY - D5 · 40 BAGS OF CEMENT · Drop: B1 BASEMENT · PAID IN FULL",
-		"thought_vi": "Từng đó xi măng chở xuống B1. Dì Năm nói họ xây kín lối cũ. Có khi đây là hóa đơn đợt đó.",
-		"thought_en": "All that cement delivered to B1. Auntie Nam said they sealed the old stairs. Could this be from that job?",
+		"thought_vi": "Từng đó xi măng chở xuống B1. Họ vá lại bậc thang hay định trám luôn lối xuống?",
+		"thought_en": "All that cement for B1. Were they patching the steps or sealing off the stairs?",
 		"hint_vi": "Gợi ý: Kiểm tra khu Hòm Thư, Sảnh hoặc Cầu Thang.",
 		"hint_en": "Hint: Check Mailboxes, Lobby, or Stairwell.",
 	},
@@ -110,8 +110,8 @@ const ITEMS: Array[Dictionary] = [
 		"description_en": "A wiring sketch with four black lines and a separate red branch.",
 		"inscription_vi": "SƠ ĐỒ CÁP ĐỒNG TRỤC CCTV — TẦNG HẦM · CH-0 (HẦM B1 - CẤM)",
 		"inscription_en": "BASEMENT CCTV COAXIAL DIAGRAM · CH-0",
-		"thought_vi": "Nhánh đỏ có phải sợi dư Nam thấy không? Sơ đồ chẳng cho biết đầu bên kia còn nối hay đã đứt.",
-		"thought_en": "Is that red line the extra cable Nam found? This doesn't show whether it's still connected.",
+		"thought_vi": "Sao lại vẽ riêng nhánh đỏ này? Không biết ngoài kia dây còn nối hay đã đứt.",
+		"thought_en": "Why draw that red line separately? I wonder if the cable's still connected.",
 		"hint_vi": "Gợi ý: Tìm quanh Nhà Xe và Tủ Điện.",
 		"hint_en": "Hint: Search near the Garage and Electrical Cabinet.",
 	},
@@ -138,8 +138,8 @@ const ITEMS: Array[Dictionary] = [
 		"description_en": "A photo badge with black mud along the plastic edge.",
 		"inscription_vi": "THẺ BẢO VỆ · N.M. TUẤN · MÃ NV: BV-04",
 		"inscription_en": "SECURITY BADGE · N.M. TUAN · ID: BV-04",
-		"thought_vi": "Anh Tuấn để rơi thẻ lúc chạy sao? Cái thẻ nằm đây đâu nói được ai đang gọi mình.",
-		"thought_en": "Did Tuan drop this when he ran? The badge can't tell me who's calling.",
+		"thought_vi": "Anh Tuấn bỏ lại thẻ à? Nhìn cái thẻ cũng chẳng biết ai đang gọi mình.",
+		"thought_en": "Did Tuan leave this behind? The badge can't tell me who's calling.",
 		"hint_vi": "Gợi ý: Tìm gần Tủ Điện Nhà Xe hoặc Hành Lang.",
 		"hint_en": "Hint: Search near the Garage Breaker or Hallway.",
 	},
@@ -191,11 +191,7 @@ const ITEMS: Array[Dictionary] = [
 static func get_item(ev_id: StringName) -> Dictionary:
 	for it in ITEMS:
 		if it["id"] == ev_id:
-			var item := it.duplicate()
-			# Pickup still uses a single body until the logbook writing pass.
-			item["story_vi"] = format_layers(it, false)
-			item["story_en"] = format_layers(it, true)
-			return item
+			return it
 	return {}
 
 
