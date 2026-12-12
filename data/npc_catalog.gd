@@ -35,9 +35,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n1.cam_channel = 4
 	n1.model_path = "res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb"
 	n1.dialogue_variants = PackedStringArray([
-		"Chú ơi, dì Năm dưới phòng 102 đây. Nãy đi ngang gầm cầu thang thấy gió lùa tắt mất bát nhang rồi, chú cho dì mượn hộp quẹt ra thắp lại chút.",
-		"Chú bảo vệ còn thức không? Dì Năm ở 102 nè. Ngoài miếu thờ dưới cầu thang tắt hết nhang rồi, cho dì mượn bao diêm chút xíu thôi.",
-		"Chú ơi, mở cửa cho dì xin mấy cây nhang với hộp quẹt. Nãy dì đi ngang cầu thang thấy bàn thờ tối om, lạnh lẽo quá.",
+		"Chú ơi, dì Năm phòng 102 đây con. Nãy qua miếu, dì thấy bát nhang tắt ngóm. Con cho dì mượn hộp quẹt nghen.",
+		"Còn thức hả con? Dì Năm ở 102 đây. Ngoài miếu dưới cầu thang chẳng còn cây nhang nào đỏ. Có bao diêm cho dì mượn chút nghen.",
+		"Con ơi, cho dì xin mấy cây nhang với cái hộp quẹt. Dì vừa qua cầu thang, chỗ bàn thờ tối om, gió lạnh quá.",
 	])
 	n1.dialogue = n1.dialogue_variants[0]
 	n1.dialogue_variants_en = PackedStringArray([
@@ -58,9 +58,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n2.cam_channel = 3
 	n2.model_path = "res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb"
 	n2.dialogue_variants = PackedStringArray([
-		"Anh ơi, cho em mượn chìa khóa sân phơi một lát. Hồi tối tập về em làm rớt cái bình nước xanh ngoài đó, quên không lấy.",
-		"Anh bảo vệ mở cửa giùm em chút. Bình nước tập của em lăn xuống dưới chân giàn phơi lầu 3, em lên lấy rồi xuống liền.",
-		"Anh còn thức không? Cho em mượn chìa khóa lên khu phơi đồ tìm lại bình nước xanh cái, chiều em để quên trên đó.",
+		"Anh ơi, cho em mượn chìa khóa sân phơi chút. Tập về em đánh rớt cái bình nước xanh trên đó, giờ mới nhớ.",
+		"Anh mở giùm em đi. Cái bình nước xanh lăn tọt xuống chân giàn phơi lầu 3. Em chạy lên lấy rồi xuống liền.",
+		"Anh còn thức hả? Cho em mượn chìa khóa sân phơi. Cái bình xanh em để quên trên đó từ chiều.",
 	])
 	n2.dialogue = n2.dialogue_variants[0]
 	n2.dialogue_variants_en = PackedStringArray([
@@ -81,9 +81,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n3.cam_channel = 3
 	n3.model_path = "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 	n3.dialogue_variants = PackedStringArray([
-		"Em ơi, chị Lan phòng 404 đây. Đèn ngoài sân phơi lầu 3 nãy giờ cứ chớp rồi tắt luôn, chị không thấy đường gom đồ. Trong phòng trực có bóng dự phòng không cho chị xin một cái.",
-		"Mở cửa giùm chị với em, chị Lan ở 404 nè. Bóng đèn ngoài khu phơi đồ cứ nhấp nháy mãi, chị sợ chập điện nên xuống báo em hay.",
-		"Em bảo vệ ơi, còn trong đó không? Đèn sân phơi lầu 3 chập chờn nãy giờ rồi, em mở cửa chị nói chút việc.",
+		"Em ơi, chị Lan 404 đây. Đèn sân phơi lầu 3 chớp mấy cái rồi tắt. Đồ chị còn trên đó, tối vậy chị không dám lên. Em có bóng nào thay được không?",
+		"Mở hé cho chị với, Lan ở 404 nè. Cái đèn ngoài sân phơi chớp hoài. Chị sợ dây điện chập, ở trên ấy còn đồ ướt.",
+		"Em có trong đó không? Đèn sân phơi lầu 3 cứ sáng lên rồi tắt. Chị xuống nói em hay, chứ đứng ở trên đó một mình chị sợ.",
 	])
 	n3.dialogue = n3.dialogue_variants[0]
 	n3.dialogue_variants_en = PackedStringArray([
@@ -104,9 +104,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n4.cam_channel = 1
 	n4.model_path = "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
 	n4.dialogue_variants = PackedStringArray([
-		"Anh ơi, em Hậu đây. Em mang cháo lên cho phòng 204. Anh cho em gửi chiếc Dream ngoài cổng nhà xe một lát nha, em lên giao rồi xuống liền.",
-		"Anh bảo vệ ơi, em Hậu mang hộp cơm tấm lên lầu 3. Em để chiếc Dream sát cổng nhà xe một chút rồi em ra ngay, anh mở cửa giùm em với.",
-		"Anh ơi mở cửa cho em Hậu chút nha, khách trên lầu gọi đồ ăn khuya. Xe em dựng tạm ngoài cổng nhà xe thôi, lên xong em xuống liền.",
+		"Anh ơi, Hậu đây. Cháo phòng 204, còn nóng. Chiếc Dream em dựng ngoài cổng nhà xe, giao xong em xuống liền nha anh.",
+		"Anh mở giùm em. Cơm tấm lầu 3. Chiếc Dream em để sát cổng nhà xe, chút em dắt đi ngay.",
+		"Anh ơi, Hậu nè. Trên lầu gọi đồ ăn khuya. Xe em dựng tạm ngoài cổng nhà xe. Em lên một chút thôi.",
 	])
 	n4.dialogue = n4.dialogue_variants[0]
 	n4.dialogue_variants_en = PackedStringArray([
@@ -127,9 +127,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n5.cam_channel = 1
 	n5.model_path = "res://assets/models_v4/npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb"
 	n5.dialogue_variants = PackedStringArray([
-		"Chú em ơi, chú Tư chạy cuốc cuối mới về. Chú để tạm chiếc Dream ngoài cổng nhà xe, mở cửa cho chú vô gửi bình ắc-quy sạc nhờ tới sáng với.",
-		"Mở cửa giùm chú Tư chút đi chú em, ngoài này mưa lạnh quá. Chú dựng xe sát cổng nhà xe rồi, vô xin ngụm nước ấm thôi.",
-		"Cậu bảo vệ còn thức không? Chú Tư đầu hẻm mới chạy về tới, cho chú gửi xe ngoài cổng một lát vô tránh gió chút.",
+		"Chú em ơi, Tư đây. Chú chạy hết cuốc rồi. Chiếc Dream để ngoài cổng nhà xe đó. Cho chú cắm nhờ cái bình ắc quy tới sáng nghen.",
+		"Cho chú Tư vô nhờ chút, chú em. Mưa táp vô cổ lạnh quá. Xe chú dựng sát cổng nhà xe rồi. Có miếng nước ấm thì tốt.",
+		"Chú em còn thức hông? Chú Tư đầu hẻm mới về tới. Xe chú ngoài cổng nhà xe. Cho chú vô đứng tránh gió một lát.",
 	])
 	n5.dialogue = n5.dialogue_variants[0]
 	n5.dialogue_variants_en = PackedStringArray([
@@ -150,9 +150,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n6.cam_channel = 3
 	n6.model_path = "res://assets/models_v4/npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb"
 	n6.dialogue_variants = PackedStringArray([
-		"Anh ơi, em Minh phòng 308 ạ. Hồi chiều em phơi đồ mà để quên bình nước xanh ngoài sân phơi, anh cho em mượn chìa khóa lên lấy chút nhé.",
-		"Anh bảo vệ mở cửa giùm em với, em ngồi học khuya khát nước mà bình nước lại bỏ quên dưới giàn phơi đồ mất rồi.",
-		"Chú ơi, cho con mượn chìa khóa lên sân phơi gom đồ với lấy cái bình nước con để quên hồi tối ạ.",
+		"Dạ anh ơi, em Minh phòng 308. Hồi chiều phơi đồ em bỏ quên cái bình nước xanh. Anh cho em mượn chìa khóa sân phơi một lát được không ạ?",
+		"Dạ, em làm phiền anh chút. Em học khuya mới nhớ cái bình nước còn dưới giàn phơi. Anh cho em mượn chìa khóa với ạ.",
+		"Dạ chú ơi, con để đồ với cái bình nước ngoài sân phơi từ hồi tối. Chú cho con mượn chìa khóa một lát được không ạ?",
 	])
 	n6.dialogue = n6.dialogue_variants[0]
 	n6.dialogue_variants_en = PackedStringArray([
@@ -173,9 +173,9 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n7.cam_channel = 4
 	n7.model_path = "res://assets/models_v4/npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb"
 	n7.dialogue_variants = PackedStringArray([
-		"Anh ơi, em Nam ở lầu 2 mới đi làm đồ án về. Nãy đi ngang gầm cầu thang thấy bát nhang tắt hết rồi, em xuống báo anh hay.",
-		"Anh bảo vệ cho em mượn cây tua-vít chút được không? Tiện em báo luôn, bàn thờ dưới cầu thang nãy em đi qua thấy tắt hết nhang rồi.",
-		"Anh còn thức không? Gió ngoài cầu thang thổi tắt hết nhang ở bàn thờ rồi, anh có bận không để em phụ ra thắp lại.",
+		"Anh ơi, em Nam lầu 2. Em mới làm đồ án về. Đi ngang cầu thang thấy bát nhang tắt hết. Chỗ đó có gió lùa thường vậy hả anh?",
+		"Anh có cây tua vít cho em mượn chút được không? À, hồi nãy em đi ngang cầu thang thấy nhang ở bàn thờ tắt hết rồi.",
+		"Anh còn thức không? Chỗ bàn thờ dưới cầu thang nhang tắt hết rồi. Anh bận thì để em ra thắp lại nha?",
 	])
 	n7.dialogue = n7.dialogue_variants[0]
 	n7.dialogue_variants_en = PackedStringArray([
