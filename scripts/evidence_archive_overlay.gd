@@ -171,7 +171,7 @@ func _select_item(ev_id: StringName) -> void:
 	var is_en := bool(loc.is_en()) if (loc != null and loc.has_method("is_en")) else false
 	if owned.has(ev_id):
 		_detail_title.text = "[%s] %s" % [String(ev_id), str(it["title_en"] if is_en else it["title_vi"])]
-		_detail_body.text = str(it["story_en"] if is_en else it["story_vi"])
+		_detail_body.text = EvidenceCatalog.format_layers(it, is_en)
 	else:
 		_detail_title.text = "[%s] ??? — %s" % [String(ev_id), _tr("CHƯA TÌM THẤY Ở LÔ C", "NOT YET FOUND IN BLOCK C")]
 		_detail_body.text = str(it["hint_en"] if is_en else it["hint_vi"]) + "\n\n" + _tr(

@@ -245,9 +245,8 @@ func _load_current_item() -> void:
 	var gs := get_node_or_null("/root/GameState")
 	var total_owned: int = gs.collected_evidence.size() if gs != null else 1
 	var title_s := str(it.get("title_en" if is_en else "title_vi", String(current_ev_id)))
-	var story_s := str(it.get("story_en" if is_en else "story_vi", ""))
 	_title_lbl.text = ("[ EVIDENCE %d/12 ]  %s" if is_en else "[ VẬT CHỨNG %d/12 ]  %s") % [total_owned, title_s]
-	_story_lbl.text = story_s
+	_story_lbl.text = EvidenceCatalog.format_layers(it, is_en)
 	var multi := browse_list.size() > 1
 	_prev_btn.visible = multi
 	_next_btn.visible = multi
