@@ -64,7 +64,7 @@ const STRINGS := {
 	&"VISITOR_SLIP_CRT": {&"vi": "Màn hình", &"en": "CCTV"},
 	&"VISITOR_SLIP_PHONE": {&"vi": "Điện thoại", &"en": "Phone"},
 	&"VERIFY_PHONE": {&"vi": "Điện thoại xác minh", &"en": "Verification call"},
-	&"VERIFY_PHONE_PROMPT": {&"vi": "[E] Gọi xác minh (%d lượt)", &"en": "[E] Call to verify (%d left)"},
+	&"VERIFY_PHONE_PROMPT": {&"vi": "[E] Gọi nội bộ lên căn hộ (%d lượt)", &"en": "[E] Call the apartment (%d left)"},
 	&"CCTV_1_CLEAR": {&"vi": "NHÀ XE · Xe giao hàng đã đỗ", &"en": "GARAGE · Delivery bike parked"},
 	&"CCTV_1_ODD": {&"vi": "NHÀ XE · Vạch giao hàng trống", &"en": "GARAGE · Delivery bay empty"},
 	&"CCTV_2_CLEAR": {&"vi": "HÀNH LANG · Bóng khớp bước chân", &"en": "HALLWAY · Shadow follows the steps"},

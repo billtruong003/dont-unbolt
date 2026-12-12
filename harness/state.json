@@ -2761,6 +2761,35 @@
    "started_at": "2026-12-12T07:10:19",
    "status": "integrated"
   },
+  "T-P17-06": {
+   "attempts": 0,
+   "base": "4ba2b394debaf0e105f9fb49204e9996101f2061",
+   "extra_attempts": 0,
+   "green_before": [],
+   "history": [
+    {
+     "at": "2026-12-12T07:15:31",
+     "base": "4ba2b394debaf0e105f9fb49204e9996101f2061",
+     "event": "start"
+    },
+    {
+     "at": "2026-12-12T07:17:04",
+     "event": "post",
+     "overall": "green"
+    }
+   ],
+   "last_check": {
+    "at": "2026-12-12T07:17:04",
+    "dir": "harness/logs/T-P17-06/1",
+    "errors": [],
+    "overall": "green",
+    "pending": [],
+    "tree_sha": "b2a61e6061ddc6c854fe29063b50d8bfda11424a"
+   },
+   "posts": 1,
+   "started_at": "2026-12-12T07:15:31",
+   "status": "green"
+  },
   "T-P2-01": {
    "attempts": 0,
    "base": "f4ef0bf47371cb4345a93bfded24eaeabf65eacd",
