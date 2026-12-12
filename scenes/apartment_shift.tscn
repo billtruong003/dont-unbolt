@@ -539,10 +539,13 @@ func _on_dp_visuals_changed(dp_id: StringName, is_on: bool, _dur: float) -> void
 			_ch4_light.light_energy = 1.65 if is_on else 0.25
 			_ch4_light.light_color = Color(1.0, 0.52, 0.30) if is_on else Color(0.35, 0.42, 0.65)
 
-func _say(msg: String, prio: int = 0) -> void:
+func _say(msg: String, prio: int = 0, en_msg: String = \"\") -> void:
 	var eb := get_node_or_null(\"/root/EventBus\")
+	var loc := get_node_or_null(\"/root/Loc\")
 	if eb != null:
-		eb.voice_requested.emit(\"Bảo Vệ\", msg, prio, &\"blip_guard\", 3.2)
+		var out_msg: String = str(loc.tr_pair(msg, en_msg)) if (loc != null and not en_msg.is_empty()) else msg
+		var spk: String = str(loc.t(&\"SPEAKER_GUARD\")) if loc != null else \"Guard\"
+		eb.voice_requested.emit(spk, out_msg, prio, &\"blip_guard\", 3.2)
 
 func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 	var fl_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/FlashlightInteract\") as Interactable
@@ -552,16 +555,16 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 			if _desk != null:
 				_desk.set_flashlight_on_desk(false)
 			fl_int.enabled = false
-			_say(\"Cầm cây đèn pin sắt theo bên người luôn, ngoài hành lang tối như hũ nút.\")
+			_say(\"Cầm cây đèn pin sắt theo bên người luôn, ngoài hành lang tối như hũ nút.\", 0, \"Keeping the steel flashlight on me. That hallway is pitch black.\")
 		)
 	var fan_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/FanInteract\") as Interactable
 	if fan_int != null and _desk != null:
 		fan_int.interacted.connect(func(_a: Node) -> void:
 			if _dp1_off:
-				_say(\"Mất điện rồi, quạt bàn cũng đứng im luôn.\")
+				_say(\"Mất điện rồi, quạt bàn cũng đứng im luôn.\", 0, \"Power's out, so the desk fan isn't moving either.\")
 				return
 			var on_now := _desk.toggle_fan()
-			_say(\"Mở quạt lại cho thoáng phòng trực.\" if on_now else \"Tắt quạt một lát cho im ắng, dễ căng tai nghe tiếng động ngoài hành lang...\")
+			_say(\"Mở quạt lại cho thoáng phòng trực.\" if on_now else \"Tắt quạt một lát cho im ắng, dễ căng tai nghe tiếng động ngoài hành lang...\", 0, \"Turning the fan back on for some air.\" if on_now else \"Killing the fan for a minute so I can hear the hallway...\")
 		)
 	var alarm_int := sv.get_node_or_null(\"SafeRoom/SecurityDesk/AlarmInteract\") as Interactable
 	if alarm_int != null:
@@ -569,9 +572,9 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 			var gs := get_node_or_null(\"/root/GameState\")
 			var clk: String = gs.get_formatted_clock() if gs != null else \"12:00 AM\"
 			if _dp1_off or _dp2_off:
-				_say(\"Đồng hồ chỉ %s... Đèn báo động trên hộp đang nháy đỏ rồi, phải ra ngoài kiểm tra ngay!\" % clk)
+				_say(\"Đồng hồ chỉ %s... Đèn báo động trên hộp đang nháy đỏ rồi, phải ra ngoài kiểm tra ngay!\" % clk, 0, \"It's %s... The warning light is flashing red. I have to check outside!\" % clk)
 			else:
-				_say(\"Đồng hồ chỉ %s... Cả đèn báo Tủ Điện lẫn Hương Miếu Thờ vẫn đang xanh ổn định.\" % clk)
+				_say(\"Đồng hồ chỉ %s... Cả đèn báo Tủ Điện lẫn Hương Miếu Thờ vẫn đang xanh ổn định.\" % clk, 0, \"It's %s... Both the breaker and incense indicators are still green.\" % clk)
 		)
 	var mirror_int := sv.get_node_or_null(\"LobbyLeft/ConvexMirror/Interact\") as Interactable
 	if mirror_int != null:
@@ -655,22 +658,24 @@ func _setup_extra_tactile_props(sv: Node, player: PlayerController) -> void:
 	# Environmental Flavor Interactables in LobbyLeft
 	var lobby := sv.get_node_or_null(\"LobbyLeft\") as Node3D
 	if lobby != null:
+		var loc_l := get_node_or_null(\"/root/Loc\")
 		for pair in [
-			[\"ElevatorInteract\", Vector3(-1.62, 1.18, -0.2), \"[E] Bấm Nút Thang Máy\", \"Thang máy chung cư khóa điện bảo trì sau 11 giờ đêm rồi, chỉ còn cầu thang bộ bên kia thôi.\"],
-			[\"MailboxesInteract\", Vector3(0.85, 1.48, 1.65), \"[E] Kiểm Tra Hòm Thư Cư Dân\", \"Ổ khóa hòm thư gỉ sét hết cả, bên trong nhét toàn giấy báo tiền điện cũ chưa ai lấy.\"],
+			[\"ElevatorInteract\", Vector3(-1.62, 1.18, -0.2), \"[E] Bấm Nút Thang Máy\", \"[E] Press Elevator Button\", \"Thang máy chung cư khóa điện bảo trì sau 11 giờ đêm rồi, chỉ còn cầu thang bộ bên kia thôi.\", \"The elevator's locked for maintenance after 11 PM. Only the stairs on the other side work.\"],
+			[\"MailboxesInteract\", Vector3(0.85, 1.48, 1.65), \"[E] Kiểm Tra Hòm Thư Cư Dân\", \"[E] Check Resident Mailboxes\", \"Ổ khóa hòm thư gỉ sét hết cả, bên trong nhét toàn giấy báo tiền điện cũ chưa ai lấy.\", \"The mailbox locks are rusted shut—just old unclaimed power bills stuffed inside.\"],
 		]:
 			var fi := Interactable.new()
 			fi.name = str(pair[0])
 			fi.position = pair[1] as Vector3
-			fi.prompt_text = str(pair[2])
+			fi.prompt_text = str(loc_l.tr_pair(str(pair[2]), str(pair[3]))) if loc_l != null else str(pair[3])
 			var cs := CollisionShape3D.new()
 			var bs := BoxShape3D.new()
 			bs.size = Vector3(0.75, 0.9, 0.45)
 			cs.shape = bs
 			fi.add_child(cs)
 			lobby.add_child(fi)
-			var line_txt := str(pair[3])
-			fi.interacted.connect(func(_a: Node) -> void: _say(line_txt))
+			var line_vi := str(pair[4])
+			var line_en := str(pair[5])
+			fi.interacted.connect(func(_a: Node) -> void: _say(line_vi, 0, line_en))
 	# Locked Night Iron Grille across upward F2 Staircase so player cannot climb into unlit upper ceiling void
 	var stair_room := sv.get_node_or_null(\"StairwellDP2\") as Node3D
 	if stair_room != null:
