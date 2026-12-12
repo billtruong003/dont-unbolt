@@ -8,6 +8,7 @@ const CHAR_INTERVAL: float = 0.029
 const TESTIMONY_LOG_MAX: int = 12
 
 static var testimony_log: Array[Dictionary] = []
+static var _voice_translations: Dictionary = {&"vi": {}, &"en": {}}
 
 var current_speaker: String = ""
 var current_full_text: String = ""
@@ -21,6 +22,7 @@ var _voice_panel: Control = null
 var _text_label: RichTextLabel = null
 
 var _queue: Array[Dictionary] = []
+var _voice_language: StringName = &"vi"
 var _visible_chars: int = 0
 var _char_timer: float = 0.0
 var _hold_timer: float = 0.0
@@ -37,10 +39,16 @@ func _ready() -> void:
 	alignment = BoxContainer.ALIGNMENT_END
 	add_theme_constant_override("separation", 6)
 	_build_ui()
+	var loc := get_node_or_null("/root/Loc")
+	if loc != null:
+		_voice_language = loc.lang
+	if _voice_translations[&"en"].is_empty():
+		_build_voice_translations()
 	visible = false
 	var eb_s := get_node_or_null("/root/EventBus")
 	if eb_s != null and eb_s.has_signal("shift_started"):
 		eb_s.shift_started.connect(func(_m: StringName, _seed: int) -> void: testimony_log.clear())
+		eb_s.locale_changed.connect(_refresh_voice_language)
 
 
 func _build_ui() -> void:
@@ -58,13 +66,6 @@ func _build_ui() -> void:
 	_choice_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_choice_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	SketchUi.style_retro_label(_choice_label, 15, Color(0.96, 0.84, 0.44), 5)
-	_choice_label.text = _t(&"DOOR_CHOICE_LINE")
-	var eb := get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("locale_changed"):
-		eb.locale_changed.connect(func(_l: StringName) -> void:
-			if is_instance_valid(_choice_label):
-				_choice_label.text = _t(&"DOOR_CHOICE_LINE")
-		)
 	_choice_bar.add_child(_choice_label)
 	_choice_bar.visible = false
 	add_child(_choice_bar)
@@ -101,11 +102,8 @@ func set_door_choices(show_flag: bool, accept_txt: String = "", reject_txt: Stri
 	if _choice_bar == null:
 		return
 	if show_flag:
-		var loc := get_node_or_null("/root/Loc")
-		var def_a: String = str(loc.tr_pair("[E] Mở chốt tiếp nhận", "[E] Unbolt & Let In")) if loc != null else "[E] Mở chốt tiếp nhận"
-		var def_r: String = str(loc.tr_pair("[R] Từ chối (\"Giờ này không mở!\")", "[R] Turn Away (\"Door stays locked!\")")) if loc != null else "[R] Từ chối"
-		var a := accept_txt if not accept_txt.is_empty() else def_a
-		var r := reject_txt if not reject_txt.is_empty() else def_r
+		var a: String = accept_txt if not accept_txt.is_empty() else _t(&"DOOR_ACCEPT")
+		var r: String = reject_txt if not reject_txt.is_empty() else _t(&"DOOR_REJECT")
 		_choice_label.text = ">> %s        //        >> %s" % [a, r]
 	_choice_bar.visible = show_flag
 	if show_flag:
@@ -115,6 +113,8 @@ func set_door_choices(show_flag: bool, accept_txt: String = "", reject_txt: Stri
 func enqueue_voice(speaker: String, text: String, priority: int = P2_THOUGHT, blip_kind: StringName = &"", hold_sec: float = 3.2) -> void:
 	if text.strip_edges().is_empty():
 		return
+	speaker = _translate_voice(speaker)
+	text = _translate_voice(text)
 	var now_ms := Time.get_ticks_msec()
 	if priority == P2_THOUGHT:
 		if (_voice_panel != null and _voice_panel.visible) and current_priority < P2_THOUGHT:
@@ -144,6 +144,46 @@ func enqueue_voice(speaker: String, text: String, priority: int = P2_THOUGHT, bl
 		_queue.append(item)
 	else:
 		_start_item(item)
+
+
+func _build_voice_translations() -> void:
+	for catalog: Dictionary in [LocData.STRINGS, LocStoryData.STRINGS]:
+		for pair: Dictionary in catalog.values():
+			_register_voice_pair(str(pair[&"vi"]), str(pair[&"en"]))
+	for lines: Array in LocStoryData.POST_OPEN_VOICE.values():
+		_register_voice_pair(str(lines[1]), str(lines[2]))
+	for npc: NpcProfile in NpcCatalog.get_all_npcs():
+		_register_voice_pair(npc.display_name, npc.display_name_en)
+		for index: int in range(mini(npc.dialogue_variants.size(), npc.dialogue_variants_en.size())):
+			_register_voice_pair(npc.dialogue_variants[index], npc.dialogue_variants_en[index])
+
+
+func _register_voice_pair(vi_text: String, en_text: String) -> void:
+	_voice_translations[&"en"].set(vi_text, en_text)
+	_voice_translations[&"vi"].set(en_text, vi_text)
+
+
+func _translate_voice(text: String) -> String:
+	var translations: Dictionary = _voice_translations[_voice_language]
+	if translations.has(text) or not text.contains("\n"):
+		return str(translations.get(text, text))
+	var lines := text.split("\n")
+	for index: int in range(lines.size()):
+		lines[index] = str(translations.get(lines[index], lines[index]))
+	return "\n".join(lines)
+
+
+func _refresh_voice_language(language: StringName) -> void:
+	_voice_language = language
+	for entries: Array[Dictionary] in [testimony_log, _queue]:
+		for entry: Dictionary in entries:
+			entry["speaker"] = _translate_voice(str(entry["speaker"]))
+			entry["text"] = _translate_voice(str(entry["text"]))
+	if _voice_panel.visible:
+		current_speaker = _translate_voice(current_speaker)
+		current_full_text = _translate_voice(current_full_text)
+		_text_label.text = "[center]%s[/center]" % _format_bbcode(current_speaker, current_full_text)
+		_text_label.visible_characters = _visible_chars if is_typing else -1
 
 
 func _is_testimony(speaker: String) -> bool:

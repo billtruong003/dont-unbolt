@@ -182,7 +182,7 @@ func _sync_lamp_light() -> void:
 	if _desk_lamp_light != null:
 		_desk_lamp_light.visible = lamp_on and power_available
 	if _lamp_interact != null:
-		_lamp_interact.prompt_text = _t(&"DESK_LAMP_OFF") if (lamp_on and power_available) else _t(&"DESK_LAMP_ON")
+		_lamp_interact.prompt_text = _t(&"PROMPT_LAMP_OFF") if (lamp_on and power_available) else _t(&"PROMPT_LAMP_ON")
 
 
 func set_phone_off_hook(off_hook: bool) -> void:
@@ -205,11 +205,11 @@ func _refresh_thermos_prompt() -> void:
 		return
 	var on_desk := _thermos == null or _thermos.visible
 	if not on_desk:
-		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_PLACE") % [_last_cups, _last_max_cups]
+		_thermos_interact.prompt_text = _count_prompt(&"PROMPT_FLASK_DOWN", _last_cups, _last_max_cups)
 	elif _last_cups < _last_max_cups:
-		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_CARRY") % [_last_cups, _last_max_cups]
+		_thermos_interact.prompt_text = _count_prompt(&"PROMPT_FLASK_TAKE", _last_cups, _last_max_cups)
 	else:
-		_thermos_interact.prompt_text = _t(&"DESK_THERMOS_POUR")
+		_thermos_interact.prompt_text = _count_prompt(&"PROMPT_FLASK_DRINK", _last_cups, _last_max_cups)
 
 
 func set_bonus_coffee_visible(vis: bool) -> void:
@@ -251,9 +251,9 @@ func set_tea_cups(cups: int, max_cups: int) -> void:
 			_tea_liquid.scale.y = 1.0 if cups >= 2 else 0.55
 	if _tea_interact != null:
 		if cups > 0:
-			_tea_interact.prompt_text = _t(&"DESK_TEA_DRINK") % [cups, max_cups]
+			_tea_interact.prompt_text = _count_prompt(&"PROMPT_TEA", cups, max_cups)
 		else:
-			_tea_interact.prompt_text = _t(&"DESK_TEA_REFILL")
+			_tea_interact.prompt_text = _t(&"PROMPT_FLASK_TAKE")
 	_refresh_thermos_prompt()
 
 
@@ -262,9 +262,13 @@ func set_cigarettes_left(left: int) -> void:
 		_cigs[i].visible = i < left
 	if _cig_interact != null:
 		if left > 0:
-			_cig_interact.prompt_text = _t(&"DESK_CIG_SMOKE") % left
+			_cig_interact.prompt_text = _count_prompt(&"PROMPT_CIG_LIGHT", left, 3)
 		else:
-			_cig_interact.prompt_text = _t(&"DESK_CIG_EMPTY")
+			_cig_interact.prompt_text = _count_prompt(&"PROMPT_CIG_EMPTY", 0, 3)
+
+
+func _count_prompt(key: StringName, remaining: int, capacity: int) -> String:
+	return "%s (%d/%d)" % [_t(key), remaining, capacity]
 
 
 func _t(key: StringName) -> String:

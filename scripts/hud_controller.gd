@@ -133,6 +133,7 @@ func _ready() -> void:
 				_last_obj_text = ""
 				_refresh_vhs_objective()
 				_on_mode_changed(_player_mode)
+				_refresh_door_lines()
 			)
 	var hint_devices := get_node_or_null("/root/InputDeviceManager")
 	if hint_devices != null:
@@ -148,12 +149,17 @@ func _refresh_door_lines() -> void:
 	voice_box.set_door_choices(not _door_lines.is_empty())
 	if _door_lines.is_empty():
 		return
-	var confirm: String = _door_lines[0] if not _door_lines[0].is_empty() else _t(&"DOOR_ACCEPT")
-	var reject: String = _door_lines[1] if not _door_lines[1].is_empty() else _t(&"DOOR_REJECT")
+	var confirm: String = _localized_door_choice(&"DOOR_ACCEPT", _door_lines[0])
+	var reject: String = _localized_door_choice(&"DOOR_REJECT", _door_lines[1])
 	confirm = confirm.replace("[E]", "[%s]" % _keycap_prompt.label_for(&"interact", "E"))
 	reject = reject.replace("[R]", "[%s]" % _keycap_prompt.label_for(&"reject_visitor", "R"))
 	voice_box._choice_label.text = "%s\n%s" % [confirm, reject]
 	voice_box._choice_bar.custom_minimum_size.y = 58.0
+
+
+func _localized_door_choice(key: StringName, text: String) -> String:
+	var pair: Dictionary = LocData.STRINGS[key]
+	return _t(key) if text.is_empty() or text in pair.values() else text
 
 
 func _t(k: StringName) -> String:
@@ -251,6 +257,10 @@ func set_interact_prompt(text: String, progress: float) -> void:
 
 
 func _localized_prompt(text: String) -> String:
+	if text == "PROMPT_PHONE" and _ftue != null and _ftue.completed and _door != null and not _door.active_case.is_empty():
+		var gs := get_node_or_null("/root/GameState")
+		if gs != null and gs.permits_phone_verification():
+			return _t(&"VERIFY_PHONE_PROMPT") % int(gs.verification_calls_left)
 	if text.begins_with("PROMPT_"):
 		return _t(StringName(text))
 	if LocData.LEGACY_PROMPT_KEYS.has(text):

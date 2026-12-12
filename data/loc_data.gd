@@ -16,6 +16,9 @@ const LEGACY_PROMPT_KEYS := {
 	"[E] Tương tác": &"PROMPT_INTERACT",
 }
 
+const GUARD_SPEAKER_COPY := {&"vi": "Bảo Vệ", &"en": "Guard"}
+const MAIN_MENU_COPY := {&"vi": "VỀ MÀN HÌNH CHÍNH", &"en": "MAIN MENU"}
+
 const STRINGS := {
 	&"SET_ACCESSIBILITY": {&"vi": "Trợ năng", &"en": "ACCESSIBILITY"},
 	&"SET_SHOW_PROMPTS": {&"vi": "Hiện lời nhắc tương tác", &"en": "Show interaction prompts"},
@@ -143,7 +146,8 @@ const STRINGS := {
 	&"REPORT_RETURN": {&"vi": "QUAY LẠI TRANG ĐẦU", &"en": "BACK TO FIRST PAGE"},
 	&"REPORT_PAGE": {&"vi": "TRANG %d / %d", &"en": "PAGE %d / %d"},
 	&"REPORT_NEW_ENDING": {&"vi": "MỞ KHÓA KẾT CỤC MỚI (%d/6)", &"en": "NEW ENDING UNLOCKED (%d/6)"},
-	&"GUARD_SPEAKER": {&"vi": "Bảo Vệ", &"en": "Guard"},
+	&"GUARD_SPEAKER": GUARD_SPEAKER_COPY,
+	&"SPEAKER_GUARD": GUARD_SPEAKER_COPY, # GameState caller
 	&"GAME_TITLE": {
 		&"vi": "ĐỪNG MỞ CỬA CHO CHÚNG",
 		&"en": "DON'T UNBOLT",
@@ -248,10 +252,7 @@ const STRINGS := {
 		&"vi": "CHƠI LẠI TỪ 00:00",
 		&"en": "RESTART SHIFT",
 	},
-	&"PAUSE_MENU": {
-		&"vi": "VỀ MÀN HÌNH CHÍNH",
-		&"en": "MAIN MENU",
-	},
+	&"PAUSE_MENU": MAIN_MENU_COPY,
 	&"SIGN_TJUNCTION": {
 		&"vi": "← NHÀ XE (DP1) / SẢNH     |     CẦU THANG (DP2) →",
 		&"en": "← GARAGE (DP1) / LOBBY    |    STAIRWELL (DP2) →",
@@ -261,8 +262,8 @@ const STRINGS := {
 		&"en": "● ON DUTY  •  Survive until 6:00 AM",
 	},
 	&"HUD_OBJ_RINGING": {
-		&"vi": "● ĐANG TRỰC  •  Nghe điện thoại bàn [E]",
-		&"en": "● ON DUTY  •  Answer the desk phone [E]",
+		&"vi": "● ĐANG TRỰC  •  Nghe điện thoại bàn",
+		&"en": "● ON DUTY  •  Answer the desk phone",
 	},
 	&"HUD_OBJ_TUNE_CH1": {
 		&"vi": "● ĐANG TRỰC  •  Dò rõ kênh camera CH-1 trên TV",
@@ -343,54 +344,6 @@ const STRINGS := {
 	&"INTRO_SKIP": {
 		&"vi": "[Giữ SPACE để bỏ qua mở đầu]",
 		&"en": "[Hold SPACE to skip intro]",
-	},
-	&"END_BTN_RETRY": {
-		&"vi": "TRỰC LẠI CA ĐÊM",
-		&"en": "REPLAY NIGHT SHIFT",
-	},
-	&"END_BTN_MENU": {
-		&"vi": "VỀ BĂNG CHÍNH",
-		&"en": "RETURN TO MAIN TAPE",
-	},
-	&"SPEAKER_GUARD": {
-		&"vi": "Bảo Vệ",
-		&"en": "Guard",
-	},
-	&"DESK_LAMP_OFF": {
-		&"vi": "[E] Tắt Đèn Bàn Xanh",
-		&"en": "[E] Turn Off Desk Lamp",
-	},
-	&"DESK_LAMP_ON": {
-		&"vi": "[E] Bật Đèn Bàn Xanh",
-		&"en": "[E] Turn On Desk Lamp",
-	},
-	&"DESK_THERMOS_PLACE": {
-		&"vi": "[E] Đặt Phích Rạng Đông Lên Bàn (%d/%d)",
-		&"en": "[E] Place Thermos on Desk (%d/%d)",
-	},
-	&"DESK_THERMOS_CARRY": {
-		&"vi": "[E] Xách Phích Rạng Đông Đi Hứng Nước (%d/%d)",
-		&"en": "[E] Carry Thermos for Water (%d/%d)",
-	},
-	&"DESK_THERMOS_POUR": {
-		&"vi": "[E] Rót Uống Trà Từ Phích (2/2)",
-		&"en": "[E] Pour Iced Tea from Thermos (2/2)",
-	},
-	&"DESK_TEA_DRINK": {
-		&"vi": "[E] Uống Trà Đá (%d/%d)",
-		&"en": "[E] Drink Iced Tea (%d/%d)",
-	},
-	&"DESK_TEA_REFILL": {
-		&"vi": "[E] Xách Phích Rạng Đông Đi Hứng Nước",
-		&"en": "[E] Carry Thermos to Water Cooler",
-	},
-	&"DESK_CIG_SMOKE": {
-		&"vi": "[E] Đốt Điếu Thuốc Con Ngựa (%d/3)",
-		&"en": "[E] Light Cigarette (%d/3)",
-	},
-	&"DESK_CIG_EMPTY": {
-		&"vi": "[E] Bao Thuốc Đã Cạn (0/3)",
-		&"en": "[E] Cigarette Pack Empty (0/3)",
 	},
 	&"CAM_OSD_1": {
 		&"vi": "CH-1 [NHÀ XE]",
@@ -476,20 +429,8 @@ const STRINGS := {
 		&"vi": "Khụ… Lạnh quá. Nước vô miệng mình rồi.",
 		&"en": "I swallowed some… It's so cold.",
 	},
-	&"DOOR_CHOICE_LINE": {
-		&"vi": "[E] Mở chốt tiếp nhận\n[R] Từ chối",
-		&"en": "[E] Unbolt & Admit\n[R] Turn Away",
-	},
 	&"WATCH_HEADER": {
 		&"vi": "CA ĐÊM · T6      ((•))",
 		&"en": "NIGHT · FRI     ((•))",
-	},
-	&"ARCHIVE_HEADER_FMT": {
-		&"vi": "HỒ SƠ VẬT CHỨNG VỤ ÁN LÔ C  [ %d / %d ]",
-		&"en": "BLOCK C CASE EVIDENCE ARCHIVE  [ %d / %d ]",
-	},
-	&"ARCHIVE_HINT": {
-		&"vi": "• Mỗi ca trực xuất hiện ngẫu nhiên 5 vật chứng mới ngoài hành lang/sảnh/nhà xe/cầu thang.\n• Quét Đèn Pin [F] vào các góc tối để thấy ánh phản quang vàng nhặt lên!",
-		&"en": "• Each shift spawns 5 randomized evidence items across the hall, lobby, garage, and stairwell.\n• Sweep your Flashlight [F] through dark corners to spot the amber glint and collect them!",
 	},
 }

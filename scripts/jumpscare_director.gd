@@ -429,7 +429,7 @@ func _choreo_mimic(vid: StringName, sd: Node, audio: Node) -> bool:
 			var fmsg := _t(&"JS_FAKE_KNOCK")
 			if loc != null:
 				fmsg = loc.tr_pair(fmsg, "Wait... Someone was right outside the peephole—why is it empty?! ...Wait, breathing behind me?!")
-			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.4)
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), fmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 2.4)
 		_spawn_rigged(&"mimic", &"04_Jumpscare_Unjaw", Color(1.0, 0.16, 0.12), 3.8, 2.8)
 		if _stage_pivot != null:
 			_stage_pivot.global_position = ambush_pos
@@ -504,7 +504,7 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 			var gmsg := _t(&"JS_CRT_GLITCH")
 			if loc != null:
 				gmsg = loc.tr_pair(gmsg, "GAH!! Something just lunged straight out of the Negative Coordinate static! My head is splitting...")
-			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), gmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), gmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
 	elif entity_id == &"sleeper":
 		if _social != null:
 			_social.add_sleeper_curse()
@@ -517,7 +517,7 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 			var smsg := _t(&"JS_SLEEPER_WAKE")
 			if loc != null:
 				smsg = loc.tr_pair(smsg, "Gasp... I blacked out for half an hour! Fresh blood just wrote a new rule onto the desk note!")
-			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), smsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 4.0)
 		if _player != null:
 			_player.set_mode(&"WALKING" if prev_mode == &"WALKING" else &"SEATED")
 	elif entity_id == &"drowned":
@@ -530,7 +530,7 @@ func _finish_nonfatal(entity_id: StringName, prev_mode: StringName) -> void:
 			var dmsg := _t(&"JS_DROWNED_CHOKE")
 			if loc != null:
 				dmsg = loc.tr_pair(dmsg, "Cough... Freezing silt water in my lungs! Shine the flashlight on the puddle and relight the stairwell incense now!")
-			eb.voice_requested.emit(_t(&"SPEAKER_GUARD"), dmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
+			eb.voice_requested.emit(_t(&"GUARD_SPEAKER"), dmsg, VisualVoiceBox.P0_CRITICAL, &"blip_guard", 3.5)
 
 
 func _spawn_desk_bloodstain() -> void:
