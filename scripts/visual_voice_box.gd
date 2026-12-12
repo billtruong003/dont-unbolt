@@ -278,7 +278,7 @@ func _infer_blip(speaker: String) -> StringName:
 	var s := speaker.to_lower()
 	if s.is_empty() or s.contains("bảo vệ") or s.contains("guard"):
 		return &"blip_guard"
-	if s.contains("dì năm") or s.contains("auntie") or s.contains("chị lan") or s.contains("ms. lan"):
+	if s.contains("dì năm") or s.contains("auntie") or s == "chị lan" or s == "lan" or s == "ms. lan":
 		return &"blip_female"
 	if s.contains("lạ") or s.contains("???") or s.contains("âm") or s.contains("ch-0") or s.contains("dead") or s.contains("nghẹt"):
 		return &"blip_anomaly"

@@ -31,7 +31,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n1 := NpcProfile.new()
 	n1.npc_id = &"di_nam"
 	n1.display_name = "Dì Năm"
-	n1.display_name_en = "Auntie Nam (Rm 102)"
+	n1.display_name_en = "Auntie Nam"
 	n1.cam_channel = 4
 	n1.model_path = "res://assets/models_v4/npcs_rigged/NPC_01_DiNam_Rigged.glb"
 	n1.dialogue_variants = PackedStringArray([
@@ -53,8 +53,8 @@ static func get_all_npcs() -> Array[NpcProfile]:
 
 	var n2 := NpcProfile.new()
 	n2.npc_id = &"hoang_gymer"
-	n2.display_name = "Hoàng Gymer"
-	n2.display_name_en = "Hoang (Gym Regular)"
+	n2.display_name = "Hoàng"
+	n2.display_name_en = "Hoang"
 	n2.cam_channel = 3
 	n2.model_path = "res://assets/models_v4/npcs_rigged/NPC_02_HoangGymer_Rigged.glb"
 	n2.dialogue_variants = PackedStringArray([
@@ -65,11 +65,11 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	n2.dialogue = n2.dialogue_variants[0]
 	n2.dialogue_variants_en = PackedStringArray([
 		"Hey, could I borrow the laundry deck key for a minute? I dropped my blue water bottle out there after my workout.",
-		"Mind letting me in for a second? My blue gym bottle rolled under the third-floor drying rack and I forgot to grab it.",
+		"Mind letting me in for a second? My blue water bottle rolled under the third-floor drying rack and I forgot to grab it.",
 		"Still up? I need the key to the laundry deck—left my blue bottle out by the racks earlier.",
 	])
-	n2.real_evidence_text = "CH-3: Bình shaker xanh nằm rõ dưới sàn cạnh giàn phơi; CH-2 có bóng lưng."
-	n2.fake_evidence_text = "CH-3: Sàn sân phơi trống trơn, không có bình shaker nào!"
+	n2.real_evidence_text = "CH-3: Bình nước xanh nằm rõ dưới sàn cạnh giàn phơi; CH-2 có bóng lưng."
+	n2.fake_evidence_text = "CH-3: Sàn sân phơi trống trơn, không có bình nước nào!"
 	n2.doppelganger_text = "CH-3: Có quái vật bám trên trần sân phơi!"
 	n2.reward_id = &"refill_dp1"
 	res.append(n2)
@@ -77,7 +77,7 @@ static func get_all_npcs() -> Array[NpcProfile]:
 	var n3 := NpcProfile.new()
 	n3.npc_id = &"chi_lan"
 	n3.display_name = "Chị Lan"
-	n3.display_name_en = "Ms. Lan (Rm 404)"
+	n3.display_name_en = "Lan"
 	n3.cam_channel = 3
 	n3.model_path = "res://assets/models_v4/npcs_rigged/NPC_03_ChiLan_Rigged.glb"
 	n3.dialogue_variants = PackedStringArray([
@@ -99,8 +99,8 @@ static func get_all_npcs() -> Array[NpcProfile]:
 
 	var n4 := NpcProfile.new()
 	n4.npc_id = &"anh_hau"
-	n4.display_name = "Anh Hậu Shipper"
-	n4.display_name_en = "Hau (Late-Night Delivery)"
+	n4.display_name = "Hậu"
+	n4.display_name_en = "Hau"
 	n4.cam_channel = 1
 	n4.model_path = "res://assets/models_v4/npcs_rigged/NPC_04_AnhHauShipper_Rigged.glb"
 	n4.dialogue_variants = PackedStringArray([
@@ -122,8 +122,8 @@ static func get_all_npcs() -> Array[NpcProfile]:
 
 	var n5 := NpcProfile.new()
 	n5.npc_id = &"chu_tu"
-	n5.display_name = "Chú Tư Xe Ôm"
-	n5.display_name_en = "Uncle Tu (Moto-Taxi)"
+	n5.display_name = "Chú Tư"
+	n5.display_name_en = "Uncle Tu"
 	n5.cam_channel = 1
 	n5.model_path = "res://assets/models_v4/npcs_rigged/NPC_05_ChuTuXeOm_Rigged.glb"
 	n5.dialogue_variants = PackedStringArray([
@@ -145,8 +145,8 @@ static func get_all_npcs() -> Array[NpcProfile]:
 
 	var n6 := NpcProfile.new()
 	n6.npc_id = &"em_minh"
-	n6.display_name = "Em Minh Sinh Viên"
-	n6.display_name_en = "Minh (Room 308 Student)"
+	n6.display_name = "Minh"
+	n6.display_name_en = "Minh"
 	n6.cam_channel = 3
 	n6.model_path = "res://assets/models_v4/npcs_rigged/NPC_06_EmMinhSinhVien_Rigged.glb"
 	n6.dialogue_variants = PackedStringArray([
@@ -168,8 +168,8 @@ static func get_all_npcs() -> Array[NpcProfile]:
 
 	var n7 := NpcProfile.new()
 	n7.npc_id = &"sv_bach_khoa"
-	n7.display_name = "Nam SV Bách Khoa"
-	n7.display_name_en = "Nam (Polytech Student)"
+	n7.display_name = "Nam"
+	n7.display_name_en = "Nam"
 	n7.cam_channel = 4
 	n7.model_path = "res://assets/models_v4/npcs_rigged/NPC_07_SinhVienBachKhoa_Rigged.glb"
 	n7.dialogue_variants = PackedStringArray([

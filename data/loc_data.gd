@@ -201,7 +201,7 @@ const STRINGS := {
 	},
 	&"DIFF_HARD": {
 		&"vi": "KHÓ (CA ĐÊM RẰM)",
-		&"en": "HARD (BLOOD MOON)",
+		&"en": "HARD (FULL MOON)",
 	},
 	&"SET_MASTER_VOL": {
 		&"vi": "ÂM LƯỢNG TỔNG",

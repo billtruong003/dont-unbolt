@@ -93,7 +93,7 @@ const ITEMS: Array[Dictionary] = [
 		"title_vi": "Phong Bì 150.000đ Kèm Giấy Cam Kết Bịt Miệng",
 		"title_en": "150,000 VND Hush-Money Envelope",
 		"story_vi": "Bên trong kẹp sẵn tờ cam kết in sẵn dòng chữ: 'Tôi xác nhận không nghe thấy tiếng gõ dưới nền gạch tầng trệt trong ca trực đêm 13/11.'",
-		"story_en": "Contains a pre-printed NDA slip: 'I hereby affirm I heard no knocking beneath the ground-floor tiles during the Nov 13 night watch.'",
+		"story_en": "Contains a printed pledge to keep quiet: 'I hereby affirm I heard no knocking beneath the ground-floor tiles during the Nov 13 night watch.'",
 		"hint_vi": "Gợi ý: Có thể giấu quanh Sảnh Chờ hoặc Phòng Trực.",
 		"hint_en": "Hint: Likely stashed in the Lobby or SafeRoom.",
 	},
